@@ -1,0 +1,57 @@
+========== kontakt | Kontakt | https://www.bildungsdoc.de/kontakt/ ==========
+
+IMAGES:
+https://www.bildungsdoc.de/wp-content/uploads/2026/09/auslandsjahr-beratung-dresden-bildungsdoc.jpg
+https://www.bildungsdoc.de/wp-content/uploads/2021/02/bildungsdoc-hinweis-1.jpg
+
+TEXT:
+bildungsdoc® - Beratungsangebote
+ [vc_row][vc_column][vc_custom_heading text="Kontakt" font_container="tag:h1|font_size:22px|text_align:left|line_height:1.15&#8243; use_theme_fonts="yes"][vc_custom_heading text="Beratung – Ausland, Persönlichkeit, Zukunft" font_container="tag:h2|font_size:15px|text_align:left|color:%23000000|line_height:1.15&#8243; use_theme_fonts="yes"][/vc_column][/vc_row][vc_row][vc_column] [vc_single_image onclick="custom_link" image="2660&#8243; img_size="350&#215;262&#8243; alignment="center" link="https://www.google.com/maps/place/bildungsdoc%C2%AE+academy/@51.0532249,13.7798566,15z/data=!4m5!3m4!1s0x0:0xe71cf3203aa640b1!8m2!3d51.0532249!4d13.7798566&#8243; img_link_target="_blank"]
+
+[vc_column_text] bildungsdoc® Dresden ( Google Maps )
+
+Beratungsbüro Dresden
+
+ABAKUS BC, 2. Etage
+
+Blasewitzer Straße 41
+
+01307 Dresden
+
+ Fon: 0351 – 25 43 405
+
+E-Mail: info@bildungsdoc.de
+
+ Kostenfreie Beratungen nur mit Terminvereinbarung!
+
+ Beratungszeiten – Büro Dresden & Online
+
+• Montag-Freitag: 10:00-20:00 Uhr
+
+• Samstag: 09:30-16:00 Uhr
+
+ bildungs doc -Bitte. Sollten Sie innerhalb von zwei Werktagen keinen Rückruf von uns erhalten, melden Sie sich bitte kurz telefonisch bei uns. Manchmal findet eine Nachricht nicht auf Anhieb den Weg zu uns.
+
+ Wir möchten schließlich nicht, dass Ihr Anliegen auf der Strecke bleibt! [/vc_column_text][vc_separator color="sky"][/vc_column][/vc_row][vc_row][vc_column][vc_custom_heading text="Kostenfreien Beratungstermin anfragen:" font_container="tag:h2|font_size:15px|text_align:left|color:%23000000|line_height:1.15&#8243; use_theme_fonts="yes"][vc_column_text] bildungs doc -hinweis. bildungsdoc® versichert, dass die mit diesem Formular verschickten Daten einzig zur Betreuung gespeichert werden, s. auch Informationen zum Datenschutz .[/vc_column_text]
+
+ Vorname Name*
+
+ PLZ Wohnort*
+
+ E-Mail-Adresse*
+
+ Telefonnummer* zur Terminvereinbarung
+
+ Beratung gewünscht im Büro oder online?*
+
+ Dresden Online
+
+ Beratung gewünscht zu:*
+
+ Ausland Berufsorientierung Abbruch
+
+ Welche Fragen hast du, haben Sie?*
+
+ * Pflichtfeld
+
+[vc_separator border_width="1px" accent_color="#2787CB"][vc_raw_html css=".vc_custom_1620235661177{margin-bottom: 0px !important;}"]VGVpbGUlMjBkaWVzZSUyMFNlaXRlJTIwJTBBJTVCYWRkdG9hbnklNUQ=[/vc_raw_html][/vc_column][/vc_row]

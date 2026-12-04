@@ -1,0 +1,87 @@
+"use client";
+
+import { FormEvent, useState } from "react";
+import { brand } from "@/lib/site-content";
+
+const topics = ["Ausland", "Berufsorientierung", "Abbruch"] as const;
+const places = ["Dresden", "Online"] as const;
+
+export function ContactForm() {
+  const [sent, setSent] = useState(false);
+
+  function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    const lines = [
+      `Name: ${data.get("name")}`,
+      `PLZ Wohnort: ${data.get("place")}`,
+      `E-Mail: ${data.get("email")}`,
+      `Telefon: ${data.get("phone")}`,
+      `Beratung: ${data.get("mode")}`,
+      `Thema: ${data.get("topic")}`,
+      "",
+      String(data.get("message") ?? ""),
+    ];
+    const href = `mailto:${brand.email}?subject=${encodeURIComponent("Beratungstermin bildungsdoc")}&body=${encodeURIComponent(lines.join("\n"))}`;
+    window.location.href = href;
+    setSent(true);
+  }
+
+  return (
+    <form onSubmit={onSubmit} className="grid gap-4">
+      <label className="grid gap-2 text-sm">
+        Vorname Name*
+        <input name="name" required autoComplete="name" className="min-h-11 rounded-2xl bg-secondary px-4" />
+      </label>
+      <label className="grid gap-2 text-sm">
+        PLZ Wohnort*
+        <input name="place" required autoComplete="address-level2" className="min-h-11 rounded-2xl bg-secondary px-4" />
+      </label>
+      <label className="grid gap-2 text-sm">
+        E-Mail-Adresse*
+        <input name="email" type="email" required autoComplete="email" inputMode="email" className="min-h-11 rounded-2xl bg-secondary px-4" />
+      </label>
+      <label className="grid gap-2 text-sm">
+        Telefonnummer* zur Terminvereinbarung
+        <input name="phone" type="tel" required autoComplete="tel" inputMode="tel" className="min-h-11 rounded-2xl bg-secondary px-4" />
+      </label>
+      <fieldset className="grid gap-2">
+        <legend className="text-sm">Beratung gewünscht im Büro oder online?*</legend>
+        <div className="grid grid-cols-2 gap-2">
+          {places.map((place) => (
+            <label key={place} className="flex min-h-11 items-center gap-2 rounded-2xl bg-secondary px-4 text-sm">
+              <input type="radio" name="mode" value={place} required />
+              {place}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <fieldset className="grid gap-2">
+        <legend className="text-sm">Beratung gewünscht zu:*</legend>
+        <div className="grid gap-2">
+          {topics.map((topic) => (
+            <label key={topic} className="flex min-h-11 items-center gap-2 rounded-2xl bg-secondary px-4 text-sm">
+              <input type="radio" name="topic" value={topic} required />
+              {topic}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <label className="grid gap-2 text-sm">
+        Welche Fragen hast du, haben Sie?*
+        <textarea name="message" required rows={5} className="rounded-2xl bg-secondary px-4 py-3" />
+      </label>
+      <p className="text-sm leading-relaxed text-muted-foreground">
+        bildungsdoc® versichert, dass die mit diesem Formular verschickten Daten einzig zur Betreuung gespeichert werden. Das Formular öffnet Ihr E-Mail-Programm an {brand.email} und speichert nichts auf dieser Website.
+      </p>
+      <button type="submit" className="btn btn-solid w-full">
+        {brand.cta}
+      </button>
+      {sent ? (
+        <p role="status" className="text-sm">
+          Wenn sich kein E-Mail-Programm öffnet, schreiben Sie direkt an {brand.email} oder rufen Sie {brand.phoneDisplay} an.
+        </p>
+      ) : null}
+    </form>
+  );
+}
