@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { SiteImage } from "@/components/site-image";
+import { FlowButton } from "@/components/ui/flow-button";
 import { brand, hero } from "@/lib/site-content";
 
 export function HeroSection() {
@@ -27,9 +28,7 @@ export function HeroSection() {
             <h1 className="display mt-3 max-w-[12ch] text-white">{hero.title}</h1>
             <p className="mt-5 max-w-xl text-base leading-relaxed text-white/90 sm:text-lg">{hero.lead}</p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <Link href="/beratung" className="btn btn-light">
-                {brand.ctaShort}
-              </Link>
+              <FlowButton href="/beratung" text={brand.ctaShort} tone="inverse" className="w-full sm:w-auto" />
               <Link href="/programme" className="btn border border-white/40 text-white">
                 Programme ansehen
               </Link>

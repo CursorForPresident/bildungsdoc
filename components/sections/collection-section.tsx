@@ -1,6 +1,6 @@
-import Link from "next/link";
 import { ProcessList } from "@/components/process-list";
 import { RevealGroup, RevealItem } from "@/components/reveal";
+import { FlowButton } from "@/components/ui/flow-button";
 import { brand } from "@/lib/site-content";
 
 export function CollectionSection() {
@@ -15,9 +15,7 @@ export function CollectionSection() {
                 Beratung in Dresden oder online.
               </h2>
             </div>
-            <Link href="/beratung" className="btn btn-solid w-full md:w-auto">
-              {brand.ctaShort}
-            </Link>
+            <FlowButton href="/beratung" text={brand.ctaShort} className="w-full md:w-auto" />
           </RevealItem>
         </RevealGroup>
         <ProcessList />

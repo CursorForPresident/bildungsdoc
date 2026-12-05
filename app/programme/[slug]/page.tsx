@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Fold } from "@/components/fold";
 import { PageFrame } from "@/components/page-frame";
 import { SiteImage } from "@/components/site-image";
+import { FlowButton } from "@/components/ui/flow-button";
 import { brand, cardLines, programBySlug, programs } from "@/lib/site-content";
 
 type Params = { slug: string };
@@ -66,19 +66,11 @@ export default async function ProgramPage({ params }: { params: Promise<Params> 
               </Fold>
             ) : null}
           </div>
-          <p className="mt-6 text-sm text-muted-foreground">
-            Quelle:{" "}
-            <a href={program.sourceUrl} className="nav-link inline-flex min-h-11 max-w-full items-center break-all underline">
-              {program.sourceUrl}
-            </a>
-          </p>
         </div>
         <aside className="h-fit rounded-3xl bg-foreground p-6 text-background lg:sticky lg:top-24">
           <p className="text-sm text-white/70">Nächster Schritt</p>
           <p className="mt-3 text-lg leading-snug">Kostenfreie Beratung nur mit Termin. Büro Dresden oder online.</p>
-          <Link href="/beratung" className="btn btn-light mt-6 w-full">
-            {brand.ctaShort}
-          </Link>
+          <FlowButton href="/beratung" text={brand.ctaShort} tone="inverse" className="mt-6 w-full" />
         </aside>
       </article>
     </PageFrame>

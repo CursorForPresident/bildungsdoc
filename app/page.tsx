@@ -1,6 +1,7 @@
 import { Header } from "@/components/header";
 import { CollectionSection } from "@/components/sections/collection-section";
 import { EditorialSection } from "@/components/sections/editorial-section";
+import { DestinationsSection } from "@/components/sections/destinations-section";
 import { FeaturedProductsSection } from "@/components/sections/featured-products-section";
 import { FooterSection } from "@/components/sections/footer-section";
 import { GallerySection } from "@/components/sections/gallery-section";
@@ -17,6 +18,7 @@ export default function Home() {
         <HeroSection />
         <PhilosophySection />
         <FeaturedProductsSection />
+        <DestinationsSection />
         <TechnologySection />
         <GallerySection />
         <CollectionSection />

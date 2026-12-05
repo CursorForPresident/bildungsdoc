@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
+import { FlowButton } from "@/components/ui/flow-button";
 import { brand, navigation } from "@/lib/site-content";
 
 export function Header({ overlay = false }: { overlay?: boolean }) {
@@ -70,9 +71,12 @@ export function Header({ overlay = false }: { overlay?: boolean }) {
         </nav>
 
         <div className="flex items-center gap-2">
-          <Link href="/beratung" className={`btn hidden lg:inline-flex ${light ? "btn-solid" : "btn-light"}`}>
-            {brand.ctaShort}
-          </Link>
+          <FlowButton
+            href="/beratung"
+            text={brand.ctaShort}
+            tone={light ? "default" : "inverse"}
+            className="hidden lg:inline-flex"
+          />
           <button
             type="button"
             className="btn btn-ghost lg:hidden"
@@ -126,9 +130,12 @@ export function Header({ overlay = false }: { overlay?: boolean }) {
                       {item.label}
                     </Link>
                   ))}
-                  <Link href="/beratung" className="btn btn-solid mt-4 w-full" onClick={() => setOpen(false)}>
-                    {brand.ctaShort}
-                  </Link>
+                  <FlowButton
+                    href="/beratung"
+                    text={brand.ctaShort}
+                    className="mt-4 w-full"
+                    onClick={() => setOpen(false)}
+                  />
                 </div>
               </nav>
             </>,

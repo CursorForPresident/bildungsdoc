@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Fold } from "@/components/fold";
 import { PageFrame } from "@/components/page-frame";
+import { FlowButton } from "@/components/ui/flow-button";
 import { brand, faq, faqIntro } from "@/lib/site-content";
 
 export const metadata: Metadata = {
@@ -40,12 +40,7 @@ export default function FaqPage() {
             </Fold>
           ))}
         </div>
-        <p className="mt-6 text-sm text-muted-foreground">
-          Quelle der Fragen auf der Startseite: https://www.bildungsdoc.de/ · Essay: {faqIntro.sourceUrl}
-        </p>
-        <Link href="/beratung" className="btn btn-solid mt-8 w-full sm:w-auto">
-          {brand.ctaShort}
-        </Link>
+        <FlowButton href="/beratung" text={brand.ctaShort} className="mt-8 w-full sm:w-auto" />
       </div>
     </PageFrame>
   );

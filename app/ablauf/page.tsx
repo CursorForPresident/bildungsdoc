@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { PageFrame } from "@/components/page-frame";
 import { ProcessList } from "@/components/process-list";
+import { FlowButton } from "@/components/ui/flow-button";
 import { brand } from "@/lib/site-content";
 
 export const metadata: Metadata = {
@@ -18,9 +18,7 @@ export default function AblaufPage() {
           In Ruhe entscheiden.
         </h1>
         <ProcessList />
-        <Link href="/beratung" className="btn btn-solid mt-10 w-full sm:w-auto">
-          {brand.ctaShort}
-        </Link>
+        <FlowButton href="/beratung" text={brand.ctaShort} className="mt-10 w-full sm:w-auto" />
       </div>
     </PageFrame>
   );

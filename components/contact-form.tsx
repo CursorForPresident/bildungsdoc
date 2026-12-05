@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
+import { FlowButton } from "@/components/ui/flow-button";
 import { brand } from "@/lib/site-content";
 
 const topics = ["Ausland", "Berufsorientierung", "Abbruch"] as const;
@@ -74,9 +75,7 @@ export function ContactForm() {
       <p className="text-sm leading-relaxed text-muted-foreground">
         bildungsdoc® versichert, dass die mit diesem Formular verschickten Daten einzig zur Betreuung gespeichert werden. Das Formular öffnet Ihr E-Mail-Programm an {brand.email} und speichert nichts auf dieser Website.
       </p>
-      <button type="submit" className="btn btn-solid w-full">
-        {brand.cta}
-      </button>
+      <FlowButton type="submit" text={brand.cta} className="w-full" />
       {sent ? (
         <p role="status" className="text-sm">
           Wenn sich kein E-Mail-Programm öffnet, schreiben Sie direkt an {brand.email} oder rufen Sie {brand.phoneDisplay} an.
