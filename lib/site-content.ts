@@ -562,6 +562,23 @@ export const impressum = {
   ],
 };
 
+export const cardLines: Record<string, string> = {
+  schuelersprachreisen:
+    "Eine Schülersprachreise verbessert die Sprache und stärkt Fähigkeiten für die Arbeitswelt von morgen.",
+  schueleraustausch: "Ein Schuljahr im Ausland ist ein Turbo für die persönliche Reife.",
+  kurzprogramme: "Kurzprogramme, um internationale Luft zu schnuppern.",
+  auslandsjahr: "Eine Orientierungs- und Praxisphase zwischen Schule und Studium oder Ausbildung.",
+  "work-and-travel":
+    "Flexibles Reisen und Arbeiten, verbunden mit Berufsorientierung und Persönlichkeitsentwicklung.",
+  freiwilligenarbeit: "Engagement in sozialen, ökologischen oder bildungsbezogenen Projekten.",
+  "sprachreisen-erwachsene":
+    "Mehr als Sprachunterricht. Abstand vom Alltag, Kultur, Selbstvertrauen und eine Sprache, die im Beruf trägt.",
+  auslandspraktikum: "Arbeiten im Ausland, reale Erfahrung und persönliche Entwicklung.",
+  "studium-oder-ausbildung": "Welcher Weg die Persönlichkeit entwickelt und zukunftssicher macht.",
+  arbeitswelt: "Gute Noten und Fachwissen bleiben wichtig. Allein reichen sie oft nicht mehr.",
+  auslandsfoerderung: "Ein Aufenthalt muss keine Frage des Geldbeutels sein.",
+};
+
 export function programBySlug(slug: string) {
   return programs.find((program) => program.slug === slug);
 }

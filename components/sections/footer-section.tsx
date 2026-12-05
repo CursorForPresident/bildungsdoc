@@ -20,10 +20,10 @@ export function FooterSection() {
               </span>
             ))}
           </p>
-          <a href={brand.phoneHref} className="mt-3 inline-flex min-h-11 min-w-11 items-center text-sm">
+          <a href={brand.phoneHref} className="mt-3 nav-link inline-flex min-h-11 min-w-11 items-center text-sm">
             {brand.phoneDisplay}
           </a>
-          <a href={`mailto:${brand.email}`} className="inline-flex min-h-11 min-w-11 items-center text-sm">
+          <a href={`mailto:${brand.email}`} className="nav-link inline-flex min-h-11 min-w-11 items-center text-sm">
             {brand.email}
           </a>
         </div>
@@ -32,13 +32,13 @@ export function FooterSection() {
           <ul className="mt-3 space-y-1">
             {navigation.map((item) => (
               <li key={item.href}>
-                <Link href={item.href} className="inline-flex min-h-11 min-w-11 items-center text-sm text-muted-foreground">
+                <Link href={item.href} className="nav-link inline-flex min-h-11 min-w-11 items-center text-sm text-muted-foreground">
                   {item.label}
                 </Link>
               </li>
             ))}
             <li>
-              <Link href="/beratung" className="inline-flex min-h-11 min-w-11 items-center text-sm text-muted-foreground">
+              <Link href="/beratung" className="nav-link inline-flex min-h-11 min-w-11 items-center text-sm text-muted-foreground">
                 Beratung
               </Link>
             </li>
@@ -49,7 +49,7 @@ export function FooterSection() {
           <ul className="mt-3 space-y-1">
             {programs.slice(0, 6).map((program) => (
               <li key={program.slug}>
-                <Link href={`/programme/${program.slug}`} className="inline-flex min-h-11 min-w-11 items-center text-sm text-muted-foreground">
+                <Link href={`/programme/${program.slug}`} className="nav-link inline-flex min-h-11 min-w-11 items-center text-sm text-muted-foreground">
                   {program.nav}
                 </Link>
               </li>
@@ -60,27 +60,27 @@ export function FooterSection() {
           <h2 className="text-sm font-medium">Weiter</h2>
           <ul className="mt-3 space-y-1">
             <li>
-              <a href={brand.catalogUrl} className="inline-flex min-h-11 min-w-11 items-center text-sm text-muted-foreground">
+              <a href={brand.catalogUrl} className="nav-link inline-flex min-h-11 min-w-11 items-center text-sm text-muted-foreground">
                 Katalog
               </a>
             </li>
             <li>
-              <a href={brand.filmUrl} className="inline-flex min-h-11 min-w-11 items-center text-sm text-muted-foreground">
+              <a href={brand.filmUrl} className="nav-link inline-flex min-h-11 min-w-11 items-center text-sm text-muted-foreground">
                 Film auf YouTube
               </a>
             </li>
             <li>
-              <a href={brand.address.maps} className="inline-flex min-h-11 min-w-11 items-center text-sm text-muted-foreground">
+              <a href={brand.address.maps} className="nav-link inline-flex min-h-11 min-w-11 items-center text-sm text-muted-foreground">
                 Google Maps
               </a>
             </li>
             <li>
-              <Link href="/impressum" className="inline-flex min-h-11 min-w-11 items-center text-sm text-muted-foreground">
+              <Link href="/impressum" className="nav-link inline-flex min-h-11 min-w-11 items-center text-sm text-muted-foreground">
                 Impressum
               </Link>
             </li>
             <li>
-              <Link href="/datenschutz" className="inline-flex min-h-11 min-w-11 items-center text-sm text-muted-foreground">
+              <Link href="/datenschutz" className="nav-link inline-flex min-h-11 min-w-11 items-center text-sm text-muted-foreground">
                 Datenschutz
               </Link>
             </li>

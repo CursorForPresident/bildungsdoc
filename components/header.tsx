@@ -62,7 +62,7 @@ export function Header({ overlay = false }: { overlay?: boolean }) {
             <Link
               key={item.href}
               href={item.href}
-              className={`inline-flex min-h-11 min-w-11 items-center px-1 text-sm ${light ? "text-foreground/70" : "text-white/85"}`}
+              className={`nav-link inline-flex min-h-11 min-w-11 items-center px-1 text-sm ${light ? "text-foreground/70" : "text-white/85"}`}
             >
               {item.label}
             </Link>
@@ -120,7 +120,7 @@ export function Header({ overlay = false }: { overlay?: boolean }) {
                     <Link
                       key={item.href}
                       href={item.href}
-                      className="flex min-h-11 items-center rounded-2xl px-3 text-lg"
+                      className="nav-link flex min-h-11 items-center rounded-2xl px-3 text-lg"
                       onClick={() => setOpen(false)}
                     >
                       {item.label}

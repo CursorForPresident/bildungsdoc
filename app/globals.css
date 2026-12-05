@@ -214,6 +214,22 @@
   font-weight: 450;
 }
 
+.section-space {
+  padding-block: 4.5rem;
+}
+
+@media (min-width: 768px) {
+  .section-space {
+    padding-block: 6.5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .section-space {
+    padding-block: 8rem;
+  }
+}
+
 @layer components {
 .btn {
   display: inline-block;
@@ -253,6 +269,61 @@
   color: inherit;
 }
 
+.card-link {
+  transition: transform 160ms var(--ease-out);
+}
+
+.card-link:active {
+  transform: scale(0.98);
+}
+
+.nav-link {
+  transition: opacity 160ms var(--ease-out);
+}
+
+.nav-link:active {
+  opacity: 0.65;
+}
+
+.fold-panel {
+  overflow: hidden;
+  transition:
+    height 200ms var(--ease-out),
+    opacity 200ms var(--ease-out);
+}
+
+.fold-mark {
+  display: inline-flex;
+  width: 1.5rem;
+  height: 1.5rem;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  line-height: 1;
+  transition: transform 160ms var(--ease-out);
+}
+
+.fold-mark[data-open="true"] {
+  transform: rotate(45deg);
+}
+
+.reveal {
+  transition:
+    opacity 300ms var(--ease-out),
+    transform 300ms var(--ease-out);
+}
+
+.reveal-group[data-pending="true"]:not([data-visible="true"]) .reveal {
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+.reveal-group[data-visible="true"] .reveal {
+  opacity: 1;
+  transform: none;
+}
+
 @media (hover: hover) and (pointer: fine) {
   .btn-solid:hover {
     background: #262626;
@@ -260,6 +331,18 @@
 
   .btn-light:hover {
     background: #f5f5f5;
+  }
+
+  .card-link:hover {
+    transform: translateY(-2px);
+  }
+
+  .card-link:hover:active {
+    transform: translateY(-2px) scale(0.98);
+  }
+
+  .nav-link:hover {
+    opacity: 0.72;
   }
 
   .card-media {
@@ -292,14 +375,35 @@
 @media (prefers-reduced-motion: reduce) {
   .drawer-panel,
   .btn,
-  .card-media {
-    transition: opacity 200ms ease;
+  .card-media,
+  .fold-panel {
+    transition: opacity 200ms var(--ease-out);
+  }
+
+  .btn:active,
+  .card-link,
+  .card-link:hover,
+  .card-link:active,
+  .fold-mark,
+  .fold-mark[data-open="true"],
+  .group:hover .card-media,
+  .reveal,
+  .reveal-group[data-pending="true"]:not([data-visible="true"]) .reveal {
     transform: none;
+    opacity: 1;
+  }
+
+  .fold-panel,
+  .reveal,
+  .card-link,
+  .fold-mark {
+    transition: none;
   }
 
   .drawer-panel[data-open="false"] {
     opacity: 0;
     visibility: hidden;
+    transform: none;
   }
 }
 
