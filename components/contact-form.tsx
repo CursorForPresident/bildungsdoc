@@ -11,10 +11,12 @@ export function ContactForm({
   defaultTopic,
   defaultMessage = "",
   hint,
+  notice,
 }: {
   defaultTopic?: (typeof topics)[number];
   defaultMessage?: string;
   hint?: string;
+  notice?: string;
 } = {}) {
   const [sent, setSent] = useState(false);
 
@@ -81,8 +83,9 @@ export function ContactForm({
         <textarea name="message" required rows={5} defaultValue={defaultMessage} className="rounded-2xl bg-secondary px-4 py-3" />
       </label>
       {hint ? <p className="text-sm leading-relaxed">{hint}</p> : null}
-      <p className="text-sm leading-relaxed text-muted-foreground">
-        bildungsdoc® versichert, dass die mit diesem Formular verschickten Daten einzig zur Betreuung gespeichert werden. Das Formular öffnet Ihr E-Mail-Programm an {brand.email} und speichert nichts auf dieser Website.
+      <p className="text-sm leading-snug text-muted-foreground">
+        {notice ??
+          "Die Daten dienen nur der Betreuung. Das Formular öffnet Ihr E-Mail-Programm und speichert nichts auf dieser Website."}
       </p>
       <FlowButton type="submit" text={brand.cta} className="w-full" />
       {sent ? (

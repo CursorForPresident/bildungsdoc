@@ -49,7 +49,6 @@ export const brand = {
 
 export const navigation = [
   { label: "Programme", href: "/programme" },
-  { label: "USA Classic", href: "/programme/usa-classic" },
   { label: "Ablauf", href: "/ablauf" },
   { label: "Über uns", href: "/ueber-uns" },
   { label: "FAQ", href: "/faq" },
@@ -188,19 +187,19 @@ export const programs: Program[] = [
     kicker: "Während der Schulzeit · High School Year",
     group: "schule",
     summary:
-      "Der Bestseller auf der Schüleraustausch-Seite: ein komplettes High-School-Jahr in den USA, Gastfamilie ohne Bezahlung, Beratung in Dresden oder online.",
+      "Empfohlener Weg für den Schüleraustausch: High School in den USA, Gastfamilie ohne Bezahlung, Beratung in Dresden oder online.",
     forWhom: "Für Schülerinnen und Schüler von 15 bis 17 Jahren an einer weiterführenden Schule.",
     points: [
-      "Komplettes Jahr: 13.650 € plus Visum plus Taschengeld, das die Seite mit dem weiterlaufenden Kindergeld gleichsetzt.",
-      "Regionenwahl oft gegen etwa 1.000 € Aufpreis, ohne Garantie. Ohne Gastfamilie in der Wunschregion wird der Aufpreis erstattet.",
-      "Gastfamilien nehmen ohne Bezahlung auf. Prüfungen, Mentorin und 24/7-Hotline beschreibt die Schüleraustausch-Seite.",
-      "Genannte Dauern: 4–8 Wochen, Term, Semester oder Schuljahr, im Schulgespräch auch 1, 3, 5 oder 10 Monate. Nicht genannt: 5/6 oder 10/11 Monate.",
+      "Dauern auf der Schüleraustausch-Seite: 4–8 Wochen, ein Term, ein Semester oder ein Schuljahr. Im Schulgespräch auch 1, 3, 5 oder 10 Monate.",
+      "Regionenwahl oft gegen Aufpreis, ohne Garantie. Ohne Gastfamilie dort wird der Aufpreis erstattet und im Land platziert.",
+      "Gastfamilien nehmen ohne Bezahlung auf. Prüfungen, Mentorin und eine Hotline rund um die Uhr beschreibt die Schüleraustausch-Seite.",
+      "Select heißt Wunschschule und damit Wunschregion. Die passende Familie gilt als wichtiger als der Ort.",
     ],
     paragraphs: [
-      "Johanna aus Dresden beschreibt ihr Classic-Jahr in Arizona: große Schule, lockerer Unterricht, nachmittags Sport, Cheerleading und Theater. Prom und Homecoming waren ihr Highlight. Sie musste die Gastfamilie wechseln.",
-      "Die Beratung wählt mit der Familie die passende Partnerorganisation. Namen der Veranstalter stehen hier nicht. Organisation und Katalogpreis liegen beim Veranstalter mit Sitz in Deutschland.",
+      "USA Classic ist der empfohlene Weg, solange die Schule noch läuft. Nach dem Abi führt die Beratung ins Auslandsjahr, nicht in dasselbe Schulprogramm.",
+      "Die Beratung wählt mit der Familie den passenden Veranstalter. Namen stehen hier nicht. Organisation und Konditionen liegen beim Veranstalter mit Sitz in Deutschland.",
     ],
-    note: "5/6 und 10/11 Monate sowie ein eigener Abbruch-Ablauf stehen in den geprüften Folgen und auf der Schüleraustausch-Seite nicht.",
+    note: "Einen veröffentlichten Ablauf für Reisen, Visum oder einen Abbruch gibt es auf der Schüleraustausch-Seite nicht. Das klärt der Termin.",
     sourceUrl: "https://www.bildungsdoc.de/schueleraustausch/",
     image: photos.classroom,
   },
@@ -494,24 +493,24 @@ export const faq = [
       "Nein. bildungsdoc berät auch Familien mit Wohngeld oder Bürgergeld-Aufstockung. Schüler-AuslandsBAföG, Stipendien und weitere Zuschüsse werden in der Beratung sortiert. Die genaue Höhe hängt vom Programm und von der eigenen Situation ab.",
   },
   {
-    question: "Was kostet USA Classic?",
+    question: "Wie wird ein High School Year finanziert?",
     answer:
-      "Die Schüleraustausch-Seite nennt für den Bestseller USA Classic 13.650 € für ein komplettes Jahr, dazu Visum und Taschengeld. Das Taschengeld beschreibt sie als das weiterlaufende Kindergeld. Die Beratung ist kostenfrei, es gilt der Katalogpreis des Veranstalters.",
+      "Die Beratung ist kostenfrei. Zuschüsse wie das Schüler-AuslandsBAföG und die Konditionen des Veranstalters werden im Termin sortiert, ohne zusätzliche Servicegebühr. Beträge stehen nicht in dieser FAQ.",
   },
   {
     question: "Kann ich beim USA Classic die Region aussuchen?",
     answer:
-      "Organisationen bieten oft eine Regionenwahl gegen etwa 1.000 € Aufpreis an, ohne Garantie. Findet sich dort keine Gastfamilie, wird der Aufpreis erstattet und die Platzierung erfolgt im Land. Die Seite hält die passende Gastfamilie für wichtiger als den Ort.",
+      "Oft gibt es eine Regionenwahl gegen Aufpreis, ohne Garantie. Ohne Gastfamilie dort wird der Aufpreis erstattet und im Land platziert. Die passende Familie gilt als wichtiger als der Ort.",
   },
   {
     question: "Wie werden die Gastfamilien beim Schüleraustausch geprüft?",
     answer:
-      "Neue Familien werden über Schulen, Vereine und Gemeinden gewonnen. Geprüft werden unter anderem Bonität, Toleranz, Führungszeugnisse der Volljährigen und ein Psychologengespräch, dazu Wohnung und Zeit. Danach folgen Überprüfungen und monatliches Schüler-Feedback.",
+      "Neue Familien werden über Schulen, Vereine und Gemeinden gewonnen. Geprüft werden unter anderem Bonität, Toleranz, Führungszeugnisse der Volljährigen und ein Psychologengespräch, dazu Wohnung und Zeit. Danach gibt es Überprüfungen und monatliches Schüler-Feedback.",
   },
   {
     question: "Was passiert, wenn die Gastfamilie nicht passt?",
     answer:
-      "Zuerst das Gespräch, die Mentorin vor Ort vermittelt. Ein Wechsel ist die letzte Option. Johanna beschreibt genau das für ihr USA-Classic-Jahr in Arizona und sagt rückblickend, der Wechsel sei das Beste für sie gewesen.",
+      "Zuerst das Gespräch, die Mentorin vor Ort vermittelt. Ein Wechsel ist die letzte Option. Einen weiteren Ablauf veröffentlicht die Schüleraustausch-Seite nicht.",
   },
 ];
 
@@ -610,7 +609,7 @@ export const cardLines: Record<string, string> = {
   schuelersprachreisen:
     "Eine Schülersprachreise verbessert die Sprache und stärkt Fähigkeiten für die Arbeitswelt von morgen.",
   schueleraustausch: "Ein Schuljahr im Ausland ist ein Turbo für die persönliche Reife.",
-  "usa-classic": "High School Year in den USA. Gastfamilie ohne Bezahlung, Beratung in Dresden oder online.",
+  "usa-classic": "Empfohlener Weg im Schüleraustausch: High School und Gastfamilie ohne Bezahlung.",
   kurzprogramme: "Kurzprogramme, um internationale Luft zu schnuppern.",
   auslandsjahr: "Eine Orientierungs- und Praxisphase zwischen Schule und Studium oder Ausbildung.",
   "work-and-travel":

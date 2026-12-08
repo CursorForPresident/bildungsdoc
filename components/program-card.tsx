@@ -37,12 +37,15 @@ export function ProgramCard({ program, wide = false }: { program: Program; wide?
           <p className="text-xs uppercase tracking-[0.16em] text-muted-foreground">{program.kicker}</p>
           <h3 className="text-xl font-medium leading-snug">{program.title}</h3>
           <p className="text-sm leading-relaxed text-foreground/75">{cardLines[program.slug]}</p>
+          {program.slug === "usa-classic" ? (
+            <p className="text-sm font-medium">Empfohlener Weg im Schüleraustausch</p>
+          ) : null}
         </div>
       </Link>
-      {program.slug === "schueleraustausch" ? (
+      {program.slug === "schueleraustausch" || program.slug === "auslandsjahr" ? (
         <div className="px-5 pb-2">
           <Link href="/programme/usa-classic" className="nav-link inline-flex min-h-11 items-center text-sm font-medium">
-            USA Classic ansehen
+            {program.slug === "auslandsjahr" ? "Während der Schulzeit: USA Classic" : "Empfohlen: USA Classic"}
           </Link>
         </div>
       ) : null}
