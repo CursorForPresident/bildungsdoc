@@ -65,6 +65,92 @@ export const quickTags: { id: string; label: string; topic?: TopicId; program?: 
   { id: "wat", label: "Work & Travel", program: "work-and-travel" },
 ];
 
+export type ProfileId = Exclude<ProgramId, "allgemein">;
+
+export const programProfiles: {
+  id: ProfileId;
+  title: string;
+  highlighted?: boolean;
+  badge: string;
+  what: string;
+  where: string;
+  how: string[];
+}[] = [
+  {
+    id: "usa-classic",
+    title: "USA Classic",
+    highlighted: true,
+    badge: "Während der Schulzeit",
+    what: "High School in den USA, Gastfamilie ohne Bezahlung. Empfohlen, solange die Schule läuft, mit 15 bis 17 Jahren.",
+    where: "USA. Die Region ist ohne Garantie, Select heißt Wunschschule.",
+    how: [
+      "Beratung in Dresden oder online, dann der Veranstalter.",
+      "4–8 Wochen, Term, Semester oder Schuljahr.",
+      "Mentorin vor Ort und eine Hotline.",
+    ],
+  },
+  {
+    id: "auslandsjahr",
+    title: "Auslandsjahr",
+    highlighted: true,
+    badge: "Nach dem Abi",
+    what: "Nach dem Abi: 1, 3, 6 oder 12 Monate. Orientierung vor Studium oder Ausbildung, kein Schuljahr wie USA Classic.",
+    where: "Kein festes Land. Praktika: Europa, USA, Kanada, Ozeanien.",
+    how: [
+      "Work & Travel, Freiwilligenarbeit, Praktikum oder Sprache.",
+      "Bei den meisten Wegen flexible Starttermine.",
+      "Kein Au Pair. Nach der Rückkehr bleibt die Beratung da.",
+    ],
+  },
+  {
+    id: "schuelersprachreisen",
+    title: "Schülersprachreisen",
+    badge: "11–20 Jahre",
+    what: "Wenige Wochen Sprache, für 11 bis 20 Jahre. Vormittags vier Stunden Unterricht, Englisch den restlichen Tag.",
+    where: "Eine Länderliste steht auf der Seite nicht. Das Zielland klärt der Termin.",
+    how: [
+      "Unterkunft je nach Alter, auch in einer Gastfamilie.",
+      "Nach zwei bis drei Wochen fällt das Sprechen leichter.",
+    ],
+  },
+  {
+    id: "kurzprogramme",
+    title: "Kurzprogramme",
+    badge: "Ab einer Woche",
+    what: "Tour, College, Praktikum, Sommer-High-School oder Sprachkurs. Oft in den Ferien oder zwischen Abi und Studium.",
+    where: "Ein festes Länderpaket nennt die Seite nicht.",
+    how: [
+      "Touren 12 bis 35 Tage, Kurse ab einer Woche.",
+      "Schule 4 bis 8 Wochen, Colleges 2 bis 12 Monate.",
+      "Gastfamilie oder Wohnheim, Notfallkontakt rund um die Uhr.",
+    ],
+  },
+  {
+    id: "work-and-travel",
+    title: "Work & Travel",
+    badge: "Nach der Schulzeit",
+    what: "Plan aus dem Gespräch, kein starres Paket. Meist 18 bis 30 Jahre, Kanada und Australien unter Bedingungen bis 35.",
+    where: "Beliebt sind Kanada und Australien. Visum-Beispiele: Neuseeland und Japan.",
+    how: [
+      "Bezahlte Arbeit und Sprachpraxis vor Ort.",
+      "Zwei zertifizierte Partner in Bewerbung, Organisation und Gastland.",
+      "Beratung in Dresden oder online, ohne Entscheidungsdruck.",
+    ],
+  },
+  {
+    id: "freiwilligenarbeit",
+    title: "Freiwilligenarbeit",
+    badge: "Ab etwa zwei Wochen",
+    what: "Soziale, ökologische oder Bildungsprojekte, ab etwa zwei Wochen. Die Passung folgt den Stärken, nicht nur dem Ziel.",
+    where: "Genannt werden Dorfschule, Wildtiere und Meeresschutz. Eine Länderliste steht nicht auf der Seite.",
+    how: [
+      "Keine vorgefertigten Projekte von der Stange.",
+      "Für Schüler und nach dem Abi.",
+      "Notfall, Versicherung und Unterkunft klärt der Termin.",
+    ],
+  },
+];
+
 export const adviceCards: {
   id: ProgramId;
   title: string;

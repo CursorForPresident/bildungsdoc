@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { ContactForm } from "@/components/contact-form";
 import { PageFrame } from "@/components/page-frame";
-import { ProgramGrid, UsaClassicDesk } from "@/components/usa-classic-desk";
+import { UsaClassicDesk } from "@/components/usa-classic-desk";
 import { FlowButton } from "@/components/ui/flow-button";
-import { adviceCards, knowledge } from "@/lib/knowledge-and-programs";
+import { adviceCards, knowledge, type ProfileId } from "@/lib/knowledge-and-programs";
 import { brand } from "@/lib/site-content";
 
 export const metadata: Metadata = {
@@ -32,6 +32,7 @@ export default async function UsaClassicPage({
   const { programm } = await searchParams;
   const card = adviceCards.find((item) => item.id === programm);
   const message = card ? `Beratung zu ${card.title}.` : "Beratung zu USA Classic.";
+  const initialProgram: ProfileId = card?.id && card.id !== "allgemein" ? card.id : "usa-classic";
 
   return (
     <PageFrame>
@@ -58,16 +59,13 @@ export default async function UsaClassicPage({
         <section className="mt-6 border-t border-[#E5E5E5] pt-6" aria-labelledby="wissen">
           <h2 id="wissen" className="text-xl font-medium">Fragen, Suche, Filter</h2>
           <div className="mt-3">
-            <UsaClassicDesk />
+            <UsaClassicDesk initialProgram={initialProgram} />
           </div>
         </section>
 
-        <section className="mt-6 border-t border-[#E5E5E5] pt-6" aria-labelledby="wege">
-          <h2 id="wege" className="text-xl font-medium">Programme, ohne Beträge</h2>
-          <p className="mt-2 max-w-xl text-sm leading-snug text-[#525252]">USA Classic ist markiert. Jede Karte öffnet das Formular mit dem Thema.</p>
-          <ProgramGrid />
-          <div id="beratung" className="mt-4 max-w-xl rounded-xl border border-[#E5E5E5] p-3 sm:p-4">
-            <h2 className="text-lg font-medium">Termin</h2>
+        <section className="mt-6 border-t border-[#E5E5E5] pt-6" aria-labelledby="termin">
+          <div id="beratung" className="max-w-xl rounded-xl border border-[#E5E5E5] p-3 transition duration-200 ease-out hover:border-neutral-400 hover:shadow-sm motion-reduce:transition-none sm:p-4">
+            <h2 id="termin" className="text-lg font-medium">Termin</h2>
             <p className="mt-1 text-sm leading-snug">Thema Ausland. Die Nachricht nennt das Programm.</p>
             <div className="mt-3">
               <ContactForm
