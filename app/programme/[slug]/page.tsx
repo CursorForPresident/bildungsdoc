@@ -9,7 +9,7 @@ import { brand, cardLines, programBySlug, programs } from "@/lib/site-content";
 type Params = { slug: string };
 
 export function generateStaticParams() {
-  return programs.map((program) => ({ slug: program.slug }));
+  return programs.filter((program) => program.slug !== "usa-classic").map((program) => ({ slug: program.slug }));
 }
 
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {

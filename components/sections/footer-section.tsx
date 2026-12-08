@@ -47,7 +47,15 @@ export function FooterSection() {
         <div>
           <h2 className="text-sm font-medium">Programme</h2>
           <ul className="mt-3 space-y-1">
-            {programs.slice(0, 6).map((program) => (
+            <li>
+              <Link href="/programme/usa-classic" className="nav-link inline-flex min-h-11 min-w-11 items-center text-sm text-muted-foreground">
+                USA Classic
+              </Link>
+            </li>
+            {programs
+              .filter((program) => program.slug !== "usa-classic")
+              .slice(0, 6)
+              .map((program) => (
               <li key={program.slug}>
                 <Link href={`/programme/${program.slug}`} className="nav-link inline-flex min-h-11 min-w-11 items-center text-sm text-muted-foreground">
                   {program.nav}

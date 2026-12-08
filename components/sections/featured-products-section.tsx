@@ -3,7 +3,7 @@ import { isWideProgramGrid, ProgramCard, programColumns } from "@/components/pro
 import { RevealGroup, RevealItem } from "@/components/reveal";
 import { groupLabels, programs } from "@/lib/site-content";
 
-const featured = programs.filter((program) => program.group !== "orientierung");
+const featured = programs.filter((program) => program.group !== "orientierung" && program.slug !== "usa-classic");
 
 export function FeaturedProductsSection() {
   const wide = isWideProgramGrid(featured.length);

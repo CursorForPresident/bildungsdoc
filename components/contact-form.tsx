@@ -7,7 +7,15 @@ import { brand } from "@/lib/site-content";
 const topics = ["Ausland", "Berufsorientierung", "Abbruch"] as const;
 const places = ["Dresden", "Online"] as const;
 
-export function ContactForm() {
+export function ContactForm({
+  defaultTopic,
+  defaultMessage = "",
+  hint,
+}: {
+  defaultTopic?: (typeof topics)[number];
+  defaultMessage?: string;
+  hint?: string;
+} = {}) {
   const [sent, setSent] = useState(false);
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
@@ -62,7 +70,7 @@ export function ContactForm() {
         <div className="grid gap-2">
           {topics.map((topic) => (
             <label key={topic} className="flex min-h-11 items-center gap-2 rounded-2xl bg-secondary px-4 text-sm">
-              <input type="radio" name="topic" value={topic} required />
+              <input type="radio" name="topic" value={topic} required defaultChecked={defaultTopic === topic} />
               {topic}
             </label>
           ))}
@@ -70,8 +78,9 @@ export function ContactForm() {
       </fieldset>
       <label className="grid gap-2 text-sm">
         Welche Fragen hast du, haben Sie?*
-        <textarea name="message" required rows={5} className="rounded-2xl bg-secondary px-4 py-3" />
+        <textarea name="message" required rows={5} defaultValue={defaultMessage} className="rounded-2xl bg-secondary px-4 py-3" />
       </label>
+      {hint ? <p className="text-sm leading-relaxed">{hint}</p> : null}
       <p className="text-sm leading-relaxed text-muted-foreground">
         bildungsdoc® versichert, dass die mit diesem Formular verschickten Daten einzig zur Betreuung gespeichert werden. Das Formular öffnet Ihr E-Mail-Programm an {brand.email} und speichert nichts auf dieser Website.
       </p>
