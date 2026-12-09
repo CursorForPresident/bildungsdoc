@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { ContactForm } from "@/components/contact-form";
 import { PageFrame } from "@/components/page-frame";
 import { SiteImage } from "@/components/site-image";
 import { UsaClassicFaq } from "@/components/usa-classic-faq";
@@ -37,17 +37,7 @@ const facts = [
 const button =
   "group inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-sm font-medium shadow-sm transition duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md active:scale-[0.98] motion-reduce:transition-none motion-reduce:hover:translate-y-0";
 
-export default async function UsaClassicPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ frage?: string }>;
-}) {
-  const { frage } = await searchParams;
-  const item = faqs.find((entry) => String(entry.n) === frage);
-  const message = item
-    ? `Ich möchte diese Frage im Gespräch klären: ${item.question}`
-    : "Ich möchte ein Erstgespräch zu USA Classic, in Dresden oder online.";
-
+export default function UsaClassicPage() {
   return (
     <PageFrame>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd) }} />
@@ -66,10 +56,10 @@ export default async function UsaClassicPage({
             Du verbringst das Jahr an einer High School und in einer Gastfamilie, die ohne Bezahlung aufnimmt. Die Familie zählt mehr als der Ort, die Beratung machst du in Dresden oder online.
           </p>
           <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-            <a href="#beratung" className={`${button} border border-[#111111] bg-[#111111] text-white`}>
+            <Link href="/beratung" className={`${button} border border-[#111111] bg-[#111111] text-white`}>
               Erstgespräch
               <ArrowRight className="size-4 transition-transform duration-200 ease-out group-hover:translate-x-1" aria-hidden />
-            </a>
+            </Link>
             <a href="#programm" className={`${button} border border-[#E5E5E5] bg-white text-[#111111]`}>
               Programm entdecken
             </a>
@@ -168,17 +158,10 @@ export default async function UsaClassicPage({
             Bereit für den nächsten Schritt?
           </h2>
           <p className="mt-3 text-sm leading-snug sm:text-base">Erstgespräch in Dresden oder online.</p>
-          <a href="#beratung" className={`${button} mt-6 border border-[#111111] bg-[#111111] text-white`}>
+          <Link href="/beratung" className={`${button} mt-6 border border-[#111111] bg-[#111111] text-white`}>
             Erstgespräch
             <ArrowRight className="size-4 transition-transform duration-200 ease-out group-hover:translate-x-1" aria-hidden />
-          </a>
-        </section>
-
-        <section id="beratung" className="mx-auto mt-6 max-w-xl scroll-mt-28 rounded-3xl border border-[#E5E5E5] p-4 shadow-sm">
-          <h2 className="text-lg font-medium leading-snug">Kostenfreies Beratungsgespräch anfragen – in Dresden oder online.</h2>
-          <div className="mt-3">
-            <ContactForm key={message} defaultTopic="Ausland" defaultMessage={message} notice="" />
-          </div>
+          </Link>
         </section>
       </article>
     </PageFrame>
