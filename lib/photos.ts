@@ -98,4 +98,32 @@ export const photos = {
     "Junge Menschen mit Laptops in einem Hörsaal",
     "center 40%",
   ),
+  schoolBus: pexels(
+    5896472,
+    "Schülerinnen stehen an einem gelben Schulbus",
+    "center 45%",
+    1800,
+    1136,
+  ),
+  familyDinner: pexels(
+    4262174,
+    "Eine Familie sitzt zusammen beim Essen am Tisch",
+    "center 40%",
+    1800,
+    1201,
+  ),
+  schoolGym: pexels(
+    7407366,
+    "Schülerinnen und Schüler gehen durch eine Schulsporthalle",
+    "center 45%",
+    1800,
+    1200,
+  ),
+  suitcase: pexels(
+    3885537,
+    "Eine junge Reisende mit Koffer auf dem Weg",
+    "center 30%",
+    1800,
+    1200,
+  ),
 };
