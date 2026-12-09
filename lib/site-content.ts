@@ -52,6 +52,7 @@ export const navigation = [
   { label: "Ablauf", href: "/ablauf" },
   { label: "Über uns", href: "/ueber-uns" },
   { label: "FAQ", href: "/faq" },
+  { label: "Videos", href: "/videos" },
 ] as const;
 
 export const hero = {

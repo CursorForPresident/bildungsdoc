@@ -6,6 +6,7 @@ const links = [
   { label: "Ablauf", href: "/ablauf" },
   { label: "Über uns", href: "/ueber-uns" },
   { label: "FAQ", href: "/faq" },
+  { label: "Videos", href: "/videos" },
   { label: "Beratung", href: "/beratung" },
   { label: "Katalog", href: brand.catalogUrl },
   { label: "Film auf YouTube", href: brand.filmUrl },

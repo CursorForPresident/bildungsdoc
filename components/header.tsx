@@ -58,7 +58,7 @@ export function Header({ overlay = false }: { overlay?: boolean }) {
           <span className="text-[1.05rem] font-medium tracking-tight">{brand.name}</span>
         </Link>
 
-        <nav className="hidden items-center gap-8 lg:flex" aria-label="Hauptnavigation">
+        <nav className="hidden items-center gap-4 xl:gap-6 lg:flex" aria-label="Hauptnavigation">
           {navigation.map((item) => (
             <Link
               key={item.href}
