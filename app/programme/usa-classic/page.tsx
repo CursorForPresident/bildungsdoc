@@ -95,47 +95,47 @@ export default function UsaClassicPage() {
       <article className="section-wrap min-w-0 py-8 text-[#111111] sm:py-12">
         <RevealGroup>
           <RevealItem index={0}>
-        <header>
+        <header className="grid items-center gap-4 sm:grid-cols-[9.5rem_minmax(0,1fr)] lg:grid-cols-[14rem_minmax(0,1fr)]">
           <div className="group overflow-hidden rounded-3xl border border-[#E5E5E5]">
-            <div className="aspect-[3/2] sm:aspect-[16/9]">
-              <SiteImage className="card-media" photo={photos.schoolBus} priority sizes="(max-width: 768px) 100vw, 1100px" />
+            <div className="h-20 sm:h-28 lg:h-36">
+              <SiteImage className="card-media" photo={photos.schoolBus} priority sizes="(max-width: 640px) 100vw, 224px" />
             </div>
           </div>
-          <p className="mt-6 text-xs tracking-[0.14em] text-[#525252]">SCHÜLERAUSTAUSCH · HIGH SCHOOL USA</p>
-          <h1 className="mt-3 max-w-4xl text-balance font-display text-[clamp(2.2rem,7vw,4.5rem)] font-medium leading-[1.05] tracking-[-0.03em]">
-            USA Classic – Dein High-School-Jahr in den USA.
-          </h1>
-          <p className="mt-4 max-w-2xl text-sm leading-relaxed sm:text-base">
-            Du verbringst das Jahr an einer High School und in einer Gastfamilie, die ohne Bezahlung aufnimmt. Die Familie zählt mehr als der Ort, die Beratung machst du in Dresden oder online.
-          </p>
-          <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-            <Link href="#beratung" className={`${button} border border-[#111111] bg-[#111111] text-white`}>
-              Erstgespräch
-              <ArrowRight className={arrow} aria-hidden />
-            </Link>
-            <a href="#programm" className={`${button} border border-[#E5E5E5] bg-white text-[#111111]`}>
-              Programm entdecken
-            </a>
+          <div className="min-w-0">
+            <p className="text-xs tracking-[0.14em] text-[#525252]">SCHÜLERAUSTAUSCH · HIGH SCHOOL USA</p>
+            <h1 className="mt-3 max-w-4xl text-balance font-display text-[clamp(2.2rem,7vw,4.5rem)] font-medium leading-[1.05] tracking-[-0.03em]">
+              USA Classic – Dein High-School-Jahr in den USA.
+            </h1>
+            <p className="mt-4 max-w-2xl text-sm leading-relaxed sm:text-base">
+              Du verbringst das Jahr an einer High School und in einer Gastfamilie, die ohne Bezahlung aufnimmt. Die Familie zählt mehr als der Ort, die Beratung machst du in Dresden oder online.
+            </p>
           </div>
         </header>
           </RevealItem>
-          <RevealItem index={1}>
-        <ul className="mt-8 grid grid-cols-2 gap-3 lg:grid-cols-4">
-          {facts.map((fact) => (
-            <li key={fact.label} className="rounded-3xl border border-[#E5E5E5] p-4 shadow-sm">
-              <p className="text-xs tracking-[0.12em] text-[#525252]">{fact.label}</p>
-              <p className="mt-2 text-sm font-medium leading-snug">{fact.value}</p>
-            </li>
-          ))}
-        </ul>
-          </RevealItem>
         </RevealGroup>
 
-        <RevealGroup>
-          <RevealItem index={0}>
-            <UsaClassicFit />
-          </RevealItem>
-        </RevealGroup>
+        <div id="programm" className="scroll-mt-28">
+          <RevealGroup className="mt-8">
+            <RevealItem index={0}>
+              <section className="grid items-center gap-6 lg:grid-cols-2">
+                <div className="group overflow-hidden rounded-3xl border border-[#E5E5E5]">
+                  <div className="aspect-[4/3]">
+                    <SiteImage className="card-media" photo={photos.familyDinner} sizes="(max-width: 1024px) 100vw, 50vw" />
+                  </div>
+                </div>
+                <div>
+                  <h2 className="font-display text-3xl font-medium leading-tight tracking-[-0.03em]">Das Classic-Prinzip</h2>
+                  <p className="mt-3 text-sm leading-relaxed">
+                    USA Classic ist der Weg, solange die Schule noch läuft. Die Gastfamilie nimmt ohne Bezahlung auf, Schulgebühren verlangt dieses Modell nicht.
+                  </p>
+                  <p className="mt-3 text-sm leading-relaxed">
+                    Eine Region lässt sich oft nennen, eine Garantie gibt es nicht. Liegt dort keine Familie, wird im Land platziert. Select heißt Wunschschule und damit die Region.
+                  </p>
+                </div>
+              </section>
+            </RevealItem>
+          </RevealGroup>
+        </div>
 
         <RevealGroup>
           <RevealItem index={0}>
@@ -154,7 +154,39 @@ export default function UsaClassicPage() {
               </ol>
             </section>
           </RevealItem>
-          <RevealItem index={1}>
+        </RevealGroup>
+
+        <RevealGroup>
+          <RevealItem index={0}>
+            <UsaClassicFit />
+          </RevealItem>
+        </RevealGroup>
+
+        <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+          <Link href="#beratung" className={`${button} border border-[#111111] bg-[#111111] text-white`}>
+            Erstgespräch
+            <ArrowRight className={arrow} aria-hidden />
+          </Link>
+          <a href="#programm" className={`${button} border border-[#E5E5E5] bg-white text-[#111111]`}>
+            Programm entdecken
+          </a>
+        </div>
+
+        <RevealGroup>
+          <RevealItem index={0}>
+        <ul className="mt-8 grid grid-cols-2 gap-3 lg:grid-cols-4">
+          {facts.map((fact) => (
+            <li key={fact.label} className="rounded-3xl border border-[#E5E5E5] p-4 shadow-sm">
+              <p className="text-xs tracking-[0.12em] text-[#525252]">{fact.label}</p>
+              <p className="mt-2 text-sm font-medium leading-snug">{fact.value}</p>
+            </li>
+          ))}
+        </ul>
+          </RevealItem>
+        </RevealGroup>
+
+        <RevealGroup>
+          <RevealItem index={0}>
             <section className="mt-14" aria-labelledby="classic-vergleich">
               <h2 id="classic-vergleich" className="font-display text-3xl font-medium leading-tight tracking-[-0.03em]">
                 Voraussetzungen und Umfang
@@ -191,27 +223,8 @@ export default function UsaClassicPage() {
           </RevealItem>
         </RevealGroup>
 
-        <div id="programm" className="scroll-mt-28">
-          <RevealGroup className="mt-14 space-y-12">
+        <RevealGroup className="mt-14 space-y-12">
           <RevealItem index={0}>
-          <section className="grid items-center gap-6 lg:grid-cols-2">
-            <div className="group overflow-hidden rounded-3xl border border-[#E5E5E5]">
-              <div className="aspect-[4/3]">
-                <SiteImage className="card-media" photo={photos.familyDinner} sizes="(max-width: 1024px) 100vw, 50vw" />
-              </div>
-            </div>
-            <div>
-              <h2 className="font-display text-3xl font-medium leading-tight tracking-[-0.03em]">Das Classic-Prinzip</h2>
-              <p className="mt-3 text-sm leading-relaxed">
-                USA Classic ist der Weg, solange die Schule noch läuft. Die Gastfamilie nimmt ohne Bezahlung auf, Schulgebühren verlangt dieses Modell nicht.
-              </p>
-              <p className="mt-3 text-sm leading-relaxed">
-                Eine Region lässt sich oft nennen, eine Garantie gibt es nicht. Liegt dort keine Familie, wird im Land platziert. Select heißt Wunschschule und damit die Region.
-              </p>
-            </div>
-          </section>
-          </RevealItem>
-          <RevealItem index={1}>
           <section className="grid items-center gap-6 lg:grid-cols-2">
             <div className="group overflow-hidden rounded-3xl border border-[#E5E5E5] lg:order-2">
               <div className="aspect-[4/3]">
@@ -229,7 +242,7 @@ export default function UsaClassicPage() {
             </div>
           </section>
           </RevealItem>
-          <RevealItem index={2}>
+          <RevealItem index={1}>
           <section className="grid items-center gap-6 lg:grid-cols-2">
             <div className="group overflow-hidden rounded-3xl border border-[#E5E5E5]">
               <div className="aspect-[4/3]">
@@ -248,7 +261,6 @@ export default function UsaClassicPage() {
           </section>
           </RevealItem>
           </RevealGroup>
-        </div>
 
         <RevealGroup>
           <RevealItem index={0}>
