@@ -1,15 +1,22 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { FlowButton } from "@/components/ui/flow-button";
-import { brand, navigation } from "@/lib/site-content";
+import { bookingLabel, brand, navigation, programMenu } from "@/lib/site-content";
+
+const linkClass = "nav-link inline-flex min-h-11 items-center whitespace-normal px-1 text-sm";
+const ctaClass =
+  "min-h-11 items-center justify-center whitespace-normal rounded-full border border-[#111111] bg-[#111111] px-4 text-center text-sm font-medium leading-snug text-white";
 
 export function Header({ overlay = false }: { overlay?: boolean }) {
   const [open, setOpen] = useState(false);
+  const [programsOpen, setProgramsOpen] = useState(false);
+  const [mobilePrograms, setMobilePrograms] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [mounted, setMounted] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const programPanelId = useId();
 
   useEffect(() => {
     setMounted(true);
@@ -36,6 +43,22 @@ export function Header({ overlay = false }: { overlay?: boolean }) {
     };
   }, [open]);
 
+  useEffect(() => {
+    if (!programsOpen) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setProgramsOpen(false);
+    };
+    const onPointer = (event: PointerEvent) => {
+      if (!menuRef.current?.contains(event.target as Node)) setProgramsOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("pointerdown", onPointer);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("pointerdown", onPointer);
+    };
+  }, [programsOpen]);
+
   const light = open || scrolled || !overlay;
 
   return (
@@ -47,7 +70,7 @@ export function Header({ overlay = false }: { overlay?: boolean }) {
       }`}
     >
       <div className="section-wrap flex h-16 items-center justify-between gap-3">
-        <Link href="/" className="flex min-h-11 items-center gap-2.5" onClick={() => setOpen(false)}>
+        <Link href="/" className="flex min-h-11 min-w-0 items-center gap-2.5" onClick={() => setOpen(false)}>
           <img
             src={brand.logo.src}
             alt=""
@@ -58,37 +81,65 @@ export function Header({ overlay = false }: { overlay?: boolean }) {
           <span className="text-[1.05rem] font-medium tracking-tight">{brand.name}</span>
         </Link>
 
-        <nav className="hidden items-center gap-4 xl:gap-6 lg:flex" aria-label="Hauptnavigation">
-          {navigation.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className={`nav-link inline-flex min-h-11 min-w-11 items-center px-1 text-sm ${light ? "text-foreground/70" : "text-white/85"}`}
+        <nav className="hidden min-w-0 items-center gap-3 lg:flex" aria-label="Hauptnavigation">
+          <div className="relative" ref={menuRef}>
+            <button
+              type="button"
+              className={`${linkClass} gap-1 ${light ? "text-foreground/70" : "text-white/85"}`}
+              aria-expanded={programsOpen}
+              aria-controls={programPanelId}
+              onClick={() => setProgramsOpen((value) => !value)}
             >
+              Programme
+              <span aria-hidden className="text-xs">{programsOpen ? "–" : "+"}</span>
+            </button>
+            {programsOpen ? (
+              <div
+                id={programPanelId}
+                className="absolute left-0 top-full z-50 mt-2 w-64 rounded-3xl border border-[#E5E5E5] bg-white p-2 text-[#111111] shadow-sm"
+              >
+                {programMenu.map((item) => (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className="flex min-h-11 items-center rounded-2xl px-3 text-sm whitespace-normal"
+                    onClick={() => setProgramsOpen(false)}
+                  >
+                    {item.label}
+                  </Link>
+                ))}
+                <Link
+                  href="/programme"
+                  className="flex min-h-11 items-center rounded-2xl px-3 text-sm"
+                  onClick={() => setProgramsOpen(false)}
+                >
+                  Alle Programme
+                </Link>
+              </div>
+            ) : null}
+          </div>
+          {navigation.map((item) => (
+            <Link key={item.href} href={item.href} className={`${linkClass} ${light ? "text-foreground/70" : "text-white/85"}`}>
               {item.label}
             </Link>
           ))}
         </nav>
 
-        <div className="flex items-center gap-2">
-          <FlowButton
-            href="/beratung"
-            text={brand.ctaShort}
-            tone={light ? "default" : "inverse"}
-            className="hidden lg:inline-flex"
-          />
+        <div className="flex shrink-0 items-center gap-2">
+          <Link href="/beratung" className={`${ctaClass} hidden shrink-0 lg:inline-flex`}>
+            {bookingLabel}
+          </Link>
           <button
             type="button"
-            className="btn btn-ghost lg:hidden"
-            style={{ width: 44, height: 44, padding: 0, display: "flex", alignItems: "center", justifyContent: "center" }}
+            className="inline-flex size-11 items-center justify-center lg:hidden"
             aria-expanded={open}
             aria-controls="mobile-nav"
             onClick={() => setOpen((value) => !value)}
           >
             <span className="sr-only">{open ? "Menü schließen" : "Menü öffnen"}</span>
             <span aria-hidden className="flex w-5 flex-col gap-1.5">
-              <span className={`block h-px w-5 bg-current ${open ? "translate-y-[3.5px] rotate-45" : ""}`} />
-              <span className={`block h-px w-5 bg-current ${open ? "-translate-y-[3.5px] -rotate-45" : ""}`} />
+              <span className={`block h-px w-5 bg-current transition duration-200 ${open ? "translate-y-[3.5px] rotate-45" : ""}`} />
+              <span className={`block h-px w-5 bg-current transition duration-200 ${open ? "-translate-y-[3.5px] -rotate-45" : ""}`} />
             </span>
           </button>
         </div>
@@ -96,49 +147,57 @@ export function Header({ overlay = false }: { overlay?: boolean }) {
 
       {mounted
         ? createPortal(
-            <>
-              <button
-                type="button"
-                aria-label="Menü schließen"
-                data-open={open}
-                className={`drawer-backdrop fixed inset-0 z-[60] bg-black/45 lg:hidden ${open ? "" : "pointer-events-none"}`}
-                onClick={() => setOpen(false)}
-              />
-              <nav
-                id="mobile-nav"
-                data-open={open}
-                aria-label="Mobile Navigation"
-                className={`drawer-panel fixed inset-y-0 right-0 z-[70] flex w-full max-w-[22rem] flex-col bg-white text-foreground shadow-2xl lg:hidden ${
-                  open ? "" : "pointer-events-none"
-                }`}
-                style={{ paddingTop: "env(safe-area-inset-top)", paddingBottom: "env(safe-area-inset-bottom)" }}
-              >
-                <div className="flex h-16 items-center justify-between px-4">
-                  <span className="text-sm text-muted-foreground">Menü</span>
-                  <button type="button" className="btn btn-ghost" onClick={() => setOpen(false)}>
-                    Schließen
-                  </button>
-                </div>
-                <div className="flex flex-1 flex-col gap-1 overflow-y-auto overscroll-contain px-3 pb-8">
-                  {navigation.map((item) => (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      className="nav-link flex min-h-11 items-center rounded-2xl px-3 text-lg"
-                      onClick={() => setOpen(false)}
-                    >
-                      {item.label}
+            <nav
+              id="mobile-nav"
+              data-open={open}
+              aria-label="Mobile Navigation"
+              className={`drawer-panel fixed inset-x-0 bottom-0 z-[70] flex flex-col bg-white text-[#111111] shadow-2xl lg:hidden ${
+                open ? "" : "pointer-events-none"
+              }`}
+              style={{ top: "calc(4rem + env(safe-area-inset-top))", paddingBottom: "env(safe-area-inset-bottom)" }}
+            >
+              <div className="flex flex-1 flex-col gap-1 overflow-y-auto overscroll-contain px-4 py-4">
+                <button
+                  type="button"
+                  className="flex min-h-11 items-center justify-between rounded-2xl px-3 text-left text-lg"
+                  aria-expanded={mobilePrograms}
+                  onClick={() => setMobilePrograms((value) => !value)}
+                >
+                  Programme
+                  <span aria-hidden>{mobilePrograms ? "–" : "+"}</span>
+                </button>
+                {mobilePrograms ? (
+                  <>
+                    {programMenu.map((item) => (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        className="flex min-h-11 items-center rounded-2xl px-6 text-base whitespace-normal"
+                        onClick={() => setOpen(false)}
+                      >
+                        {item.label}
+                      </Link>
+                    ))}
+                    <Link href="/programme" className="flex min-h-11 items-center rounded-2xl px-6 text-base" onClick={() => setOpen(false)}>
+                      Alle Programme
                     </Link>
-                  ))}
-                  <FlowButton
-                    href="/beratung"
-                    text={brand.ctaShort}
-                    className="mt-4 w-full"
+                  </>
+                ) : null}
+                {navigation.map((item) => (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className="flex min-h-11 items-center rounded-2xl px-3 text-lg whitespace-normal"
                     onClick={() => setOpen(false)}
-                  />
-                </div>
-              </nav>
-            </>,
+                  >
+                    {item.label}
+                  </Link>
+                ))}
+                <Link href="/beratung" className={`${ctaClass} mt-4 inline-flex w-full`} onClick={() => setOpen(false)}>
+                  {bookingLabel}
+                </Link>
+              </div>
+            </nav>,
             document.body,
           )
         : null}

@@ -45,7 +45,7 @@ export function UsaClassicFaq() {
                   <span className="font-medium">Praxis. </span>
                   {item.praxis}
                 </p>
-                <Link href="/beratung" className="inline-flex min-h-11 items-center underline">
+                <Link href="#beratung" className="inline-flex min-h-11 items-center underline">
                   Persönlich im Gespräch klären →
                 </Link>
               </div>

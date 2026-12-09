@@ -47,13 +47,23 @@ export const brand = {
   logo,
 };
 
+export const programMenu = [
+  { label: "Auslandsjahr", href: "/programme/auslandsjahr" },
+  { label: "USA Classic", href: "/programme/usa-classic" },
+  { label: "Schülersprachreisen", href: "/programme/schuelersprachreisen" },
+  { label: "Kurzprogramme", href: "/programme/kurzprogramme" },
+  { label: "Work & Travel", href: "/programme/work-and-travel" },
+  { label: "Freiwilligenarbeit", href: "/programme/freiwilligenarbeit" },
+] as const;
+
 export const navigation = [
-  { label: "Programme", href: "/programme" },
   { label: "Ablauf", href: "/ablauf" },
   { label: "Über uns", href: "/ueber-uns" },
   { label: "FAQ", href: "/faq" },
   { label: "Videos", href: "/videos" },
 ] as const;
+
+export const bookingLabel = "Beratungstermin buchen →";
 
 export const hero = {
   eyebrow: "Auslandsberatung Dresden oder online",

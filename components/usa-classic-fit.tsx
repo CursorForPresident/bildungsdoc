@@ -137,7 +137,7 @@ export function UsaClassicFit() {
             </p>
             <p>Starte mit dem Gespräch, empfohlen 12 bis 18 Monate vorher, und sprich vorher mit der Schule.</p>
             <Link
-              href="/beratung"
+              href="#beratung"
               className="group mt-2 inline-flex min-h-11 items-center gap-2 rounded-full border border-[#111111] bg-[#111111] px-5 text-sm font-medium text-white shadow-sm transition duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md active:scale-[0.98] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100"
             >
               Erstgespräch

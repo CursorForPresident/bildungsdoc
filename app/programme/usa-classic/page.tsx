@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { PageFrame } from "@/components/page-frame";
+import { ProgramInquiry } from "@/components/program-inquiry";
 import { RevealGroup, RevealItem } from "@/components/reveal";
 import { SiteImage } from "@/components/site-image";
 import { UsaClassicFaq } from "@/components/usa-classic-faq";
@@ -108,7 +109,7 @@ export default function UsaClassicPage() {
             Du verbringst das Jahr an einer High School und in einer Gastfamilie, die ohne Bezahlung aufnimmt. Die Familie zählt mehr als der Ort, die Beratung machst du in Dresden oder online.
           </p>
           <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-            <Link href="/beratung" className={`${button} border border-[#111111] bg-[#111111] text-white`}>
+            <Link href="#beratung" className={`${button} border border-[#111111] bg-[#111111] text-white`}>
               Erstgespräch
               <ArrowRight className={arrow} aria-hidden />
             </Link>
@@ -303,8 +304,6 @@ export default function UsaClassicPage() {
           </RevealItem>
         </RevealGroup>
 
-        <UsaClassicFaq />
-
         <RevealGroup>
           <RevealItem index={0}>
         <section className="mx-auto mt-14 max-w-3xl rounded-3xl border border-[#E5E5E5] bg-[#F4F4F6] px-5 py-10 text-center shadow-sm sm:px-10 sm:py-14">
@@ -312,13 +311,15 @@ export default function UsaClassicPage() {
             Bereit für den nächsten Schritt?
           </h2>
           <p className="mt-3 text-sm leading-snug sm:text-base">Erstgespräch in Dresden oder online.</p>
-          <Link href="/beratung" className={`${button} mt-6 border border-[#111111] bg-[#111111] text-white`}>
+          <Link href="#beratung" className={`${button} mt-6 border border-[#111111] bg-[#111111] text-white`}>
             Erstgespräch
             <ArrowRight className={arrow} aria-hidden />
           </Link>
         </section>
           </RevealItem>
         </RevealGroup>
+        <ProgramInquiry />
+        <UsaClassicFaq />
       </article>
     </PageFrame>
   );
