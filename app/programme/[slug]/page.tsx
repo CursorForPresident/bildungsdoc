@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Fold } from "@/components/fold";
 import { PageFrame } from "@/components/page-frame";
+import { ProgramGuide } from "@/components/program-guide";
 import { SiteImage } from "@/components/site-image";
 import { FlowButton } from "@/components/ui/flow-button";
 import { brand, cardLines, programBySlug, programs } from "@/lib/site-content";
@@ -40,7 +41,8 @@ export default async function ProgramPage({ params }: { params: Promise<Params> 
       </div>
       <article className="section-wrap grid gap-10 py-12 md:py-16 lg:grid-cols-[minmax(0,1fr)_18rem]">
         <div>
-          <p className="text-lg leading-relaxed">{cardLines[program.slug]}</p>
+          {program.slug === "auslandsjahr" ? <ProgramGuide /> : null}
+          <p className="mt-6 text-lg leading-relaxed">{cardLines[program.slug]}</p>
           <p className="mt-3 leading-relaxed text-foreground/80">{program.forWhom}</p>
           <div className="mt-6 divide-y divide-border border-y border-border">
             <Fold title="Eckpunkte">

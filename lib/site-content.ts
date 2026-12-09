@@ -241,7 +241,7 @@ export const programs: Program[] = [
     points: [
       "Wege über die Beratung: Intelligentes Work & Travel, Freiwilligenarbeit, Auslandspraktikum, Sprachreisen.",
       "Die Dauer bestimmst du. Bei den meisten Programmen gibt es flexible Starttermine.",
-      "Alle Wege laufen über zwei geprüfte, etablierte Partnerorganisationen, zu den Original-Katalogpreisen.",
+      "Alle Wege laufen über zwei geprüfte, etablierte Partnerorganisationen.",
       "Auch nach der Rückkehr bleibt bildungsdoc ansprechbar.",
     ],
     paragraphs: [

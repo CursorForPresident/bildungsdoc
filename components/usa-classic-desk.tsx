@@ -22,14 +22,14 @@ const chip = (active: boolean) =>
 
 export function UsaClassicDesk() {
   const [query, setQuery] = useState("");
-  const [block, setBlock] = useState<FaqBlockId>("sicherheit");
+  const [block, setBlock] = useState<FaqBlockId | "alle">("alle");
   const [theme, setTheme] = useState<SeriesThemeId | "alle">("alle");
   const searching = query.trim().length > 0;
 
   const questions = useMemo(
     () =>
       faqs.filter((item) => {
-        if (!searching && item.block !== block) return false;
+        if (!searching && block !== "alle" && item.block !== block) return false;
         return hit(query, [item.question, item.answer, item.praxis, faqBlocks.find((entry) => entry.id === item.block)?.label ?? ""]);
       }),
     [block, query, searching],
@@ -41,7 +41,7 @@ export function UsaClassicDesk() {
         if (theme !== "alle" && !item.themes.includes(theme)) return false;
         const labels = item.themes.flatMap((id) => {
           const found = seriesThemes.find((entry) => entry.id === id);
-          return found ? [found.day, found.label] : [];
+          return found ? [found.label] : [];
         });
         return hit(query, [item.title, ...item.keywords, ...labels]);
       }),
@@ -49,7 +49,7 @@ export function UsaClassicDesk() {
   );
 
   return (
-    <div className="mt-6 text-[#111111]">
+    <div className="mt-8 text-[#111111]">
       <label className="relative mx-auto block max-w-3xl">
         <span className="sr-only">Suche in Fragen und Videos</span>
         <Search className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-[#111111]" aria-hidden />
@@ -61,23 +61,22 @@ export function UsaClassicDesk() {
           className="min-h-12 w-full min-w-0 rounded-2xl border border-[#E5E5E5] bg-[#F4F4F6] py-3 pl-12 pr-4 text-base text-[#111111] shadow-sm outline-none transition duration-200 ease-out placeholder:text-[#525252] focus:ring-2 focus:ring-[#111111]"
         />
       </label>
-      <p className="mx-auto mt-2 max-w-3xl text-center text-sm text-[#525252]">
-        {searching ? "Die Suche läuft über alle 100 Fragen und die Videos." : "Ohne Suche zeigt die Themenwahl einen Block. Nichts ist vorab aufgeklappt."}
-      </p>
 
-      <div className="mt-6 grid items-start gap-6 lg:grid-cols-2">
+      <div className="mt-8 grid items-start gap-8 lg:grid-cols-2">
         <section aria-label="Fragen">
-          <h2 className="text-lg font-medium">100 Fragen</h2>
+          <h2 className="text-lg font-medium">Fragen</h2>
           <div className="mt-3 flex flex-wrap gap-2" aria-label="Themenwahl">
+            <button type="button" className={chip(!searching && block === "alle")} onClick={() => { setBlock("alle"); setQuery(""); }}>
+              Alle
+            </button>
             {faqBlocks.map((item) => (
               <button key={item.id} type="button" className={chip(!searching && block === item.id)} onClick={() => { setBlock(item.id); setQuery(""); }}>
                 {item.label}
               </button>
             ))}
           </div>
-          <p className="mt-3 text-sm text-[#525252]">{questions.length} {questions.length === 1 ? "Frage" : "Fragen"}</p>
           {questions.length === 0 ? (
-            <p className="mt-3 text-sm leading-snug">Dazu ist nichts veröffentlicht. Der Termin ordnet es ein.</p>
+            <p className="mt-3 text-sm leading-snug">Dazu finden wir hier nichts. Im Gespräch sortieren wir es.</p>
           ) : (
             <div className="mt-3 min-w-0">
               <AnimatedList
@@ -92,7 +91,7 @@ export function UsaClassicDesk() {
                 initialSelectedIndex={-1}
                 selectOnHover={false}
                 renderItem={(item: FaqItem, _index: number, selected: boolean) => (
-                  <span className="block min-w-0 py-1 text-left">
+                  <span className="block min-w-0 whitespace-normal py-1 text-left">
                     <span className="block text-sm font-medium leading-snug text-[#111111]">{item.n}. {item.question}</span>
                     {selected ? (
                       <span className="mt-2 block text-sm leading-snug text-[#111111]">
@@ -110,22 +109,18 @@ export function UsaClassicDesk() {
           )}
         </section>
 
-        <section aria-label="Videoserie">
-          <h2 className="text-lg font-medium">Themen der Videoserie</h2>
-          <p className="mt-2 text-sm leading-snug text-[#525252]">
-            Montag bis Freitag benennen hier Video-Themen, keine Beratungstage.
-          </p>
+        <section aria-label="Videos">
+          <h2 className="text-lg font-medium">Videos</h2>
           <div className="mt-3 flex flex-wrap gap-2">
-            <button type="button" className={chip(theme === "alle")} onClick={() => setTheme("alle")}>Alle Videos</button>
+            <button type="button" className={chip(theme === "alle")} onClick={() => setTheme("alle")}>Alle Themen</button>
             {seriesThemes.map((item) => (
               <button key={item.id} type="button" className={chip(theme === item.id)} onClick={() => setTheme(item.id)}>
-                {item.day} · {item.label}
+                {item.label}
               </button>
             ))}
           </div>
-          <p className="mt-3 text-sm text-[#525252]">{videos.length} {videos.length === 1 ? "Video" : "Videos"}</p>
           {videos.length === 0 ? (
-            <p className="mt-3 text-sm leading-snug">Zu diesem Video-Thema trägt keines der vorhandenen Videos diesen Titel.</p>
+            <p className="mt-3 text-sm leading-snug">Zu diesem Thema liegt kein Video vom Kanal vor.</p>
           ) : (
             <div className="mt-3 min-w-0">
               <AnimatedList
@@ -142,11 +137,9 @@ export function UsaClassicDesk() {
                 renderItem={(item: SeriesVideo) => {
                   const labels = seriesThemes.filter((entry) => item.themes.includes(entry.id));
                   return (
-                    <span className="block min-w-0 py-1 text-left">
+                    <span className="block min-w-0 whitespace-normal py-1 text-left">
                       <span className="block text-sm font-medium leading-snug">{item.title}</span>
-                      <span className="mt-1 block text-xs text-[#525252]">
-                        Video-Thema: {labels.map((entry) => `${entry.day} · ${entry.label}`).join(", ")}
-                      </span>
+                      <span className="mt-1 block text-xs text-[#525252]">{labels.map((entry) => entry.label).join(", ")}</span>
                       <Link href={`/videos#${item.id}`} className="mt-1 inline-flex min-h-11 items-center text-sm underline">
                         Video ansehen →
                       </Link>

@@ -1,45 +1,26 @@
 import type { Metadata } from "next";
-import { Fold } from "@/components/fold";
+import { FaqBoard } from "@/components/faq-board";
 import { PageFrame } from "@/components/page-frame";
 import { FlowButton } from "@/components/ui/flow-button";
-import { brand, faq, faqIntro } from "@/lib/site-content";
+import { brand } from "@/lib/site-content";
 
 export const metadata: Metadata = {
   title: "FAQ",
-  description: "Häufige Fragen zur Auslandsberatung Dresden und Mitteldeutschland.",
+  description: "Fragen von Eltern zu Sicherheit, Gastfamilie, Schule, Heimweh und Rückkehr.",
 };
 
-const lead = "Ein Auslandsjahr im Lebenslauf ist ein Türöffner zu einer Welt voller Möglichkeiten.";
-
 export default function FaqPage() {
-  const remainder = faqIntro.paragraphs[0].slice(lead.length).trim();
-
   return (
     <PageFrame>
-      <div className="section-wrap section-space">
-        <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">FAQ</p>
-        <h1 className="mt-4 max-w-[16ch] font-display text-[clamp(2.4rem,6vw,4.5rem)] leading-[1.02] tracking-[-0.03em]">
+      <div className="section-wrap min-w-0 py-10 text-[#111111] sm:py-14">
+        <p className="text-xs tracking-[0.14em] text-[#525252]">FAQ</p>
+        <h1 className="mt-3 max-w-[16ch] text-balance font-display text-[clamp(2.4rem,6vw,4.5rem)] font-medium leading-[1.02] tracking-[-0.03em]">
           Fragen zur Auslandsberatung.
         </h1>
-        <h2 className="mt-10 text-2xl font-medium">{faqIntro.title}</h2>
-        <p className="mt-4 max-w-3xl text-lg leading-relaxed">{lead}</p>
-        <div className="max-w-3xl border-b border-border">
-          <Fold title="Warum das im Lebenslauf zählt">
-            <div className="space-y-4 leading-relaxed text-foreground/80">
-              <p>{remainder}</p>
-              {faqIntro.paragraphs.slice(1).map((paragraph) => (
-                <p key={paragraph.slice(0, 32)}>{paragraph}</p>
-              ))}
-            </div>
-          </Fold>
-        </div>
-        <div className="mt-8 divide-y divide-border border-y border-border">
-          {faq.map((item) => (
-            <Fold key={item.question} title={item.question}>
-              <p className="max-w-3xl leading-relaxed text-foreground/75">{item.answer}</p>
-            </Fold>
-          ))}
-        </div>
+        <p className="mt-4 max-w-3xl text-sm leading-relaxed sm:text-base">
+          Jede Frage lässt sich auf- und zuklappen. Die Suche zeigt die passenden Fragen.
+        </p>
+        <FaqBoard />
         <FlowButton href="/beratung" text={brand.ctaShort} className="mt-8 w-full sm:w-auto" />
       </div>
     </PageFrame>

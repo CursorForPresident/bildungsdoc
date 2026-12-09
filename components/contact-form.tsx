@@ -83,10 +83,12 @@ export function ContactForm({
         <textarea name="message" required rows={5} defaultValue={defaultMessage} className="rounded-2xl bg-secondary px-4 py-3" />
       </label>
       {hint ? <p className="text-sm leading-relaxed">{hint}</p> : null}
-      <p className="text-sm leading-snug text-muted-foreground">
-        {notice ??
-          "Die Daten dienen nur der Betreuung. Das Formular öffnet Ihr E-Mail-Programm und speichert nichts auf dieser Website."}
-      </p>
+      {notice === "" ? null : (
+        <p className="text-sm leading-snug text-muted-foreground">
+          {notice ??
+            "Die Daten dienen nur der Betreuung. Das Formular öffnet Ihr E-Mail-Programm und speichert nichts auf dieser Website."}
+        </p>
+      )}
       <FlowButton type="submit" text={brand.cta} className="w-full" />
       {sent ? (
         <p role="status" className="text-sm">
