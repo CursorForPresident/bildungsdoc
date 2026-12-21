@@ -30,9 +30,9 @@ export default async function BlogPage({ searchParams }: { searchParams: Promise
             <article key={post.slug} className="grid gap-6 border-t border-border pt-8 sm:grid-cols-[11rem_1fr] sm:gap-10">
               {post.image ? (
                 canOptimizeImage(post.image) ? (
-                  <Image src={post.image} alt="" width={320} height={180} sizes="176px" className="h-40 w-full rounded-3xl object-cover sm:h-36" />
+                  <Image src={post.image} alt="" width={320} height={180} sizes="176px" className="h-40 w-full rounded-3xl object-cover object-top sm:h-36" />
                 ) : (
-                  <img src={post.image} alt="" width={320} height={180} loading="lazy" decoding="async" className="h-40 w-full rounded-3xl object-cover sm:h-36" />
+                  <img src={post.image} alt="" width={320} height={180} loading="lazy" decoding="async" className="h-40 w-full rounded-3xl object-cover object-top sm:h-36" />
                 )
               ) : (
                 <div />

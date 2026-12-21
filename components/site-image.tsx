@@ -21,8 +21,10 @@ export function canOptimizeImage(src: string) {
 }
 
 export function SiteImage({ photo, className, sizes = "100vw", priority = false, imageStyle }: Props) {
-  const position = imageStyle?.objectPosition ?? photo.position;
+  const position = String(imageStyle?.objectPosition ?? photo.position);
   const contain = imageStyle?.objectFit === "contain";
+  const top = /\btop\b/.test(position);
+  const fitClass = contain ? "object-contain" : top ? "object-cover object-top" : "object-cover";
   if (!canOptimizeImage(photo.src)) {
     return (
       // eslint-disable-next-line @next/next/no-img-element
@@ -34,7 +36,7 @@ export function SiteImage({ photo, className, sizes = "100vw", priority = false,
         loading={priority ? "eager" : "lazy"}
         decoding="async"
         fetchPriority={priority ? "high" : "auto"}
-        className={`h-full w-full object-cover ${className ?? ""}`}
+        className={`h-full w-full ${fitClass} ${className ?? ""}`}
         style={{ objectPosition: position, ...imageStyle }}
       />
     );
@@ -48,7 +50,7 @@ export function SiteImage({ photo, className, sizes = "100vw", priority = false,
         fill
         priority={priority}
         sizes={sizes}
-        className={contain ? "object-contain" : "object-cover"}
+        className={fitClass}
         style={{ objectPosition: position, objectFit: imageStyle?.objectFit }}
       />
     </span>

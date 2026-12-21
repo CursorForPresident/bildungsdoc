@@ -1,4 +1,5 @@
 import { ADMIN_OVERRIDE_MAX_KEYS, ADMIN_OVERRIDE_MAX_VALUE } from "@/lib/cms/constants";
+import { isAllowedStoredImage, publicImageSrc, publicText } from "@/lib/cms/public-safe";
 import { readStoredJson, writeStoredJson } from "@/lib/durable-json";
 import { sanitizeStyle, type CmsStyle } from "@/lib/cms/styles";
 
@@ -25,17 +26,7 @@ function cleanText(value: string) {
 function cleanImageUrl(value: string) {
   const trimmed = value.trim().slice(0, ADMIN_OVERRIDE_MAX_VALUE);
   if (!trimmed) return "";
-  if (trimmed.startsWith("/uploads/")) {
-    if (!/^\/uploads\/[a-zA-Z0-9._-]+$/.test(trimmed)) return "";
-    return trimmed;
-  }
-  try {
-    const url = new URL(trimmed);
-    if (url.protocol !== "http:" && url.protocol !== "https:") return "";
-    return trimmed;
-  } catch {
-    return "";
-  }
+  return isAllowedStoredImage(trimmed) ? trimmed : "";
 }
 
 function sanitizeMap(input: unknown, kind: "text" | "image"): Record<string, string> {
@@ -99,13 +90,11 @@ export async function writeOverrides(next: CmsOverrides) {
 }
 
 export function applyText(overrides: CmsOverrides, key: string, fallback: string) {
-  const value = overrides.texts[key];
-  return typeof value === "string" && value.length > 0 ? value : fallback;
+  return publicText(overrides.texts[key], fallback);
 }
 
 export function applyImage(overrides: CmsOverrides, key: string, fallback: string) {
-  const value = overrides.images[key];
-  return typeof value === "string" && value.length > 0 ? value : fallback;
+  return publicImageSrc(overrides.images[key], fallback);
 }
 
 export function applyStyle(overrides: CmsOverrides, key: string): CmsStyle | undefined {

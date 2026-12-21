@@ -39,7 +39,7 @@ export default async function BlogArticlePage({ params }: Props) {
         <h1 className="mt-4 max-w-3xl font-display text-4xl font-medium tracking-[-0.03em] sm:text-5xl">{post.title}</h1>
         {post.summary ? <p className="mt-6 max-w-2xl text-lg leading-relaxed text-muted-foreground">{post.summary}</p> : null}
         {post.image ? (
-          <img src={post.image} alt="" width={1200} height={675} fetchPriority="high" decoding="async" className="mt-10 max-h-[28rem] w-full max-w-3xl rounded-3xl object-cover" />
+          <img src={post.image} alt="" width={1200} height={675} fetchPriority="high" decoding="async" className="mt-10 max-h-[28rem] w-full max-w-3xl rounded-3xl object-cover object-top" />
         ) : null}
         <div className="mt-10 max-w-2xl space-y-6">
           {post.blocks.map((block, index) => {
@@ -55,7 +55,7 @@ export default async function BlogArticlePage({ params }: Props) {
             if (block.kind === "image") {
               return (
                 <figure key={`${block.url}-${index}`}>
-                  <img src={block.url} alt={block.caption || ""} loading="lazy" decoding="async" className="w-full rounded-3xl object-cover" />
+                  <img src={block.url} alt={block.caption || ""} loading="lazy" decoding="async" className="w-full rounded-3xl object-cover object-top" />
                   {block.caption ? <figcaption className="mt-2 text-sm text-muted-foreground">{block.caption}</figcaption> : null}
                 </figure>
               );

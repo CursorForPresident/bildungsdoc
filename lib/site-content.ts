@@ -1,4 +1,4 @@
-import { brandGroup, logo, photos, type Photo } from "@/lib/photos";
+import { logo, photos, type Photo } from "@/lib/photos";
 
 export type ProgramGroup = "schule" | "danach" | "orientierung";
 
@@ -541,21 +541,6 @@ export const faq = [
       "Ein längerer Aufenthalt schafft Abstand zum bisherigen Alltag und konfrontiert mit neuen Aufgaben, Menschen und Lebensmodellen. Eigene Stärken, Interessen und Fähigkeiten werden klarer. Das hilft bei Entscheidungen über Ausbildung, Studium und Beruf.",
   },
   {
-    question: "Was kostet die Beratung?",
-    answer:
-      "Die Beratung ist kostenfrei und nur mit Termin. Beträge stehen hier nicht. Konditionen des Aufenthalts klärt der Termin.",
-  },
-  {
-    question: "Ist ein Auslandsjahr nur etwas für Familien mit hohem Einkommen?",
-    answer:
-      "Nein. bildungsdoc berät auch Familien mit Wohngeld oder Bürgergeld-Aufstockung. Schüler-AuslandsBAföG, Stipendien und weitere Zuschüsse werden in der Beratung sortiert. Beträge stehen hier nicht.",
-  },
-  {
-    question: "Wie wird ein High School Year finanziert?",
-    answer:
-      "Die Beratung ist kostenfrei. Zuschüsse und die Konditionen des Veranstalters werden im Termin sortiert. Beträge stehen hier nicht.",
-  },
-  {
     question: "Kann ich beim USA Classic die Region aussuchen?",
     answer:
       "Eine Region lässt sich oft nennen, ohne Garantie. Liegt dort keine Gastfamilie, wird im Land platziert. Die passende Familie gilt als wichtiger als der Ort.",
@@ -576,11 +561,11 @@ export const statement = {
   text: "Ein Auslandsaufenthalt ist mehr als eine Reise. Junge Menschen entdecken ihre Stärken, gewinnen Selbstvertrauen und wachsen über sich hinaus. Auch die Familie wächst daran. Der Zusammenhalt wird stärker. Gemeinsam finden wir das passende Programm, ganz ohne Entscheidungsdruck.",
   aside:
     "Ein Auslandsjahr ist ein Turbo in der persönlichen Entwicklung und eine Vorbereitung auf die Arbeitswelt von morgen. Darauf liegt der Fokus der Beratung.",
-  image: brandGroup,
+  image: photos.travelFriends,
 };
 
 export const gallery = [
-  brandGroup,
+  photos.travelFriends,
   photos.campusWalk,
   photos.hikers,
   photos.libraryTrio,
@@ -625,7 +610,7 @@ export const impressum = {
     {
       title: "Quellennachweis Bilder",
       paragraphs: [
-        "Fotografien von pexels.com. Eigenes Bildmaterial von bildungsdoc.de: das Eulenlogo, das Gruppenfoto an der Golden Gate Bridge und die Katalogabbildung. Zur Verfügung gestelltes Bildmaterial von Bildungsanbietern bleibt als solches gekennzeichnet.",
+        "Fotografien von pexels.com. Eigenes Bildmaterial von bildungsdoc.de: das Eulenlogo und die Katalogabbildung.",
       ],
     },
     {

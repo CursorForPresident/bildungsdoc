@@ -5,6 +5,7 @@ import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react"
 import { createPortal } from "react-dom";
 import { useCmsOptional } from "@/components/cms/content-provider";
 import { compressionNote, uploadImageFile } from "@/components/cms/upload-file";
+import { isAllowedStoredImage } from "@/lib/cms/public-safe";
 import {
   FONT_OPTIONS,
   IMAGE_ALIGN_OPTIONS,
@@ -37,14 +38,7 @@ function sanitizeText(value: string) {
 function sanitizeUrl(value: string) {
   const trimmed = value.trim();
   if (!trimmed) return "";
-  if (trimmed.startsWith("/uploads/")) return trimmed;
-  try {
-    const url = new URL(trimmed);
-    if (url.protocol !== "http:" && url.protocol !== "https:") return "";
-    return trimmed;
-  } catch {
-    return "";
-  }
+  return isAllowedStoredImage(trimmed) ? trimmed : "";
 }
 
 export function FieldShell({

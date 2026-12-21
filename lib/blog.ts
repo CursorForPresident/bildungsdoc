@@ -1,4 +1,6 @@
+import { isPexelsImage } from "@/lib/cms/public-safe";
 import { readStoredJson, writeStoredJson } from "@/lib/durable-json";
+import { blogPhotoFor } from "@/lib/photos";
 
 export type BlogBlock =
   | { kind: "heading"; text: string }
@@ -60,11 +62,19 @@ function cleanImage(value: unknown) {
   if (text.startsWith("/uploads/") && /^\/uploads\/[a-zA-Z0-9._-]+$/.test(text)) return text;
   try {
     const url = new URL(text);
-    if (url.protocol === "https:" || url.protocol === "http:") return text;
+    if (url.protocol === "https:") return text;
   } catch {
     return "";
   }
   return "";
+}
+
+function withPublicImage(post: BlogPost): BlogPost {
+  const image = isPexelsImage(post.image) ? post.image : blogPhotoFor(post.slug).src;
+  const blocks = post.blocks.map((block) =>
+    block.kind === "image" && !isPexelsImage(block.url) ? { ...block, url: blogPhotoFor(post.slug).src } : block,
+  );
+  return { ...post, image, blocks };
 }
 
 function cleanHref(value: unknown) {
@@ -133,6 +143,11 @@ export function sanitizePost(input: unknown): BlogPost | null {
   };
 }
 
+function sanitizePublicPost(input: unknown): BlogPost | null {
+  const post = sanitizePost(input);
+  return post ? withPublicImage(post) : null;
+}
+
 function toSummary(post: BlogPost): BlogSummary {
   return {
     slug: post.slug,
@@ -150,7 +165,7 @@ async function readSummarySeed(): Promise<BlogSummary[]> {
   const parsed = await readStoredJson<unknown>("blog-summaries.json");
   if (Array.isArray(parsed)) {
     summaryCache = parsed
-      .map((item) => sanitizePost({ ...(item as Record<string, unknown>), blocks: [], paragraphs: [] }))
+      .map((item) => sanitizePublicPost({ ...(item as Record<string, unknown>), blocks: [], paragraphs: [] }))
       .filter((post): post is BlogPost => Boolean(post))
       .map(toSummary);
     return summaryCache;
@@ -163,7 +178,7 @@ async function readSummarySeed(): Promise<BlogSummary[]> {
 async function readSeed(): Promise<BlogPost[]> {
   if (seedCache) return seedCache;
   const parsed = await readStoredJson<unknown>("blog.json");
-  seedCache = Array.isArray(parsed) ? parsed.map(sanitizePost).filter((post): post is BlogPost => Boolean(post)) : [];
+  seedCache = Array.isArray(parsed) ? parsed.map(sanitizePublicPost).filter((post): post is BlogPost => Boolean(post)) : [];
   return seedCache;
 }
 
@@ -172,7 +187,7 @@ async function readIndex(): Promise<BlogIndex> {
   const posts = Array.isArray(parsed?.posts)
     ? parsed.posts
         .filter((item): item is Record<string, unknown> => Boolean(item) && typeof item === "object")
-        .map((item) => sanitizePost({ ...item, blocks: [], paragraphs: [] }))
+        .map((item) => sanitizePublicPost({ ...item, blocks: [], paragraphs: [] }))
         .filter((post): post is BlogPost => Boolean(post))
         .map(toSummary)
     : [];
@@ -203,7 +218,7 @@ export async function readPost(slug: string): Promise<BlogPost | null> {
   const index = await readIndex();
   if (index.deleted.includes(safe)) return null;
   if (index.posts.some((item) => item.slug === safe)) {
-    return sanitizePost(await readStoredJson(`blog-posts/${safe}.json`));
+    return sanitizePublicPost(await readStoredJson(`blog-posts/${safe}.json`));
   }
   return (await readSeed()).find((item) => item.slug === safe) ?? null;
 }

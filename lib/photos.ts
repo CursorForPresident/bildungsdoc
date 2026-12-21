@@ -33,20 +33,11 @@ export const logo: Photo = {
   source: "bildungsdoc.de",
 };
 
-export const brandGroup: Photo = {
-  src: "https://www.bildungsdoc.de/wp-content/uploads/2026/09/bildungsdoc_auslandsjahr-zukunft-persoenlichkeit.jpg",
-  alt: "Vier junge Männer mit bildungsdoc-Buchstaben vor der Golden Gate Bridge",
-  width: 1448,
-  height: 1086,
-  position: "center 45%",
-  source: "bildungsdoc.de",
-};
-
 export const photos = {
   campusWalk: pexels(
     1454360,
     "Studierende mit Rucksäcken gehen über einen Campus",
-    "center 35%",
+    "center top",
   ),
   libraryTrio: pexels(
     1438072,
@@ -75,18 +66,18 @@ export const photos = {
   ),
   courtyard: pexels(
     2676888,
-    "Zwei Jugendliche mit Rucksäcken gehen über einen Schulhof",
-    "center 40%",
+    "Zwei Jugendliche mit Rucksäcken gehen durch ein Gebäude",
+    "center top",
   ),
   counseling: pexels(
     1595391,
     "Eine Gruppe spricht an einem Tisch",
-    "center 40%",
+    "center top",
   ),
   session: pexels(
     1181622,
     "Eine Runde arbeitet gemeinsam an einem Tisch",
-    "center 40%",
+    "center top",
   ),
   language: pexels(
     5649423,
@@ -101,23 +92,82 @@ export const photos = {
   schoolBus: pexels(
     5896472,
     "Schülerinnen stehen an einem gelben Schulbus",
-    "center 45%",
+    "center top",
     1800,
     1136,
   ),
   familyDinner: pexels(
     1128318,
     "Eltern begleiten ihr Kind auf dem Fahrrad",
-    "center 40%",
+    "center top",
   ),
   schoolGym: pexels(
     5905445,
-    "Klassenzimmer mit Tafel, Rucksäcken und Heften",
+    "Klassenzimmer mit Whiteboard, Rucksäcken und Heften",
     "center",
   ),
   suitcase: pexels(
     1008155,
     "Eine Reisende zieht einen Koffer durch einen Flughafen",
-    "center 40%",
+    "center top",
+  ),
+  friendsCampus: pexels(
+    1438081,
+    "Ein Student arbeitet mit einem Laptop auf einer Treppe",
+    "center top",
+  ),
+  travelFriends: pexels(
+    1205651,
+    "Absolventinnen und Absolventen werfen Hüte in die Luft",
+    "center top",
+  ),
+  studyTable: pexels(
+    4145153,
+    "Ein Kind folgt dem Unterricht am Computer",
+    "center top",
+  ),
+  cityWalk: pexels(
+    3184360,
+    "Eine Gruppe arbeitet gemeinsam an einem Holztisch",
+    "center top",
+  ),
+  reading: pexels(
+    3769021,
+    "Eine junge Frau sitzt lächelnd am Laptop",
+    "center top",
+  ),
+  mapPlanning: pexels(
+    5212317,
+    "Eine Lehrerin steht vor einer beschriebenen Tafel",
+    "center top",
   ),
 };
+
+const blogPool: Photo[] = [
+  photos.campusWalk,
+  photos.libraryTrio,
+  photos.hikers,
+  photos.courtyard,
+  photos.counseling,
+  photos.session,
+  photos.language,
+  photos.schoolBus,
+  photos.familyDinner,
+  photos.suitcase,
+  photos.friendsCampus,
+  photos.travelFriends,
+  photos.studyTable,
+  photos.cityWalk,
+  photos.reading,
+  photos.classroom,
+  photos.passport,
+  photos.libraryGroup,
+];
+
+export function blogPhotoFor(slug: string): Photo {
+  let hash = 0;
+  for (let index = 0; index < slug.length; index += 1) {
+    hash = (hash * 31 + slug.charCodeAt(index)) >>> 0;
+  }
+  return blogPool[hash % blogPool.length] ?? photos.campusWalk;
+}

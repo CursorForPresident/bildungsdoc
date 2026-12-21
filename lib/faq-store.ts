@@ -1,4 +1,5 @@
 import { randomBytes } from "node:crypto";
+import { containsEuroAmount } from "@/lib/cms/public-safe";
 import { readStoredJson, writeStoredJson } from "@/lib/durable-json";
 import { isFaqCategory, seedFaqs, type FaqCategoryId, type PublicFaq } from "@/lib/faq-categories";
 
@@ -54,7 +55,9 @@ export async function readPublicFaqs(): Promise<PublicFaq[]> {
     .map((item) => (hiddenPraxis.has(item.id) ? { ...item, praxis: undefined } : item));
   return uniqueQuestions([
     ...seeded,
-    ...extra.map((item) => ({ ...item, source: "ergaenzung" as const })),
+    ...extra
+      .filter((item) => !containsEuroAmount(`${item.question} ${item.answer}`))
+      .map((item) => ({ ...item, source: "ergaenzung" as const })),
   ]);
 }
 

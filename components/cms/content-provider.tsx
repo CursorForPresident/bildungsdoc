@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { adminHeaders } from "@/lib/cms/client";
+import { publicImageSrc, publicText } from "@/lib/cms/public-safe";
 import type { CmsStyle } from "@/lib/cms/styles";
 import type { CmsOverrides } from "@/lib/cms/store";
 
@@ -195,14 +196,8 @@ export function ContentProvider({ children }: { children: React.ReactNode }) {
       selectedKey,
       setSelectedKey,
       overrides,
-      text: (key, fallback) => {
-        const next = overrides.texts[key];
-        return typeof next === "string" && next.length > 0 ? next : fallback;
-      },
-      image: (key, fallback) => {
-        const next = overrides.images[key];
-        return typeof next === "string" && next.length > 0 ? next : fallback;
-      },
+      text: (key, fallback) => publicText(overrides.texts[key], fallback),
+      image: (key, fallback) => publicImageSrc(overrides.images[key], fallback),
       style: (key) => overrides.styles[key],
       setText: (key, next) => {
         setOverrides((prev) => ({ ...prev, texts: { ...prev.texts, [key]: next } }));
