@@ -2,12 +2,13 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { Search } from "lucide-react";
+import { EditableText } from "@/components/cms/editable-text";
 import AnimatedList from "@/components/animated-list/AnimatedList";
 import { seriesThemes, seriesVideos, type SeriesThemeId, type SeriesVideo } from "@/lib/series-videos";
 
 const chip = (active: boolean) =>
   `inline-flex min-h-11 items-center rounded-full border px-3 text-sm transition duration-200 ease-out ${
-    active ? "border-[#111111] bg-[#111111] text-white" : "border-[#E5E5E5] bg-white text-[#111111]"
+    active ? "border-primary bg-primary text-white" : "border-border bg-white text-foreground"
   }`;
 
 export function VideosBoard() {
@@ -17,7 +18,9 @@ export function VideosBoard() {
 
   useEffect(() => {
     const id = window.location.hash.replace("#", "");
-    if (seriesVideos.some((item) => item.id === id)) setOpenId(id);
+    if (!seriesVideos.some((item) => item.id === id)) return;
+    const frame = window.requestAnimationFrame(() => setOpenId(id));
+    return () => window.cancelAnimationFrame(frame);
   }, []);
 
   const videos = useMemo(() => {
@@ -33,7 +36,7 @@ export function VideosBoard() {
   const open = videos.find((item) => item.id === openId) ?? null;
 
   return (
-    <div className="text-[#111111]">
+    <div className="text-foreground">
       <label className="relative mx-auto block max-w-3xl">
         <span className="sr-only">Videosuche</span>
         <Search className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2" aria-hidden />
@@ -42,7 +45,7 @@ export function VideosBoard() {
           onChange={(event) => setQuery(event.target.value)}
           type="search"
           placeholder="Video suchen, zum Beispiel High School, Gastfamilie, Work & Travel …"
-          className="min-h-12 w-full min-w-0 rounded-2xl border border-[#E5E5E5] bg-[#F4F4F6] py-3 pl-12 pr-4 text-base text-[#111111] shadow-sm outline-none transition duration-200 ease-out focus:ring-2 focus:ring-[#111111]"
+          className="min-h-12 w-full min-w-0 rounded-2xl border border-border bg-secondary py-3 pl-12 pr-4 text-base text-foreground shadow-sm outline-none transition duration-200 ease-out focus:ring-2 focus:ring-foreground"
         />
       </label>
       <div className="mt-4 flex flex-wrap justify-center gap-2">
@@ -55,8 +58,8 @@ export function VideosBoard() {
       </div>
 
       {open ? (
-        <article id={open.id} className="mx-auto mt-6 max-w-3xl scroll-mt-28 overflow-hidden rounded-3xl border border-[#E5E5E5] bg-white shadow-sm">
-          <div className="aspect-video w-full bg-[#F4F4F6]">
+        <article id={open.id} className="mx-auto mt-6 max-w-3xl scroll-mt-28 overflow-hidden rounded-3xl border border-border bg-white shadow-sm">
+          <div className="aspect-video w-full bg-secondary">
             <iframe
               className="h-full w-full"
               src={`https://www.youtube-nocookie.com/embed/${open.id}`}
@@ -90,9 +93,13 @@ export function VideosBoard() {
               window.history.replaceState(null, "", `#${video.id}`);
             }}
             renderItem={(item: SeriesVideo) => (
-              <span className="block min-w-0 whitespace-normal py-1 text-left text-sm font-medium leading-snug text-[#111111]">
-                {item.title}
-              </span>
+              <EditableText
+                cmsKey={`video.${item.id}.title`}
+                value={item.title}
+                label="Videotitel"
+                as="span"
+                className="block min-w-0 whitespace-normal py-1 text-left text-sm font-medium leading-snug text-foreground"
+              />
             )}
           />
         </div>

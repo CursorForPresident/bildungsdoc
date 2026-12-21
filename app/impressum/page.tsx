@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { EditableText } from "@/components/cms/editable-text";
 import { PageFrame } from "@/components/page-frame";
 import { impressum } from "@/lib/site-content";
 
@@ -11,22 +13,29 @@ export default function ImpressumPage() {
   return (
     <PageFrame>
       <article className="section-wrap max-w-3xl py-12 md:py-16">
-        <h1 className="font-display text-[clamp(2.4rem,6vw,4rem)] tracking-[-0.03em]">Impressum</h1>
-        {impressum.blocks.map((block) => (
+        <EditableText cmsKey="impressum.title" value="Impressum" label="Impressum Titel" as="h1" className="font-display text-[clamp(2.4rem,6vw,4rem)] tracking-[-0.03em]" />
+        {impressum.blocks.map((block, blockIndex) => (
           <section key={block.title} className="mt-8">
-            <h2 className="text-lg font-medium">{block.title}</h2>
-            {block.paragraphs.map((paragraph) => (
-              <p key={paragraph.slice(0, 48)} className="mt-2 leading-relaxed text-foreground/80">
-                {paragraph}
-              </p>
+            <EditableText cmsKey={`impressum.${blockIndex}.title`} value={block.title} label={`Impressum Abschnitt ${blockIndex + 1}`} as="h2" className="text-lg font-medium" />
+            {block.paragraphs.map((paragraph, index) => (
+              <EditableText
+                key={`${blockIndex}-${index}`}
+                cmsKey={`impressum.${blockIndex}.p.${index}`}
+                value={paragraph}
+                label={`Impressum ${blockIndex + 1} Absatz ${index + 1}`}
+                as="p"
+                multiline
+                className="mt-2 leading-relaxed text-foreground/80"
+              />
             ))}
           </section>
         ))}
-        <p className="mt-8 text-sm">
-          Wortlaut angelehnt an{" "}
-          <a href={impressum.sourceUrl} className="underline">
-            {impressum.sourceUrl}
-          </a>
+        <p className="mt-8 text-sm text-muted-foreground">
+          Rechtliche Angaben für bildungsdoc® academy Dresden. Die aktuelle Seite ist{" "}
+          <Link href="/impressum" className="underline">
+            /impressum
+          </Link>
+          .
         </p>
       </article>
     </PageFrame>

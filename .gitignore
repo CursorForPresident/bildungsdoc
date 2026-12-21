@@ -25,3 +25,12 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+.vercel
+.env*
+
+# local CMS uploads (production uses Vercel Blob when configured)
+/public/uploads
+
+# local form rate-limit files
+/data/guard-rates/
+

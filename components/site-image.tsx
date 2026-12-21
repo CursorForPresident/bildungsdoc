@@ -1,30 +1,56 @@
+import Image from "next/image";
+import type { CSSProperties } from "react";
 import type { Photo } from "@/lib/photos";
 
-type SiteImageProps = {
+type Props = {
   photo: Photo;
-  priority?: boolean;
-  sizes?: string;
   className?: string;
+  sizes?: string;
+  priority?: boolean;
+  imageStyle?: CSSProperties;
 };
 
-export function SiteImage({
-  photo,
-  priority = false,
-  sizes = "(max-width: 768px) 100vw, (max-width: 1440px) 50vw, 720px",
-  className = "",
-}: SiteImageProps) {
+export function canOptimizeImage(src: string) {
+  if (src.startsWith("/")) return true;
+  try {
+    const host = new URL(src).hostname;
+    return host === "www.bildungsdoc.de" || host === "images.pexels.com" || host.endsWith(".vercel-storage.com");
+  } catch {
+    return false;
+  }
+}
+
+export function SiteImage({ photo, className, sizes = "100vw", priority = false, imageStyle }: Props) {
+  const position = imageStyle?.objectPosition ?? photo.position;
+  const contain = imageStyle?.objectFit === "contain";
+  if (!canOptimizeImage(photo.src)) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        src={photo.src}
+        alt={photo.alt}
+        width={photo.width}
+        height={photo.height}
+        loading={priority ? "eager" : "lazy"}
+        decoding="async"
+        fetchPriority={priority ? "high" : "auto"}
+        className={`h-full w-full object-cover ${className ?? ""}`}
+        style={{ objectPosition: position, ...imageStyle }}
+      />
+    );
+  }
+  const frame = className?.includes("absolute") ? className : `relative block h-full w-full ${className ?? ""}`;
   return (
-    <img
-      src={photo.src}
-      alt={photo.alt}
-      width={photo.width}
-      height={photo.height}
-      sizes={sizes}
-      loading={priority ? "eager" : "lazy"}
-      fetchPriority={priority ? "high" : "auto"}
-      decoding="async"
-      className={`h-full w-full object-cover ${className}`}
-      style={{ objectPosition: photo.position }}
-    />
+    <span className={frame}>
+      <Image
+        src={photo.src}
+        alt={photo.alt}
+        fill
+        priority={priority}
+        sizes={sizes}
+        className={contain ? "object-contain" : "object-cover"}
+        style={{ objectPosition: position, objectFit: imageStyle?.objectFit }}
+      />
+    </span>
   );
 }

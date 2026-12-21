@@ -308,6 +308,18 @@
   transform: rotate(45deg);
 }
 
+.map-arc {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: map-draw 900ms var(--ease-out) forwards;
+}
+
+@keyframes map-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
 .reveal {
   transition:
     opacity 300ms var(--ease-out),
@@ -324,6 +336,32 @@
   transform: none;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .reveal,
+  .reveal-group[data-pending="true"]:not([data-visible="true"]) .reveal {
+    transition: none;
+    opacity: 1;
+    transform: none;
+  }
+
+  .card-link,
+  .card-media,
+  .btn,
+  .flow-button,
+  .flow-label,
+  .fold-mark,
+  .drawer-panel,
+  .fold-panel,
+  .map-arc {
+    transition: none;
+    animation: none;
+  }
+
+  .map-arc {
+    stroke-dashoffset: 0;
+  }
+}
+
 @media (hover: hover) and (pointer: fine) {
   .btn-solid:hover {
     background: #262626;
@@ -334,7 +372,7 @@
   }
 
   .card-link:hover {
-    transform: translateY(-2px);
+    transform: translateY(-1px);
   }
 
   .card-link:hover:active {
@@ -346,11 +384,11 @@
   }
 
   .card-media {
-    transition: transform 200ms var(--ease-out);
+    transition: transform 420ms var(--ease-out);
   }
 
   .group:hover .card-media {
-    transform: scale(1.03);
+    transform: scale(1.015);
   }
 }
 
@@ -423,7 +461,7 @@
   border-radius: 50%;
   background: var(--flow);
   opacity: 0;
-  transform: translate(-50%, -50%);
+  transform: translate(-50%, -50%) scale(1);
   pointer-events: none;
 }
 
@@ -436,33 +474,33 @@
 }
 
 .flow-arrow-in {
-  left: -25%;
+  left: 1rem;
+  transform: translateX(-2.75rem);
 }
 
 .flow-arrow-out {
   right: 1rem;
+  transform: translateX(0);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .flow-button {
     transition:
-      border-color 600ms cubic-bezier(0.23, 1, 0.32, 1),
-      color 600ms cubic-bezier(0.23, 1, 0.32, 1),
-      border-radius 600ms cubic-bezier(0.23, 1, 0.32, 1);
+      border-color 280ms var(--ease-out),
+      color 280ms var(--ease-out);
   }
 
   .flow-button:hover {
     border-color: transparent;
     color: var(--flow-on);
-    border-radius: 12px;
   }
 
   .flow-button:active {
-    transform: scale(0.95);
+    transform: scale(0.98);
   }
 
   .flow-label {
-    transition: transform 800ms ease-out;
+    transition: transform 420ms var(--ease-out);
   }
 
   .flow-button:hover .flow-label {
@@ -470,29 +508,25 @@
   }
 
   .flow-arrow {
-    transition:
-      left 800ms cubic-bezier(0.34, 1.56, 0.64, 1),
-      right 800ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    transition: transform 420ms var(--ease-out);
   }
 
   .flow-button:hover .flow-arrow-in {
-    left: 1rem;
+    transform: translateX(0);
   }
 
   .flow-button:hover .flow-arrow-out {
-    right: -25%;
+    transform: translateX(2.5rem);
   }
 
   .flow-blob {
     transition:
-      width 800ms cubic-bezier(0.19, 1, 0.22, 1),
-      height 800ms cubic-bezier(0.19, 1, 0.22, 1),
-      opacity 800ms cubic-bezier(0.19, 1, 0.22, 1);
+      transform 480ms var(--ease-out),
+      opacity 480ms var(--ease-out);
   }
 
   .flow-button:hover .flow-blob {
-    width: 220px;
-    height: 220px;
+    transform: translate(-50%, -50%) scale(22);
     opacity: 1;
   }
 }

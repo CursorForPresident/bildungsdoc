@@ -120,9 +120,9 @@ const AnimatedList = ({
     fadeSize
   };
   const settingsRef = useRef(settings);
-  settingsRef.current = settings;
 
   useIsomorphicLayoutEffect(() => {
+    settingsRef.current = settings;
     const root = rootRef.current;
     const viewport = viewportRef.current;
     const track = trackRef.current;

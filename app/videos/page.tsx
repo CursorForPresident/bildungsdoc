@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { EditableText } from "@/components/cms/editable-text";
 import { PageFrame } from "@/components/page-frame";
 import { VideosBoard } from "@/components/videos-board";
 
@@ -10,15 +11,11 @@ export const metadata: Metadata = {
 export default function VideosPage() {
   return (
     <PageFrame>
-      <div className="section-wrap min-w-0 py-10 text-[#111111] sm:py-14">
+      <div className="section-wrap min-w-0 py-10 text-foreground sm:py-14">
         <header className="mx-auto max-w-3xl text-center">
-          <p className="text-xs tracking-[0.14em] text-[#525252]">VIDEOS</p>
-          <h1 className="mt-3 text-balance font-display text-[clamp(2.2rem,7vw,4.25rem)] font-medium leading-[1.05] tracking-[-0.03em]">
-            Themen der Videos.
-          </h1>
-          <p className="mx-auto mt-3 max-w-xl text-sm leading-snug sm:text-base">
-            Tippe ein Video an, dann startet der Player.
-          </p>
+          <EditableText cmsKey="videos.eyebrow" value="Videos" label="Videos Eyebrow" as="p" className="text-xs tracking-[0.14em] text-muted-foreground" />
+          <EditableText cmsKey="videos.title" value="Themen der Videos." label="Videos Titel" as="h1" multiline className="mt-3 text-balance font-display text-[clamp(2.2rem,7vw,4.25rem)] font-medium leading-[1.05] tracking-[-0.03em]" />
+          <EditableText cmsKey="videos.lead" value="Tippe ein Video an, dann startet der Player." label="Videos Einleitung" as="p" multiline className="mx-auto mt-3 max-w-xl text-sm leading-snug sm:text-base" />
         </header>
         <div className="mt-8">
           <VideosBoard />

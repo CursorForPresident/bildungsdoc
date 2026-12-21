@@ -1,17 +1,9 @@
+"use client";
+
 import Link from "next/link";
-import { SiteImage } from "@/components/site-image";
+import { EditableImage } from "@/components/cms/editable-image";
+import { EditableText } from "@/components/cms/editable-text";
 import { cardLines, type Program } from "@/lib/site-content";
-
-export function programColumns(count: number) {
-  if (count > 0 && count % 4 === 0) return "grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4";
-  if (count > 0 && count % 3 === 0) return "grid-cols-1 gap-4 lg:grid-cols-3";
-  if (count > 0 && count % 2 === 0) return "grid-cols-1 gap-4 sm:grid-cols-2";
-  return "grid-cols-1 gap-4";
-}
-
-export function isWideProgramGrid(count: number) {
-  return count % 2 !== 0 && count % 3 !== 0 && count % 4 !== 0;
-}
 
 export function ProgramCard({ program, wide = false }: { program: Program; wide?: boolean }) {
   return (
@@ -27,18 +19,45 @@ export function ProgramCard({ program, wide = false }: { program: Program; wide?
             wide ? "aspect-[4/3] md:aspect-auto md:min-h-52 md:w-[38%] md:shrink-0" : "aspect-[4/3]"
           }`}
         >
-          <SiteImage
+          <EditableImage
+            cmsKey={`program.${program.slug}.image`}
             photo={program.image}
+            label={`${program.nav} Bild`}
             className="card-media absolute inset-0"
             sizes={wide ? "(max-width: 768px) 100vw, 28vw" : "(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 25vw"}
           />
         </div>
         <div className="flex min-w-0 flex-1 flex-col justify-center gap-2 p-5">
-          <p className="text-xs uppercase tracking-[0.16em] text-muted-foreground">{program.kicker}</p>
-          <h3 className="text-xl font-medium leading-snug">{program.title}</h3>
-          <p className="text-sm leading-relaxed text-foreground/75">{cardLines[program.slug]}</p>
+          <EditableText
+            cmsKey={`program.${program.slug}.kicker`}
+            value={program.kicker}
+            label={`${program.nav} Kicker`}
+            as="p"
+            className="text-xs uppercase tracking-[0.16em] text-muted-foreground"
+          />
+          <EditableText
+            cmsKey={`program.${program.slug}.title`}
+            value={program.title}
+            label={`${program.nav} Titel`}
+            as="h3"
+            className="text-xl font-medium leading-snug"
+          />
+          <EditableText
+            cmsKey={`program.${program.slug}.card`}
+            value={cardLines[program.slug] ?? program.summary}
+            label={`${program.nav} Karte`}
+            as="p"
+            multiline
+            className="text-sm leading-relaxed text-foreground/75"
+          />
           {program.slug === "usa-classic" ? (
-            <p className="text-sm font-medium">Empfohlener Weg im Schüleraustausch</p>
+            <EditableText
+              cmsKey="program.usa-classic.badge"
+              value="Empfohlener Weg im Schüleraustausch"
+              label="USA Classic Badge"
+              as="p"
+              className="text-sm font-medium"
+            />
           ) : null}
         </div>
       </Link>

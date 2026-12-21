@@ -1,10 +1,9 @@
 import type { CSSProperties, ReactNode } from "react";
 
-type AnimatedListProps = {
-  items?: unknown[];
-  onItemSelect?: (item: unknown, index: number) => void;
-  // Callers narrow the row inside the renderer.
-  renderItem?: (item: any, index: number, selected: boolean) => ReactNode;
+type AnimatedListProps<T = unknown> = {
+  items?: T[];
+  onItemSelect?: (item: T, index: number) => void;
+  renderItem?: (item: T, index: number, selected: boolean) => ReactNode;
   initialSelectedIndex?: number;
   selectOnHover?: boolean;
   enableArrowNavigation?: boolean;
@@ -27,4 +26,4 @@ type AnimatedListProps = {
   style?: CSSProperties;
 };
 
-export default function AnimatedList(props: AnimatedListProps): ReactNode;
+export default function AnimatedList<T = unknown>(props: AnimatedListProps<T>): ReactNode;

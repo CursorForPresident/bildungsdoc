@@ -42,28 +42,78 @@ export const brand = {
   },
   cta: "Beratungstermin bei bildungsdoc® buchen – Büro Dresden oder Online",
   ctaShort: "Beratungstermin buchen",
-  catalogUrl: "https://www.bildungsdoc.de/katalog/",
+  catalogUrl: "/katalog",
   filmUrl: "https://youtu.be/s42bcaY_Q-s",
   logo,
 };
 
-export const programMenu = [
-  { label: "Auslandsjahr", href: "/programme/auslandsjahr" },
-  { label: "USA Classic", href: "/programme/usa-classic" },
-  { label: "Schülersprachreisen", href: "/programme/schuelersprachreisen" },
-  { label: "Kurzprogramme", href: "/programme/kurzprogramme" },
-  { label: "Work & Travel", href: "/programme/work-and-travel" },
-  { label: "Freiwilligenarbeit", href: "/programme/freiwilligenarbeit" },
+export const catalog = {
+  title: "Gratis bildungsdoc® Katalog",
+  lead: "Ausland, Persönlichkeit und Zukunft – kompakt zum Lesen oder nach Hause bestellt.",
+  epaperUrl: "https://www.1kcloud.com/eps-g6F5MgpYb3w-l",
+  image: {
+    src: "https://www.bildungsdoc.de/wp-content/uploads/2026/07/bildungsdoc-auslandsjahr-programme-katalog-dresden-sachsen.jpg",
+    alt: "Cover des bildungsdoc Katalogs zu Auslandsjahr und Programmen",
+    width: 1600,
+    height: 1200,
+    position: "center",
+    source: "bildungsdoc.de" as const,
+  },
+};
+
+export const film = {
+  title: "Einblicke in die Beratung",
+  lead: "Kurzfilm zu Ausland, Persönlichkeit und dem Weg in die Beratung – ohne Verkaufsdruck.",
+  youtubeId: "s42bcaY_Q-s",
+};
+
+export const programMenuGroups = [
+  {
+    label: "Während der Schulzeit",
+    items: [
+      { label: "Kurzprogramme", href: "/programme/kurzprogramme" },
+      { label: "Schüleraustausch", href: "/programme/schueleraustausch" },
+      { label: "Schülersprachreisen", href: "/programme/schuelersprachreisen" },
+      { label: "USA Classic", href: "/programme/usa-classic" },
+    ],
+  },
+  {
+    label: "Nach der Schulzeit",
+    items: [
+      { label: "Abenteuerreisen", href: "/abenteuerreisen" },
+      { label: "Au Pair", href: "/au-pair" },
+      { label: "Auslandsjahr", href: "/programme/auslandsjahr" },
+      { label: "Auslandspraktikum", href: "/programme/auslandspraktikum" },
+      { label: "Freiwilligenarbeit", href: "/programme/freiwilligenarbeit" },
+      { label: "Kurzprogramme im Ausland", href: "/kurzprogramme-im-ausland" },
+      { label: "Sprachreisen Erwachsene", href: "/programme/sprachreisen-erwachsene" },
+      { label: "Work & Travel", href: "/programme/work-and-travel" },
+      { label: "WWOOFing", href: "/wwoofing" },
+    ],
+  },
+  {
+    label: "Orientierung",
+    items: [
+      { label: "Arbeitswelt", href: "/programme/arbeitswelt" },
+      { label: "Arbeitswelt von morgen", href: "/arbeitswelt-von-morgen" },
+      { label: "Förderung", href: "/programme/auslandsfoerderung" },
+      { label: "Nach dem Abi", href: "/nach-dem-abi" },
+      { label: "Studium oder Ausbildung", href: "/programme/studium-oder-ausbildung" },
+    ],
+  },
 ] as const;
+
+export const programMenu = programMenuGroups.flatMap((group) => [...group.items]);
 
 export const navigation = [
   { label: "Ablauf", href: "/ablauf" },
-  { label: "Über uns", href: "/ueber-uns" },
+  { label: "Blog", href: "/blog" },
   { label: "FAQ", href: "/faq" },
+  { label: "Über uns", href: "/ueber-uns" },
   { label: "Videos", href: "/videos" },
 ] as const;
 
-export const bookingLabel = "Beratungstermin buchen →";
+export const bookingLabel = "Beratungstermin buchen ->";
 
 export const hero = {
   eyebrow: "Auslandsberatung Dresden oder online",
@@ -162,7 +212,7 @@ export const programs: Program[] = [
       "Eltern sehen Sprachreisen als Investition in Persönlichkeit, Zukunftschancen und die berufliche Entwicklung ihres Kindes. Kommunikationsfähigkeit und Sprache im echten Alltag werden gleichzeitig trainiert.",
       "Internationale Freundschaften entstehen oft schon am ersten Tag. Wer merkt, allein im Ausland klarzukommen, nimmt eine der größten Hürden für alles, was danach kommt.",
     ],
-    sourceUrl: "https://www.bildungsdoc.de/schuelersprachreisen/",
+    sourceUrl: "https://www.bildungsdoc.de/programme/schuelersprachreisen",
     image: photos.language,
   },
   {
@@ -180,7 +230,7 @@ export const programs: Program[] = [
       "Für englisch- oder französischsprachige Länder mindestens drei Jahre Sprachunterricht. Für Südamerika die Grundlagen in Spanisch oder Portugiesisch.",
       "Solide Gesundheit. Bei den Noten zählen Ausdauer und Lernwille, kein reiner Einserschnitt.",
       "Eine Freistellung gibt es für Gymnasiasten nur, wenn vor der Abreise keine Versetzungsgefährdung besteht. Die Anerkennung hängt von Bundesland, Schulform und Leistung ab.",
-      "Schüler-AuslandsBAföG: auf der Programmeseite genannt mit bis zu 9.000 € Zuschuss bei zum Beispiel 12 Monaten, Stand November 2026. bildungsdoc berät zur Beantragung.",
+      "Schüler-AuslandsBAföG ist auf der Förderseite ein Zuschuss. Beträge stehen hier nicht. bildungsdoc berät zur Beantragung.",
     ],
     paragraphs: [
       "Für Schüler stehen Abenteuer, internationale Freundschaften, eine High School und fließendes Sprechen im Vordergrund. Für Eltern haben Sicherheit, Betreuung im Gastland, geprüfte Gastfamilien und eine transparente Finanzierung Priorität. Für beide zählt, dass die Schule zu Hause ohne Leistungsabfall fortgesetzt werden kann.",
@@ -188,7 +238,7 @@ export const programs: Program[] = [
       "Sprich vor der Bewerbung, egal ob für 1, 3, 5 oder 10 Monate, früh mit Schulleitung oder Oberstufenberatung.",
     ],
     note: "Auf der Seite heißt es, fast alle Jugendlichen sagen nach der Rückkehr: „Das war die beste Zeit meines Lebens.“ Das ist die Formulierung von bildungsdoc, kein namentliches Einzelzitat.",
-    sourceUrl: "https://www.bildungsdoc.de/schueleraustausch/",
+    sourceUrl: "https://www.bildungsdoc.de/programme/schueleraustausch",
     image: photos.classroom,
   },
   {
@@ -208,11 +258,11 @@ export const programs: Program[] = [
     ],
     paragraphs: [
       "USA Classic ist der empfohlene Weg, solange die Schule noch läuft. Nach dem Abi führt die Beratung ins Auslandsjahr, nicht in dasselbe Schulprogramm.",
-      "Die Beratung wählt mit der Familie den passenden Veranstalter. Namen stehen hier nicht. Organisation und Konditionen liegen beim Veranstalter mit Sitz in Deutschland.",
+      "Gastfamilien nehmen ohne Bezahlung auf. Select heißt Wunschschule und damit die Region. Die passende Familie gilt als wichtiger als der Ort.",
     ],
-    note: "Einen veröffentlichten Ablauf für Reisen, Visum oder einen Abbruch gibt es auf der Schüleraustausch-Seite nicht. Das klärt der Termin.",
-    sourceUrl: "https://www.bildungsdoc.de/schueleraustausch/",
-    image: photos.classroom,
+    note: "Organisation und Konditionen liegen beim Veranstalter mit Sitz in Deutschland. Die Beratung in Dresden oder online wählt den passenden Weg.",
+    sourceUrl: "https://www.bildungsdoc.de/programme/usa-classic",
+    image: photos.schoolBus,
   },
   {
     slug: "kurzprogramme",
@@ -232,11 +282,11 @@ export const programs: Program[] = [
       "Sprachkurse ab 1 Woche.",
     ],
     paragraphs: [
-      "Typische Zeitfenster: 1 bis 4 Wochen für Sprachkurse, Summer Schools oder kompakte Freiwilligenprojekte. 2 bis 8 Wochen für Adventure Tours, Praktika, WWOOFing oder Schulaufenthalte auf Zeit. Ab etwa einem Monat auch Kombinationen mit dem Intelligenten Work & Travel.",
-      "Die Kosten hängen von Zielland, Dauer und Unterkunft ab. Auf der Seite steht ein zweiwöchiger Sprachkurs ab etwa 700 € pro Woche als Orientierung, nicht als Festpreis.",
-      "Vor Ort gibt es bei den geprüften Partnern rund um die Uhr Notfallkontakte. Unterkünfte sind Gastfamilien oder Wohnheime nach Qualitätsstandards. Zur Versicherung berät bildungsdoc über Spezialanbieter.",
+      "Kurzprogramme sind zum Schnuppern da: internationale Luft, neue Kulturen und oft der Einstieg in längere Aufenthalte. Die Dauer folgt den Plänen, häufig in den Sommerferien oder zwischen Abitur und Studium.",
+      "Typische Fenster: 1 bis 4 Wochen für Sprachkurse, Summer Schools oder kompakte Freiwilligenprojekte. 2 bis 8 Wochen für Adventure Tours, Praktika, WWOOFing oder Schulaufenthalte. Ab etwa einem Monat auch Kombinationen mit dem Intelligenten Work & Travel.",
+      "bildungsdoc berät zur Auswahl statt zu einem Standardpaket. Geprüfte Partner, Notfallkontakte, Gastfamilie oder Wohnheim und Versicherungsschutz werden vor der Abreise eingeordnet.",
     ],
-    sourceUrl: "https://www.bildungsdoc.de/kurzprogramme-im-ausland/",
+    sourceUrl: "https://www.bildungsdoc.de/programme/kurzprogramme",
     image: photos.hikers,
   },
   {
@@ -259,7 +309,7 @@ export const programs: Program[] = [
       "Im Ausland trainierst du Selbstständigkeit, Problemlösung, Resilienz, interkulturelle Kommunikation und Anpassungsfähigkeit. Der Aufenthalt schafft Abstand zum Schulalltag und schärft den Blick für eigene Stärken, bevor Ausbildung oder Studium beginnen.",
     ],
     note: "bildungsdoc berät bewusst nicht zu Au Pair. Die Begründung auf der Seite: Als Au Pair ist der Alltag vorgegeben, mit verbindlicher Kinderbetreuung und wenig Selbstbestimmung. Nach dem Abi sucht die Beratung Freiheit und Orientierung, keine neue Abhängigkeit.",
-    sourceUrl: "https://www.bildungsdoc.de/auslandsjahr-nach-dem-abitur/",
+    sourceUrl: "https://www.bildungsdoc.de/programme/auslandsjahr",
     image: photos.passport,
   },
   {
@@ -282,7 +332,7 @@ export const programs: Program[] = [
       "bildungsdoc verbindet Work and Travel mit Selbstständigkeit, Berufsorientierung, internationaler Erfahrung und Persönlichkeitsentwicklung. Die Beratung in Dresden oder online läuft ohne Entscheidungsdruck, für junge Erwachsene und Eltern.",
       "Viele wissen nach dem Abi noch nicht, welcher Job passt, welche Stärken in ihnen stecken und ob Studium oder Ausbildung der richtige Weg ist. Das Jahr ist auf der Seite keine Pause, sondern eine bewusste Entscheidung.",
     ],
-    sourceUrl: "https://www.bildungsdoc.de/work-and-travel-auslandsjahr/",
+    sourceUrl: "https://www.bildungsdoc.de/programme/work-and-travel",
     image: photos.courtyard,
   },
   {
@@ -303,7 +353,7 @@ export const programs: Program[] = [
       "Freiwilligenarbeit fördert Eigenverantwortung, interkulturelle Kompetenz und Problemlösung, Fähigkeiten, die Schule und Universität kaum vermitteln. Wer das vertraute Umfeld verlässt, gewinnt Selbstbewusstsein und eine klarere Orientierung.",
       "bildungsdoc begleitet von der ersten Orientierung über die Wahl sicherer Auslandszeiten bis zum Aufbau dieser Kompetenzen.",
     ],
-    sourceUrl: "https://www.bildungsdoc.de/freiwilligenarbeit/",
+    sourceUrl: "https://www.bildungsdoc.de/programme/freiwilligenarbeit",
     image: photos.libraryGroup,
   },
   {
@@ -324,7 +374,7 @@ export const programs: Program[] = [
       "Arbeitnehmer buchen Sprachreisen, um beruflich mitzuhalten und Englisch, Spanisch oder Französisch zu verbessern. In technologieorientierten Unternehmen und durch Fachkräfte aus dem Ausland wird interne Kommunikation zunehmend englisch.",
       "Was die Reise zusätzlich trainiert: Eigeninitiative, Selbstständigkeit, Anpassungsfähigkeit, Kommunikationsstärke, internationale Erfahrung.",
     ],
-    sourceUrl: "https://www.bildungsdoc.de/sprachreisen-fuer-erwachsene-2/",
+    sourceUrl: "https://www.bildungsdoc.de/programme/sprachreisen-erwachsene",
     image: photos.libraryTrio,
   },
   {
@@ -345,7 +395,7 @@ export const programs: Program[] = [
       "Ein Praktikum zeigt Berufserfahrung im internationalen Umfeld, Fachvokabular, Selbstbewusstsein und ein Netzwerk. bildungsdoc berät nicht zu einem Standardprogramm, sondern zum persönlichen Weg.",
       "Auf der Seite steht: Unternehmen suchen keine perfekten Lebensläufe. Sie suchen starke Persönlichkeiten mit Erfahrung.",
     ],
-    sourceUrl: "https://www.bildungsdoc.de/auslandspraktikum/",
+    sourceUrl: "https://www.bildungsdoc.de/programme/auslandspraktikum",
     image: photos.lecture,
   },
   {
@@ -366,7 +416,7 @@ export const programs: Program[] = [
       "Studium: Theorie, Analyse, späterer Einstieg, meist unvergütet, außer im dualen Studium. Ausbildung: Praxis ab dem ersten Tag, festes Ausbildungsgehalt.",
       "Viele entscheiden unter Druck der Erwartungen. Die Folge auf der Seite: Überforderung, Orientierungslosigkeit und spätere Abbrüche. bildungsdoc berät auch nach einem Abbruch von Schule, Ausbildung oder Studium.",
     ],
-    sourceUrl: "https://www.bildungsdoc.de/studium-oder-ausbildung/",
+    sourceUrl: "https://www.bildungsdoc.de/programme/studium-oder-ausbildung",
     image: photos.lecture,
   },
   {
@@ -387,7 +437,7 @@ export const programs: Program[] = [
       "Eine starke Persönlichkeit wird für die berufliche Zukunft wichtiger. Der Aufenthalt ist auf der Startseite kein Urlaub vom Leben, sondern Training für genau diese Kompetenzen.",
       "Details zum Konzept stehen auf der Seite Arbeitswelt von morgen. Die Beratung in Dresden oder online übersetzt das in ein konkretes Programm.",
     ],
-    sourceUrl: "https://www.bildungsdoc.de/arbeitswelt-von-morgen/",
+    sourceUrl: "https://www.bildungsdoc.de/programme/arbeitswelt",
     image: photos.libraryGroup,
   },
   {
@@ -402,15 +452,14 @@ export const programs: Program[] = [
     points: [
       "Schüler-AuslandsBAföG ist ein Zuschuss und muss, anders als Studenten-BAföG, nicht zurückgezahlt werden.",
       "Gefördert werden Schüler nach der 9. und 10. Klasse (G8), nach der 10. und 11. Klasse (G9) sowie Ober- und Realschüler nach der 10. Klasse, bei mindestens einem Schulhalbjahr.",
-      "Stand November 2026 auf der Förderseite: für Lebenshaltung maximal 666 € im Monat, Reisekostenpauschale 500 € in Europa und 1.000 € außerhalb Europas. Die Höhe hängt von weiteren Kriterien ab.",
-      "AuslandsBAföG fürs Studium: bis zu 4.600 € Zuschuss für Studiengebühren, Reisekostenpauschale 500 € (EU) oder 1.000 € (weltweit), Krankenversicherung bis 84 € im Monat. Der Unterhaltsanteil ist zur Hälfte ein zinsloses Darlehen, Rückzahlung maximal 10.000 €.",
-      "Erasmus+: Monatszuschüsse zwischen 350 € und 600 €, je nach Land. Europäisches Solidaritätskorps für 18- bis 30-Jährige. Außerdem DAAD, Begabtenförderungswerke und Fulbright für die USA.",
+      "Schüler-AuslandsBAföG hängt von weiteren Kriterien ab. Beträge stehen hier nicht.",
+      "AuslandsBAföG fürs Studium, Erasmus+, das Europäische Solidaritätskorps, DAAD, Begabtenförderungswerke und Fulbright werden in der Beratung sortiert. Beträge stehen hier nicht.",
     ],
     paragraphs: [
-      "Zuständig fürs Schüler-AuslandsBAföG sind 13 BAföG-Ämter, abhängig vom Zielland. Den Antrag mindestens sechs Monate vor Abreise stellen.",
-      "Auf der Schüleraustausch-Seite wird derselbe Zuschuss mit bis zu 9.000 € bei zwölf Monaten beschrieben, Stand November 2026. Die genaue Höhe klärt die Beratung anhand der eigenen Situation. Es gibt keine zusätzliche Servicegebühr von bildungsdoc. Es gelten die Programmpreise der Veranstalterkataloge.",
+      "Zuständig fürs Schüler-AuslandsBAföG sind 13 BAföG-Ämter, abhängig vom Zielland. Den Antrag möglichst früh stellen, oft mindestens sechs Monate vor Abreise.",
+      "Die Beratung sortiert, welche Wege zur eigenen Situation passen: Schüler-AuslandsBAföG, AuslandsBAföG, Erasmus+, Solidaritätskorps, DAAD, Begabtenförderung und Fulbright. Beträge stehen auf dieser Website nicht.",
     ],
-    sourceUrl: "https://www.bildungsdoc.de/auslandsfoerderung/",
+    sourceUrl: "https://www.bildungsdoc.de/programme/auslandsfoerderung",
     image: photos.session,
   },
 ];
@@ -452,18 +501,16 @@ export const facts = [
 
 export const guarantees = [
   "Ausschließlich langjährige, geprüfte Partnerorganisationen.",
-  "Ehrliche Beratung ohne versteckte Kosten. Keine zusätzliche Servicegebühr, es gelten die Katalogpreise.",
+  "Ehrliche Beratung. Konditionen klärt der Termin, Beträge stehen auf dieser Website nicht.",
   "Veranstalter mit Sitz in Deutschland, damit deutsches Reiserecht gilt.",
   "Persönliche Beratung im Büro Dresden oder online, für Dresden, Sachsen und Mitteldeutschland.",
 ];
 
 export const faqIntro = {
-  title: "Auslandsjahr – ein Highlight im Lebenslauf",
-  sourceUrl: "https://www.bildungsdoc.de/fragen-antworten/",
+  title: "Fragen zur Auslandsberatung",
   paragraphs: [
-    "Ein Auslandsjahr im Lebenslauf ist ein Türöffner zu einer Welt voller Möglichkeiten. Es zeigt, dass du mutig bist und bereit, dich aus deiner Komfortzone zu bewegen. Arbeitgeber sehen sofort, dass du interkulturelle Kompetenz mitbringst – ein wertvolles Gut in einer globalisierten Arbeitswelt. Du hast bewiesen, dass du dich schnell an neue Umgebungen anpassen kannst, was dich besonders flexibel und anpassungsfähig macht.",
-    "Zudem signalisierst du, dass du sprachliche Fähigkeiten erlernt oder verbessert hast. Ein Auslandsjahr spricht für Unabhängigkeit und Eigeninitiative, weil du dich in einem fremden Land selbst behaupten konntest. Du hast Netzwerke aufgebaut, die über nationale Grenzen hinausgehen.",
-    "Darüber hinaus hast du eine breite Perspektive und Offenheit gegenüber neuen Ideen und Kulturen entwickelt. Diese Erfahrungen machen dich zu einem kreativen Problemlöser. Ein Auslandsjahr ist damit nicht nur ein Highlight im Lebenslauf, sondern ein Plus für die persönliche und berufliche Entwicklung.",
+    "Hier finden sich kurze Einstiegsfragen und darunter die ausführliche Liste zu Sicherheit, Gastfamilie, Schule, Kostenrahmen, Heimweh, Organisation, Betreuung, Kontakt, Freizeit und Rückkehr.",
+    "Die Suche filtert die ausführlichen Fragen. Beträge stehen in keiner Antwort.",
   ],
 };
 
@@ -496,22 +543,22 @@ export const faq = [
   {
     question: "Was kostet die Beratung?",
     answer:
-      "Die Beratung ist kostenfrei und nur mit Termin. Durch Beratung und Vermittlung entstehen keine zusätzlichen Kosten. Es gelten die Programmpreise in den Veranstalterkatalogen, ohne weitere Servicegebühr. Bezahlt wird der Aufenthalt an den Veranstalter.",
+      "Die Beratung ist kostenfrei und nur mit Termin. Beträge stehen hier nicht. Konditionen des Aufenthalts klärt der Termin.",
   },
   {
     question: "Ist ein Auslandsjahr nur etwas für Familien mit hohem Einkommen?",
     answer:
-      "Nein. bildungsdoc berät auch Familien mit Wohngeld oder Bürgergeld-Aufstockung. Schüler-AuslandsBAföG, Stipendien und weitere Zuschüsse werden in der Beratung sortiert. Die genaue Höhe hängt vom Programm und von der eigenen Situation ab.",
+      "Nein. bildungsdoc berät auch Familien mit Wohngeld oder Bürgergeld-Aufstockung. Schüler-AuslandsBAföG, Stipendien und weitere Zuschüsse werden in der Beratung sortiert. Beträge stehen hier nicht.",
   },
   {
     question: "Wie wird ein High School Year finanziert?",
     answer:
-      "Die Beratung ist kostenfrei. Zuschüsse wie das Schüler-AuslandsBAföG und die Konditionen des Veranstalters werden im Termin sortiert, ohne zusätzliche Servicegebühr. Beträge stehen nicht in dieser FAQ.",
+      "Die Beratung ist kostenfrei. Zuschüsse und die Konditionen des Veranstalters werden im Termin sortiert. Beträge stehen hier nicht.",
   },
   {
     question: "Kann ich beim USA Classic die Region aussuchen?",
     answer:
-      "Oft gibt es eine Regionenwahl gegen Aufpreis, ohne Garantie. Ohne Gastfamilie dort wird der Aufpreis erstattet und im Land platziert. Die passende Familie gilt als wichtiger als der Ort.",
+      "Eine Region lässt sich oft nennen, ohne Garantie. Liegt dort keine Gastfamilie, wird im Land platziert. Die passende Familie gilt als wichtiger als der Ort.",
   },
   {
     question: "Wie werden die Gastfamilien beim Schüleraustausch geprüft?",
@@ -544,7 +591,7 @@ export const gallery = [
 ];
 
 export const impressum = {
-  sourceUrl: "https://www.bildungsdoc.de/impressum/",
+  sourceUrl: "https://www.bildungsdoc.de/impressum",
   blocks: [
     {
       title: "Anbieter",
@@ -578,8 +625,7 @@ export const impressum = {
     {
       title: "Quellennachweis Bilder",
       paragraphs: [
-        "©iStockphoto.com, pixabay.com/de, KI-generierte Bilder, eigenes Bildmaterial und zur Verfügung gestelltes Bildmaterial von Bildungsanbietern, Bildungseinrichtungen und Bildungsberatern.",
-        "Auf dieser neu gestalteten Website werden KI-generierte Personenfotos nicht verwendet. Fotos stammen von bildungsdoc.de oder von pexels.com. Das Eulenlogo und das Gruppenfoto an der Golden Gate Bridge sind Material von bildungsdoc.de.",
+        "Fotografien von pexels.com. Eigenes Bildmaterial von bildungsdoc.de: das Eulenlogo, das Gruppenfoto an der Golden Gate Bridge und die Katalogabbildung. Zur Verfügung gestelltes Bildmaterial von Bildungsanbietern bleibt als solches gekennzeichnet.",
       ],
     },
     {

@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
+import { FormGuardFields, useFormGuard } from "@/components/form-guard";
 import { FlowButton } from "@/components/ui/flow-button";
 import { brand } from "@/lib/site-content";
 
@@ -19,10 +20,14 @@ export function ContactForm({
   notice?: string;
 } = {}) {
   const [sent, setSent] = useState(false);
+  const guard = useFormGuard();
 
-  function onSubmit(event: FormEvent<HTMLFormElement>) {
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const data = new FormData(event.currentTarget);
+    const form = event.currentTarget;
+    const allowed = await guard.verify(event);
+    if (!allowed) return;
+    const data = new FormData(form);
     const lines = [
       `Name: ${data.get("name")}`,
       `PLZ Wohnort: ${data.get("place")}`,
@@ -82,6 +87,8 @@ export function ContactForm({
         Welche Fragen hast du, haben Sie?*
         <textarea name="message" required rows={5} defaultValue={defaultMessage} className="rounded-2xl bg-secondary px-4 py-3" />
       </label>
+      <FormGuardFields challenge={guard.challenge} />
+      {guard.error ? <p className="text-sm text-red-700">{guard.error}</p> : null}
       {hint ? <p className="text-sm leading-relaxed">{hint}</p> : null}
       {notice === "" ? null : (
         <p className="text-sm leading-snug text-muted-foreground">

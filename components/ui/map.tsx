@@ -1,10 +1,3 @@
-"use client";
-
-import DottedMap from "dotted-map/without-countries";
-import { motion, useReducedMotion } from "framer-motion";
-import { useMemo } from "react";
-import world from "@/lib/dotted-world.json";
-
 export type MapStop = {
   lat: number;
   lng: number;
@@ -13,7 +6,23 @@ export type MapStop = {
 
 type Pin = MapStop & { x: number; y: number };
 
-const EASE = [0.23, 1, 0.32, 1] as const;
+const WIDTH = 139;
+const HEIGHT = 70;
+
+const knownPins: Record<string, { x: number; y: number }> = {
+  "52.52,13.405": { x: 75, y: 16.45 },
+  "56.130366,-106.346771": { x: 25.5, y: 13.86 },
+  "37.09024,-95.712891": { x: 29.5, y: 25.98 },
+  "36.204824,138.252924": { x: 126.5, y: 25.98 },
+  "-25.274398,133.775136": { x: 125, y: 52.83 },
+  "-40.900557,174.885971": { x: 138, y: 60.62 },
+};
+
+function pinFor(stop: MapStop): Pin | null {
+  const known = knownPins[`${stop.lat},${stop.lng}`];
+  if (!known) return null;
+  return { ...stop, ...known };
+}
 
 function arc(start: Pin, end: Pin) {
   const lift = Math.min(16, Math.hypot(end.x - start.x, end.y - start.y) * 0.18);
@@ -23,62 +32,38 @@ function arc(start: Pin, end: Pin) {
 }
 
 export function WorldMap({ origin, destinations }: { origin: MapStop; destinations: MapStop[] }) {
-  const reduce = useReducedMotion();
-  const map = useMemo(() => {
-    const dotted = new DottedMap({ map: world as ConstructorParameters<typeof DottedMap>[0]["map"] });
-    const place = (stop: MapStop): Pin | null => {
-      const pin = dotted.getPin({ lat: stop.lat, lng: stop.lng });
-      if (!pin) return null;
-      const x = Math.min(dotted.image.width - 1, Math.max(1, pin.x));
-      const y = Math.min(dotted.image.height - 1, Math.max(1, pin.y));
-      return { ...stop, x, y };
-    };
-    const from = place(origin);
-    const to = destinations.map(place).filter((pin): pin is Pin => pin !== null);
-    return {
-      svg: dotted.getSVG({
-        radius: 0.22,
-        color: "#0a0a0a40",
-        shape: "circle",
-        backgroundColor: "transparent",
-      }),
-      width: dotted.image.width,
-      height: dotted.image.height,
-      from,
-      to,
-    };
-  }, [origin, destinations]);
-
+  const from = pinFor(origin);
+  const to = destinations.map(pinFor).filter((pin): pin is Pin => pin !== null);
   const label = [origin.label, ...destinations.map((stop) => stop.label)].join(", ");
 
   return (
     <div className="relative w-full overflow-hidden" role="img" aria-label={`Linien ab ${label}`}>
       <img
         alt=""
+        src="/maps/world-dots.svg"
+        width={WIDTH}
+        height={HEIGHT}
+        loading="lazy"
+        decoding="async"
         draggable={false}
-        src={`data:image/svg+xml;utf8,${encodeURIComponent(map.svg)}`}
         className="block h-auto w-full max-w-full select-none"
       />
-      {map.from ? (
-        <svg
-          viewBox={`0 0 ${map.width} ${map.height}`}
-          className="pointer-events-none absolute inset-0 h-full w-full"
-          aria-hidden
-        >
-          {map.to.map((stop) => (
-            <motion.path
+      {from ? (
+        <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden>
+          {to.map((stop, index) => (
+            <path
               key={stop.label}
-              d={arc(map.from as Pin, stop)}
+              className="map-arc"
+              d={arc(from, stop)}
               fill="none"
               stroke="#0a0a0a"
               strokeWidth="0.35"
-              initial={{ pathLength: reduce ? 1 : 0 }}
-              animate={{ pathLength: 1 }}
-              transition={reduce ? { duration: 0 } : { duration: 1.1, ease: EASE }}
+              pathLength={1}
+              style={{ animationDelay: `${index * 80}ms` }}
             />
           ))}
-          <circle cx={map.from.x} cy={map.from.y} r="0.7" fill="#0a0a0a" />
-          {map.to.map((stop) => (
+          <circle cx={from.x} cy={from.y} r="0.7" fill="#0a0a0a" />
+          {to.map((stop) => (
             <circle key={`${stop.label}-dot`} cx={stop.x} cy={stop.y} r="0.55" fill="#0a0a0a" />
           ))}
         </svg>

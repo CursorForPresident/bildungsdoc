@@ -1,3 +1,4 @@
+import { EditableText } from "@/components/cms/editable-text";
 import { Fold } from "@/components/fold";
 import { RevealGroup, RevealItem } from "@/components/reveal";
 import { processSteps } from "@/lib/site-content";
@@ -12,11 +13,11 @@ export function ProcessList() {
               title={
                 <span className="flex items-baseline gap-4">
                   <span className="font-display text-3xl tracking-[-0.04em] text-foreground/35">{step.index}</span>
-                  <span className="text-lg">{step.title}</span>
+                  <EditableText cmsKey={`ablauf.${step.index}.title`} value={step.title} label={`Ablauf ${step.index} Titel`} as="span" className="text-lg" />
                 </span>
               }
             >
-              <p className="max-w-3xl leading-relaxed text-foreground/75">{step.text}</p>
+              <EditableText cmsKey={`ablauf.${step.index}.text`} value={step.text} label={`Ablauf ${step.index} Text`} as="p" multiline className="max-w-3xl leading-relaxed text-foreground/75" />
             </Fold>
           </div>
         </RevealItem>

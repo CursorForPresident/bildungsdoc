@@ -1,14 +1,15 @@
 import { Header } from "@/components/header";
-import { CollectionSection } from "@/components/sections/collection-section";
+import { ContactCtaSection } from "@/components/sections/contact-cta-section";
 import { EditorialSection } from "@/components/sections/editorial-section";
 import { DestinationsSection } from "@/components/sections/destinations-section";
-import { FeaturedProductsSection } from "@/components/sections/featured-products-section";
+import { FilmSection } from "@/components/sections/film-section";
+import { ProgramsSection } from "@/components/sections/programs-section";
 import { FooterSection } from "@/components/sections/footer-section";
 import { GallerySection } from "@/components/sections/gallery-section";
 import { HeroSection } from "@/components/sections/hero-section";
 import { PhilosophySection } from "@/components/sections/philosophy-section";
-import { TechnologySection } from "@/components/sections/technology-section";
-import { TestimonialsSection } from "@/components/sections/testimonials-section";
+import { PillarsSection } from "@/components/sections/pillars-section";
+import { StatementSection } from "@/components/sections/statement-section";
 
 export default function Home() {
   return (
@@ -17,13 +18,14 @@ export default function Home() {
       <main id="inhalt">
         <HeroSection />
         <PhilosophySection />
-        <FeaturedProductsSection />
+        <ProgramsSection />
         <DestinationsSection />
-        <TechnologySection />
+        <PillarsSection />
+        <FilmSection />
         <GallerySection />
-        <CollectionSection />
         <EditorialSection />
-        <TestimonialsSection />
+        <StatementSection />
+        <ContactCtaSection />
       </main>
       <FooterSection />
     </>

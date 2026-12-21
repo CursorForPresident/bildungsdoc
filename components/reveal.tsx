@@ -16,16 +16,14 @@ export function RevealGroup({ className, children }: { className?: string; child
       return;
     }
 
-    const show = () => {
-      requestAnimationFrame(() => node.setAttribute("data-visible", "true"));
-    };
-    node.setAttribute("data-pending", "true");
+    const show = () => node.setAttribute("data-visible", "true");
     const rect = node.getBoundingClientRect();
-    const inView = rect.top < window.innerHeight * 0.92 && rect.bottom > 0;
+    const inView = rect.top < window.innerHeight * 0.96 && rect.bottom > 0;
     if (inView) {
       show();
       return;
     }
+    node.setAttribute("data-pending", "true");
 
     const observer = new IntersectionObserver(
       ([entry]) => {
