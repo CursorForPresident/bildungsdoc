@@ -6,9 +6,8 @@ import { createPortal } from "react-dom";
 import { bookingLabel, brand } from "@/lib/site-content";
 import { mainNav } from "@/lib/main-nav";
 
-const linkClass = "inline-flex min-h-11 items-center whitespace-nowrap px-1 text-[13px] text-foreground/80";
-const ctaClass =
-  "min-h-11 items-center justify-center whitespace-nowrap rounded-full border border-primary bg-primary px-4 text-sm font-medium text-white";
+const linkClass = "inline-flex min-h-11 items-center whitespace-nowrap px-1 text-[12px] text-foreground/80";
+const ctaClass = "btn-glass hidden whitespace-nowrap px-4 text-sm min-[1360px]:inline-flex";
 
 export function Header({ overlay = false }: { overlay?: boolean }) {
   const [open, setOpen] = useState(false);
@@ -39,7 +38,7 @@ export function Header({ overlay = false }: { overlay?: boolean }) {
           <span className="text-[1.02rem] font-medium tracking-tight">{brand.name}</span>
         </Link>
 
-        <nav className="hidden min-w-0 items-center gap-1 min-[1280px]:flex" aria-label="Hauptnavigation">
+        <nav className="hidden min-w-0 items-center gap-0.5 min-[1360px]:flex" aria-label="Hauptnavigation">
           {mainNav.map((item) => (
             <Link key={item.href} href={item.href} className={linkClass}>
               {item.label}
@@ -48,12 +47,12 @@ export function Header({ overlay = false }: { overlay?: boolean }) {
         </nav>
 
         <div className="flex shrink-0 items-center gap-2">
-          <Link href="/kontakt" className={`${ctaClass} hidden min-[1280px]:inline-flex`}>
+          <Link href="/kontakt" className={ctaClass}>
             {bookingLabel}
           </Link>
           <button
             type="button"
-            className="inline-flex size-11 items-center justify-center min-[1280px]:hidden"
+            className="inline-flex size-11 items-center justify-center min-[1360px]:hidden"
             aria-expanded={open}
             aria-controls="mobile-nav"
             onClick={() => setOpen((value) => !value)}
@@ -72,7 +71,7 @@ export function Header({ overlay = false }: { overlay?: boolean }) {
             <nav
               id="mobile-nav"
               aria-label="Mobile Navigation"
-              className="fixed inset-x-0 bottom-0 z-[70] flex flex-col bg-white text-foreground min-[1280px]:hidden"
+              className="fixed inset-x-0 bottom-0 z-[70] flex flex-col bg-white text-foreground min-[1360px]:hidden"
               style={{ top: "calc(4rem + env(safe-area-inset-top))", paddingBottom: "env(safe-area-inset-bottom)" }}
             >
               <div className="flex flex-1 flex-col gap-1 overflow-y-auto px-4 py-4">
@@ -81,7 +80,7 @@ export function Header({ overlay = false }: { overlay?: boolean }) {
                     {item.label}
                   </Link>
                 ))}
-                <Link href="/kontakt" className={`${ctaClass} mt-4 inline-flex w-full`} onClick={() => setOpen(false)}>
+                <Link href="/kontakt" className="btn-glass mt-4 inline-flex w-full" onClick={() => setOpen(false)}>
                   {bookingLabel}
                 </Link>
               </div>

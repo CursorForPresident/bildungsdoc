@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { ContactForm } from "@/components/contact-form";
 import { EditableText } from "@/components/cms/editable-text";
+import { OfficeMap } from "@/components/office-map";
 import { PageFrame } from "@/components/page-frame";
 import { brand } from "@/lib/site-content";
 
@@ -48,6 +49,7 @@ export default function KontaktPage() {
               </a>
             </p>
           </div>
+          <OfficeMap />
         </div>
         <ContactForm />
       </div>

@@ -61,7 +61,7 @@ export function HeroSection() {
               multiline
             />
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <Link href="/kontakt" className="inline-flex min-h-11 items-center justify-center rounded-full bg-white px-5 text-sm font-medium text-foreground">
+              <Link href="/kontakt" className="btn-glass-on-dark inline-flex min-h-11 items-center justify-center px-5 text-sm font-medium">
                 Beratungstermin buchen -&gt;
               </Link>
               <Link href="/programme" className="inline-flex min-h-11 items-center justify-center rounded-full border border-white/70 px-5 text-sm font-medium text-white">

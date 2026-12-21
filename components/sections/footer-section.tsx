@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { EditableText } from "@/components/cms/editable-text";
 import { SharePage } from "@/components/share-page";
+import { FacebookIcon, WhatsAppIcon, XIcon } from "@/components/social-icons";
 import { brand } from "@/lib/site-content";
 
 const columns = [
@@ -27,17 +28,10 @@ const columns = [
   },
 ] as const;
 
-const legal = [
-  { label: "Datenschutz", href: "/datenschutz" },
-  { label: "Impressum", href: "/impressum" },
-] as const;
-
 const social = [
-  { label: "Facebook", href: "https://www.facebook.com/bildungsdoc" },
-  { label: "Instagram", href: "https://www.instagram.com/bildungsdoc" },
-  { label: "LinkedIn", href: "https://www.linkedin.com/in/horst-rindfleisch-83111121b/" },
-  { label: "TikTok", href: "https://www.tiktok.com/@bildungsdoc_dresden" },
-  { label: "YouTube", href: "https://www.youtube.com/@bildungsdoc" },
+  { label: "WhatsApp", href: "https://wa.me/4915771720859", icon: WhatsAppIcon },
+  { label: "Facebook", href: "https://www.facebook.com/bildungsdoc", icon: FacebookIcon },
+  { label: "X", href: "https://x.com/bildungsdoc", icon: XIcon },
 ] as const;
 
 function FooterLink({ label, href }: { label: string; href: string }) {
@@ -85,18 +79,31 @@ export function FooterSection() {
           </a>
         </nav>
       </div>
-      <div className="section-wrap flex flex-col gap-3 border-t border-border py-4 sm:flex-row sm:items-center sm:justify-between">
-        <nav aria-label="Rechtliches" className="flex flex-wrap items-center gap-x-4">
+      <div className="section-wrap border-t border-border py-4">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <SharePage />
-          {legal.map((item) => (
-            <FooterLink key={item.href} label={item.label} href={item.href} />
-          ))}
+          <nav aria-label="Soziale Netzwerke" className="flex items-center gap-2">
+            {social.map((item) => {
+              const Icon = item.icon;
+              return (
+                <a
+                  key={item.href}
+                  href={item.href}
+                  className="inline-flex size-11 items-center justify-center rounded-full border border-border text-foreground"
+                  rel="noopener noreferrer"
+                  target="_blank"
+                  aria-label={item.label}
+                >
+                  <Icon className="h-5 w-5" />
+                </a>
+              );
+            })}
+          </nav>
+        </div>
+        <nav aria-label="Rechtliches" className="mt-3 flex flex-col items-start gap-1">
+          <FooterLink label="Impressum" href="/impressum" />
+          <FooterLink label="Datenschutz" href="/datenschutz" />
           <span className="inline-flex min-h-9 items-center text-sm text-foreground/80">Copyright © 2007-2027 bildungsdoc®</span>
-        </nav>
-        <nav aria-label="Soziale Netzwerke" className="flex flex-wrap gap-x-4">
-          {social.map((item) => (
-            <FooterLink key={item.href} label={item.label} href={item.href} />
-          ))}
         </nav>
       </div>
     </footer>

@@ -45,7 +45,7 @@ export function useFormGuard() {
     return true;
   }
 
-  return { challenge, error, verify };
+  return { challenge, error, verify, startedAt };
 }
 
 export function FormGuardFields({ challenge }: { challenge: Challenge | null }) {

@@ -33,4 +33,6 @@ next-env.d.ts
 
 # local form rate-limit files
 /data/guard-rates/
+/data/guard-nonces/
+/data/contact-inbox.json
 

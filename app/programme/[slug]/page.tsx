@@ -16,9 +16,6 @@ import { programBySlug, programs } from "@/lib/site-content";
 
 type Params = { slug: string };
 
-const button =
-  "group inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-sm font-medium shadow-sm transition duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md active:scale-[0.98] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100";
-
 const arrow =
   "size-4 transition-transform duration-200 ease-out group-hover:translate-x-1 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0";
 
@@ -67,19 +64,21 @@ export default async function ProgramPage({ params }: { params: Promise<Params> 
       <article className="section-wrap min-w-0 py-8 text-foreground sm:py-12">
         <RevealGroup>
           <RevealItem index={0}>
-            <header className="grid items-center gap-4 sm:grid-cols-[9.5rem_minmax(0,1fr)] lg:grid-cols-[14rem_minmax(0,1fr)]">
-              <div className="group overflow-hidden rounded-3xl border border-border">
-                <div className="h-20 sm:h-28 lg:h-36">
-                  <EditableImage
-                    cmsKey={`program.${program.slug}.image`}
-                    photo={program.image}
-                    label={`${program.nav} Bild`}
-                    priority
-                    sizes="(max-width: 640px) 100vw, 224px"
-                    className="card-media"
-                  />
+            <header className={`grid items-center gap-4 ${program.slug === "schuelersprachreisen" ? "" : "sm:grid-cols-[9.5rem_minmax(0,1fr)] lg:grid-cols-[14rem_minmax(0,1fr)]"}`}>
+              {program.slug === "schuelersprachreisen" ? null : (
+                <div className="group overflow-hidden rounded-3xl border border-border">
+                  <div className="h-20 sm:h-28 lg:h-36">
+                    <EditableImage
+                      cmsKey={`program.${program.slug}.image`}
+                      photo={program.image}
+                      label={`${program.nav} Bild`}
+                      priority
+                      sizes="(max-width: 640px) 100vw, 224px"
+                      className="card-media"
+                    />
+                  </div>
                 </div>
-              </div>
+              )}
               <div className="min-w-0">
                 <EditableText
                   cmsKey={`program.${program.slug}.kicker`}
@@ -280,7 +279,10 @@ export default async function ProgramPage({ params }: { params: Promise<Params> 
             <section className="mx-auto mt-14 max-w-3xl rounded-3xl border border-border bg-secondary px-5 py-10 text-center shadow-sm sm:px-10 sm:py-14">
               <EditableText cmsKey={`detail.${program.slug}.ctaTitle`} value="Bereit für den nächsten Schritt?" label={`${program.nav} Abschluss Titel`} as="h2" multiline className="text-balance font-display text-[clamp(2rem,6vw,3.25rem)] font-medium leading-[1.05] tracking-[-0.03em]" />
               <EditableText cmsKey={`detail.${program.slug}.ctaText`} value="Erstgespräch in Dresden oder online." label={`${program.nav} Abschluss Text`} as="p" className="mt-3 text-sm leading-snug sm:text-base" />
-              <Link href={program.slug === "schuelersprachreisen" ? "/kontakt" : "#beratung"} className={`${button} mt-6 border border-primary bg-primary text-white`}>
+              <Link
+                href={program.slug === "schuelersprachreisen" ? "/kontakt" : "#beratung"}
+                className="btn-glass mt-6"
+              >
                 Erstgespräch
                 <ArrowRight className={arrow} aria-hidden />
               </Link>

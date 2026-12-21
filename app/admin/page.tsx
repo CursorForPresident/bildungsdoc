@@ -6,6 +6,7 @@ import { CircleHelp, LogOut, Pencil, Save, Search, Upload } from "lucide-react";
 import { AdminTutorial } from "@/components/cms/admin-tutorial";
 import { BlogAdmin } from "@/components/cms/blog-admin";
 import { FaqAdmin } from "@/components/cms/faq-admin";
+import { InboxAdmin } from "@/components/cms/inbox-admin";
 import { MediaAdmin } from "@/components/cms/media-admin";
 import { StatusAdmin } from "@/components/cms/status-admin";
 import { useCmsOptional } from "@/components/cms/content-provider";
@@ -27,7 +28,7 @@ export default function AdminPage() {
   const [group, setGroup] = useState("Marke");
   const [query, setQuery] = useState("");
   const [tutorialOpen, setTutorialOpen] = useState(false);
-  const [area, setArea] = useState<"seite" | "blog" | "faq" | "medien" | "sicherung" | "status">("seite");
+  const [area, setArea] = useState<"seite" | "blog" | "faq" | "anfragen" | "medien" | "sicherung" | "status">("seite");
   const [overrides, setOverrides] = useState<CmsOverrides>({ texts: {}, images: {}, styles: {} });
   const [saved, setSaved] = useState<CmsOverrides>({ texts: {}, images: {}, styles: {} });
   const importRef = useRef<HTMLInputElement>(null);
@@ -296,6 +297,7 @@ export default function AdminPage() {
             ["seite", "Seiten"],
             ["blog", "Blog"],
             ["faq", "FAQ"],
+            ["anfragen", "Anfragen"],
             ["medien", "Medien"],
             ["sicherung", "Sicherung"],
             ["status", "Status"],
@@ -317,6 +319,7 @@ export default function AdminPage() {
       {area === "status" ? <StatusAdmin /> : null}
 
       {area === "faq" ? <FaqAdmin /> : null}
+      {area === "anfragen" ? <InboxAdmin /> : null}
       {area === "blog" ? (
         <div className="mt-8">
           <BlogAdmin />

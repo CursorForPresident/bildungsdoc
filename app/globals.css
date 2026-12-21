@@ -269,6 +269,36 @@
   color: inherit;
 }
 
+.btn-glass,
+.btn-glass-on-dark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0.65rem 1.15rem;
+  border-radius: 999px;
+  font-size: 0.875rem;
+  font-weight: 560;
+  line-height: 1.25;
+  text-align: center;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.btn-glass {
+  border: 1px solid rgba(10, 10, 10, 0.28);
+  background: rgba(255, 255, 255, 0.86);
+  color: #0a0a0a;
+}
+
+.btn-glass-on-dark {
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  background: rgba(10, 10, 10, 0.48);
+  color: #ffffff;
+}
+
 .card-link {
   transition: transform 160ms var(--ease-out);
 }

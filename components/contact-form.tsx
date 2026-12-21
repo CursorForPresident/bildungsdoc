@@ -2,7 +2,6 @@
 
 import { FormEvent, useState } from "react";
 import { FormGuardFields, useFormGuard } from "@/components/form-guard";
-import { FlowButton } from "@/components/ui/flow-button";
 import { brand } from "@/lib/site-content";
 
 const topics = ["Ausland", "Berufsorientierung", "Abbruch"] as const;
@@ -20,27 +19,47 @@ export function ContactForm({
   notice?: string;
 } = {}) {
   const [sent, setSent] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
   const guard = useFormGuard();
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = event.currentTarget;
-    const allowed = await guard.verify(event);
-    if (!allowed) return;
     const data = new FormData(form);
-    const lines = [
-      `Name: ${data.get("name")}`,
-      `PLZ Wohnort: ${data.get("place")}`,
-      `E-Mail: ${data.get("email")}`,
-      `Telefon: ${data.get("phone")}`,
-      `Beratung: ${data.get("mode")}`,
-      `Thema: ${data.get("topic")}`,
-      "",
-      String(data.get("message") ?? ""),
-    ];
-    const href = `mailto:${brand.email}?subject=${encodeURIComponent("Beratungstermin bildungsdoc")}&body=${encodeURIComponent(lines.join("\n"))}`;
-    window.location.href = href;
-    setSent(true);
+    setBusy(true);
+    setError("");
+    try {
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          kind: "contact",
+          ...guard.challenge,
+          answer: Number(data.get("guard-answer")),
+          startedAt: guard.startedAt,
+          company: data.get("company"),
+          name: data.get("name"),
+          place: data.get("place"),
+          email: data.get("email"),
+          phone: data.get("phone"),
+          mode: data.get("mode"),
+          topic: data.get("topic"),
+          message: data.get("message"),
+        }),
+      });
+      const body = (await response.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+      if (!body.ok) {
+        setError(body.error || "Die Anfrage konnte nicht gesendet werden.");
+        return;
+      }
+      form.reset();
+      setSent(true);
+    } catch {
+      setError("Die Anfrage konnte nicht gesendet werden. Bitte anrufen oder per E-Mail schreiben.");
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
@@ -89,17 +108,19 @@ export function ContactForm({
       </label>
       <FormGuardFields challenge={guard.challenge} />
       {guard.error ? <p className="text-sm text-red-700">{guard.error}</p> : null}
+      {error ? <p className="text-sm text-red-700">{error}</p> : null}
       {hint ? <p className="text-sm leading-relaxed">{hint}</p> : null}
       {notice === "" ? null : (
         <p className="text-sm leading-snug text-muted-foreground">
-          {notice ??
-            "Die Daten dienen nur der Betreuung. Das Formular öffnet Ihr E-Mail-Programm und speichert nichts auf dieser Website."}
+          {notice ?? "Die Daten dienen nur der Betreuung. Die Anfrage geht direkt an bildungsdoc und öffnet kein E-Mail-Programm."}
         </p>
       )}
-      <FlowButton type="submit" text={brand.cta} className="w-full" />
+      <button type="submit" disabled={busy} className="btn-glass w-full disabled:opacity-50">
+        {busy ? "Wird gesendet …" : brand.cta}
+      </button>
       {sent ? (
         <p role="status" className="text-sm">
-          Wenn sich kein E-Mail-Programm öffnet, schreiben Sie direkt an {brand.email} oder rufen Sie {brand.phoneDisplay} an.
+          Die Anfrage ist angekommen. Wir melden uns zur Terminvereinbarung. Alternativ: {brand.phoneDisplay} oder {brand.email}.
         </p>
       ) : null}
     </form>

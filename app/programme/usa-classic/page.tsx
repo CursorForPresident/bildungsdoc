@@ -44,9 +44,6 @@ const facts = [
   { label: "Beratung", value: "Dresden & online, Hotline rund um die Uhr" },
 ];
 
-const button =
-  "group inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-sm font-medium shadow-sm transition duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md active:scale-[0.98] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100";
-
 const arrow =
   "size-4 transition-transform duration-200 ease-out group-hover:translate-x-1 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0";
 
@@ -432,7 +429,7 @@ export default function UsaClassicPage() {
         <section className="mx-auto mt-14 max-w-3xl rounded-3xl border border-border bg-secondary px-5 py-10 text-center shadow-sm sm:px-10 sm:py-14">
           <EditableText cmsKey="classic.cta.title" value="Bereit für den nächsten Schritt?" label="USA Classic Abschluss Titel" as="h2" multiline className="text-balance font-display text-[clamp(2rem,6vw,3.25rem)] font-medium leading-[1.05] tracking-[-0.03em]" />
           <EditableText cmsKey="classic.cta.text" value="Erstgespräch in Dresden oder online." label="USA Classic Abschluss Text" as="p" className="mt-3 text-sm leading-snug sm:text-base" />
-          <Link href="#beratung" className={`${button} mt-6 border border-primary bg-primary text-white`}>
+          <Link href="#beratung" className="btn-glass mt-6">
             Erstgespräch
             <ArrowRight className={arrow} aria-hidden />
           </Link>

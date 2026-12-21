@@ -272,6 +272,7 @@ export const editorialPages: EditorialPage[] = [
     lead: "Im Podcast sprechen Rückkehrer aus Sachsen und Mitteldeutschland und die Fachberaterinnen über Vorbereitung, Gastfamilien, Heimweh und das, was nach der Rückkehr bleibt.",
     paragraphs: [
       "Die Folgen sind nach Themen sortiert. Werbung ersetzen sie nicht. Wer ein Programm plant, nimmt den Termin dazu.",
+      "Unten stehen die vier Reihen: Auslandsjahr nach der Schule, High School Year, Sprachreisen und Lebenswege.",
     ],
     points: ["Auslandsjahr ab 18", "High School", "Sprachreisen", "Lebenswege"],
     related: [
@@ -471,6 +472,42 @@ export const editorialPages: EditorialPage[] = [
     ],
     parent: katalog,
     menu: "katalog",
+  },
+  {
+    href: "/finde-deinen-weg",
+    title: "Finde deinen Weg nach der Schule",
+    description: "Orientierung zu Auslandsjahr, High School, Sprachreise und den Wegen danach.",
+    kicker: "Orientierung",
+    lead: "Nach der Schule gibt es nicht nur einen richtigen Weg. Die Beratung sortiert mit dir, welcher Aufenthalt zu Persönlichkeit, Zeitpunkt und Ziel passt.",
+    paragraphs: [
+      "Manche wollen zuerst Sprache und Alltag im Ausland. Andere brauchen ein High-School-Jahr, ein Auslandsjahr nach dem Abitur oder einen kürzeren Einstieg.",
+      "Die Programme stehen auf der Programmseite. Was davon zu dir passt, klärt der Termin in Dresden oder online.",
+    ],
+    points: ["Programme vergleichen", "Zeitpunkt klären", "Termin in Dresden oder online"],
+    related: [
+      { label: "Programme", href: "/programme" },
+      { label: "Beratung", href: "/beratung" },
+      { label: "Kontakt", href: "/kontakt" },
+    ],
+    parent: programmes,
+  },
+  {
+    href: "/arbeitsmarkt-der-zukunft",
+    title: "Arbeitsmarkt von morgen",
+    description: "Warum Persönlichkeit, Soft Skills und Auslandserfahrung für den Arbeitsmarkt von morgen zählen.",
+    kicker: "Arbeitswelt",
+    lead: "Wer morgen bestehen will, braucht mehr als einen guten Notenschnitt. Unternehmen suchen Menschen, die Probleme lösen, mit anderen arbeiten und sich etwas trauen.",
+    paragraphs: [
+      "Der Arbeitsmarkt verändert sich durch KI, Automatisierung und neue Berufsbilder. Fachwissen bleibt wichtig. Dazu kommen Kreativität, Empathie, Selbstständigkeit und die Fähigkeit, mit Unsicherheit umzugehen.",
+      "Ein Auslandsjahr trainiert genau diese Fähigkeiten im Alltag: ohne gewohntes Umfeld, mit neuer Sprache und eigener Verantwortung. Was davon zu dir passt, klärt der Termin in Dresden oder online.",
+    ],
+    points: ["Soft Skills statt Auswendiglernen", "Ausland als Praxisfeld", "Termin in Dresden oder online"],
+    related: [
+      { label: "Arbeitswelt von morgen", href: "/arbeitswelt-von-morgen" },
+      { label: "Beratung", href: "/beratung" },
+      { label: "Kontakt", href: "/kontakt" },
+    ],
+    parent: { label: "Arbeitswelt", href: "/arbeitswelt-von-morgen" },
   },
 ];
 

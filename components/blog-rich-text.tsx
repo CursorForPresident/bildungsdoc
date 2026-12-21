@@ -1,19 +1,32 @@
 import Link from "next/link";
 
-const URL_RE = /(https?:\/\/[^\s<>"'”]+)/g;
+const URL_RE = /(https?:\/\/[^\s<>"'”]+|\/[a-z0-9][a-z0-9\-/_]*)/gi;
 const VIDEO_RE = /\[vc_video[^\]]*link=["'”]?(https?:\/\/[^"'”\s\]]+)["'”]?[^\]]*\]/gi;
+const MARKDOWN_RE = /\[([^\]]+)\]\((https?:\/\/[^)\s]+|\/[^)\s]+)\)/g;
+
+function decodeHref(value: string) {
+  const raw = value.replace(/^url:/i, "").split("|")[0] ?? "";
+  try {
+    return decodeURIComponent(raw);
+  } catch {
+    return raw;
+  }
+}
 
 function keptUrls(chunk: string) {
   const urls = chunk.match(/https?:\/\/[^\s"'<>\]”]+/g) ?? [];
-  return urls.length > 0 ? ` ${urls.join(" ")} ` : " ";
+  return urls.length > 0 ? ` ${urls.map(decodeHref).join(" ")} ` : " ";
 }
 
 export function cleanBlogText(value: string) {
   VIDEO_RE.lastIndex = 0;
+  MARKDOWN_RE.lastIndex = 0;
   return value
     .replace(VIDEO_RE, " ")
+    .replace(/\[vc_btn[^\]]*title=["'”]([^"'”]+)["'”][^\]]*link=["'”]([^"'”]+)["'”][^\]]*\]/gi, (_, title: string, link: string) => ` [${title}](${decodeHref(link)}) `)
+    .replace(/\[vc_btn[^\]]*link=["'”]([^"'”]+)["'”][^\]]*title=["'”]([^"'”]+)["'”][^\]]*\]/gi, (_, link: string, title: string) => ` [${title}](${decodeHref(link)}) `)
     .replace(/\[\/?vc_[^\]]*\]/gi, keptUrls)
-    .replace(/\[[a-z0-9_]+[^\]]*\]/gi, keptUrls)
+    .replace(/\[(?![^\]]+\]\()[a-z0-9_]+[^\]]*\]/gi, keptUrls)
     .replace(/&#8220;|&#8221;|&quot;/g, '"')
     .replace(/&#8211;|&#8212;/g, "–")
     .replace(/&#038;|&amp;/g, "&")
@@ -40,14 +53,52 @@ function isCta(label: string) {
   return /beratung|termin|kontakt|katalog|ansehen|buchen|mehr erfahren/i.test(label);
 }
 
+function normalizeHref(href: string) {
+  const decoded = decodeHref(href.replace(/[),.;”"]+$/, ""));
+  try {
+    const url = new URL(decoded);
+    if (url.hostname === "www.bildungsdoc.de" || url.hostname === "bildungsdoc.de") {
+      const path = `${url.pathname}${url.search}${url.hash}` || "/";
+      return path.length > 1 ? path.replace(/\/$/, "") : path;
+    }
+  } catch {
+    if (decoded.startsWith("/") && decoded.length > 1) return decoded.replace(/\/$/, "");
+    return decoded;
+  }
+  return decoded;
+}
+
+function linkLabel(href: string) {
+  if (isCta(href)) return "Zum Link";
+  if (href.startsWith("/")) {
+    const slug = href.replace(/\/$/, "").split("/").filter(Boolean).pop() ?? href;
+    return slug.replace(/-/g, " ");
+  }
+  return href.replace(/^https?:\/\//, "");
+}
+
+function RichAnchor({ href, label }: { href: string; label: string }) {
+  const external = href.startsWith("http");
+  return (
+    <a
+      href={href}
+      className="underline underline-offset-2"
+      {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+    >
+      {label}
+    </a>
+  );
+}
+
 export function BlogRichText({ text }: { text: string }) {
   const cleaned = cleanBlogText(text);
   if (!cleaned) return null;
-  const parts = cleaned.split(URL_RE);
-  const onlyUrl = parts.length === 3 && parts[0] === "" && parts[2] === "";
+  const markdownParts = cleaned.split(new RegExp(MARKDOWN_RE.source, MARKDOWN_RE.flags));
+  const urlOnly = /^(https?:\/\/[^\s<>"'”]+|\/[a-z0-9][a-z0-9\-/_]*)$/i.test(cleaned);
+  const onlyUrl = markdownParts.length === 1 && urlOnly;
 
   if (onlyUrl) {
-    const href = parts[1];
+    const href = normalizeHref(cleaned);
     const external = href.startsWith("http");
     return (
       <p>
@@ -64,17 +115,28 @@ export function BlogRichText({ text }: { text: string }) {
 
   return (
     <p className="text-base leading-relaxed">
-      {parts.map((part, index) => {
-        if (!/^https?:\/\//.test(part)) return <span key={`${part.slice(0, 12)}-${index}`}>{part}</span>;
-        const href = part.replace(/[),.;”"]+$/, "");
-        const trailing = part.slice(href.length);
-        const label = isCta(href) ? "Zum Link" : href.replace(/^https?:\/\//, "");
+      {markdownParts.map((part, index) => {
+        if (index % 3 === 1) {
+          const href = normalizeHref(markdownParts[index + 1] ?? "");
+          return <RichAnchor key={`md-${href}-${index}`} href={href} label={part} />;
+        }
+        if (index % 3 === 2) return null;
+        const pieces = part.split(URL_RE);
         return (
-          <span key={`${href}-${index}`}>
-            <a href={href} className="underline underline-offset-2" target="_blank" rel="noopener noreferrer">
-              {label}
-            </a>
-            {trailing}
+          <span key={`text-${index}`}>
+            {pieces.map((piece, pieceIndex) => {
+              if (!/^https?:\/\//.test(piece) && !piece.startsWith("/")) {
+                return <span key={`${piece.slice(0, 12)}-${pieceIndex}`}>{piece}</span>;
+              }
+              const href = normalizeHref(piece);
+              const trailing = piece.slice(piece.replace(/[),.;”"]+$/, "").length);
+              return (
+                <span key={`${href}-${pieceIndex}`}>
+                  <RichAnchor href={href} label={linkLabel(href)} />
+                  {trailing}
+                </span>
+              );
+            })}
           </span>
         );
       })}

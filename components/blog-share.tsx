@@ -1,9 +1,9 @@
+import { FacebookIcon, WhatsAppIcon, XIcon } from "@/components/social-icons";
+
 const channels = [
-  { label: "Facebook", href: "https://www.facebook.com/bildungsdoc" },
-  { label: "Instagram", href: "https://www.instagram.com/bildungsdoc" },
-  { label: "YouTube", href: "https://www.youtube.com/@bildungsdoc" },
-  { label: "TikTok", href: "https://www.tiktok.com/@bildungsdoc_dresden" },
-  { label: "LinkedIn", href: "https://www.linkedin.com/in/horst-rindfleisch-83111121b/" },
+  { label: "WhatsApp", href: "https://wa.me/4915771720859", icon: WhatsAppIcon },
+  { label: "Facebook", href: "https://www.facebook.com/bildungsdoc", icon: FacebookIcon },
+  { label: "X", href: "https://x.com/bildungsdoc", icon: XIcon },
 ] as const;
 
 export function BlogShare() {
@@ -11,17 +11,21 @@ export function BlogShare() {
     <div className="mt-12 border-t border-border pt-8">
       <p className="text-xs tracking-[0.14em] text-muted-foreground">BILDUNGSDOC</p>
       <div className="mt-4 flex flex-wrap gap-2">
-        {channels.map((channel) => (
-          <a
-            key={channel.label}
-            href={channel.href}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex min-h-11 items-center rounded-full border border-border px-4 text-sm"
-          >
-            {channel.label}
-          </a>
-        ))}
+        {channels.map((channel) => {
+          const Icon = channel.icon;
+          return (
+            <a
+              key={channel.label}
+              href={channel.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={channel.label}
+              className="inline-flex size-11 items-center justify-center rounded-full border border-border"
+            >
+              <Icon className="h-5 w-5" />
+            </a>
+          );
+        })}
       </div>
     </div>
   );

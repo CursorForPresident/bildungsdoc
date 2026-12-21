@@ -1,4 +1,4 @@
-import { isPexelsImage } from "@/lib/cms/public-safe";
+import { isBlobImage, isLocalUpload, isPexelsImage } from "@/lib/cms/public-safe";
 import { readStoredJson, writeStoredJson } from "@/lib/durable-json";
 import { blogPhotoFor } from "@/lib/photos";
 
@@ -51,15 +51,44 @@ function decodeEntities(value: string) {
     });
 }
 
+function decodeHref(value: string) {
+  const raw = value.replace(/^url:/i, "").split("|")[0] ?? "";
+  try {
+    return decodeURIComponent(raw);
+  } catch {
+    return raw;
+  }
+}
+
+function markdownLink(label: string, href: string) {
+  const text = label.replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim() || href;
+  return ` [${text}](${decodeHref(href)}) `;
+}
+
+function keepLinks(value: string) {
+  return value
+    .replace(/<a\s+[^>]*href=["'”]([^"'”]+)["'”][^>]*>([\s\S]*?)<\/a>/gi, (_, href: string, label: string) => markdownLink(label, href))
+    .replace(/\[vc_btn[^\]]*title=["'”]([^"'”]+)["'”][^\]]*link=["'”]([^"'”]+)["'”][^\]]*\]/gi, (_, title: string, link: string) => markdownLink(title, link))
+    .replace(/\[vc_btn[^\]]*link=["'”]([^"'”]+)["'”][^\]]*title=["'”]([^"'”]+)["'”][^\]]*\]/gi, (_, link: string, title: string) => markdownLink(title, link));
+}
+
 function clean(value: unknown, max: number) {
   if (typeof value !== "string") return "";
-  return decodeEntities(value.replace(/<[^>]*>/g, "").replace(/\u0000/g, "")).trim().slice(0, max);
+  return decodeEntities(keepLinks(value).replace(/<[^>]*>/g, "").replace(/\u0000/g, "")).trim().slice(0, max);
+}
+
+function isPublicBlogImage(src: string) {
+  return isPexelsImage(src) || isBlobImage(src) || isLocalUpload(src);
+}
+
+function isTrashedSlug(slug: string) {
+  return slug.includes("trashed");
 }
 
 function cleanImage(value: unknown) {
   const text = clean(value, 500);
   if (!text) return "";
-  if (text.startsWith("/uploads/") && /^\/uploads\/[a-zA-Z0-9._-]+$/.test(text)) return text;
+  if (isLocalUpload(text)) return text;
   try {
     const url = new URL(text);
     if (url.protocol === "https:") return text;
@@ -70,9 +99,9 @@ function cleanImage(value: unknown) {
 }
 
 function withPublicImage(post: BlogPost): BlogPost {
-  const image = isPexelsImage(post.image) ? post.image : blogPhotoFor(post.slug).src;
+  const image = isPublicBlogImage(post.image) ? post.image : blogPhotoFor(post.slug).src;
   const blocks = post.blocks.map((block) =>
-    block.kind === "image" && !isPexelsImage(block.url) ? { ...block, url: blogPhotoFor(post.slug).src } : block,
+    block.kind === "image" && !isPublicBlogImage(block.url) ? { ...block, url: blogPhotoFor(post.slug).src } : block,
   );
   return { ...post, image, blocks };
 }
@@ -98,7 +127,7 @@ function cleanBlock(input: unknown): BlogBlock | null {
     return { kind: "image", url, caption: clean(raw.caption, 180) };
   }
   if (raw.kind === "link") {
-    const href = cleanHref(raw.href);
+    const href = cleanHref(decodeHref(String(raw.href ?? "")));
     const label = clean(raw.label, 220);
     if (!href || !label) return null;
     return { kind: "link", label, href };
@@ -209,12 +238,14 @@ export async function readPostList(): Promise<BlogSummary[]> {
   for (const post of index.posts) {
     if (!deleted.has(post.slug)) merged.set(post.slug, post);
   }
-  return [...merged.values()].sort((a, b) => b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug));
+  return [...merged.values()]
+    .filter((post) => !isTrashedSlug(post.slug))
+    .sort((a, b) => b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug));
 }
 
 export async function readPost(slug: string): Promise<BlogPost | null> {
   const safe = clean(slug, 80).toLowerCase().replace(/[^a-z0-9-]/g, "");
-  if (safe.length < 3) return null;
+  if (safe.length < 3 || isTrashedSlug(safe) || slug.toLowerCase().includes("trashed")) return null;
   const index = await readIndex();
   if (index.deleted.includes(safe)) return null;
   if (index.posts.some((item) => item.slug === safe)) {

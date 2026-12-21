@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { assertSameOrigin, checkIpRateLimit, clientIp } from "@/lib/cms/auth";
+import { parseContactInquiry, saveContactInquiry } from "@/lib/contact-inbox";
+import { sendContactMail } from "@/lib/contact-mail";
 import { rememberHit } from "@/lib/durable-json";
 import { verifyChallenge } from "@/lib/guard";
 
@@ -32,8 +34,33 @@ export async function POST(request: Request) {
   if (rate.blocked || tooMany(ip) || !allowed) {
     return NextResponse.json({ ok: false, error: "Bitte kurz warten und erneut senden." }, { status: 429 });
   }
+
   const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
   const error = await verifyChallenge(body ?? {});
   if (error) return NextResponse.json({ ok: false, error }, { status: 400 });
-  return NextResponse.json({ ok: true });
+
+  if (!body || body.kind !== "contact") {
+    return NextResponse.json({ ok: true });
+  }
+
+  const inquiry = parseContactInquiry(body);
+  if (!inquiry) {
+    return NextResponse.json({ ok: false, error: "Bitte alle Pflichtfelder prüfen." }, { status: 400 });
+  }
+
+  try {
+    const saved = await saveContactInquiry(inquiry);
+    let mailed = false;
+    try {
+      mailed = await sendContactMail(saved);
+    } catch {
+      mailed = false;
+    }
+    return NextResponse.json({ ok: true, stored: true, mailed });
+  } catch {
+    return NextResponse.json(
+      { ok: false, error: "Die Anfrage konnte gerade nicht gespeichert werden. Bitte anrufen oder per E-Mail schreiben." },
+      { status: 503 },
+    );
+  }
 }
