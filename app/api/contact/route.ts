@@ -57,7 +57,9 @@ export async function POST(request: Request) {
       mailed = false;
     }
     return NextResponse.json({ ok: true, stored: true, mailed });
-  } catch {
+  } catch (error) {
+    const message = error instanceof Error ? error.message.replace(/vercel_blob_rw_[a-z0-9_]+/gi, "Token").slice(0, 180) : "unknown";
+    console.error("contact-store", message);
     return NextResponse.json(
       { ok: false, error: "Die Anfrage konnte gerade nicht gespeichert werden. Bitte anrufen oder per E-Mail schreiben." },
       { status: 503 },

@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { deletePublicJson, readPrivateJson, readStoredJson, writePrivateJson } from "@/lib/durable-json";
+import { deletePublicJson, readPrivateJson, readSealedJson, readStoredJson, writePrivateJson } from "@/lib/durable-json";
 
 export type ContactInquiry = {
   id: string;
@@ -45,6 +45,8 @@ function asInbox(parsed: unknown): ContactInquiry[] {
 export async function readContactInbox(): Promise<ContactInquiry[]> {
   const privateItems = asInbox(await readPrivateJson<unknown>(FILE));
   if (privateItems.length > 0) return privateItems;
+  const sealedItems = asInbox(await readSealedJson<unknown>(FILE));
+  if (sealedItems.length > 0) return sealedItems;
   const legacy = asInbox(await readStoredJson<unknown>(FILE));
   if (legacy.length === 0) return [];
   try {

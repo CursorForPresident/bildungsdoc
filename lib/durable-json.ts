@@ -1,5 +1,5 @@
 import { del, get, head, put } from "@vercel/blob";
-import { createHash } from "node:crypto";
+import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes } from "node:crypto";
 import { promises as fs } from "node:fs";
 import path from "node:path";
 
@@ -64,17 +64,88 @@ export async function readPrivateJson<T>(name: string): Promise<T | null> {
   }
 }
 
+function inboxSecret() {
+  return process.env.ADMIN_SESSION_SECRET || "";
+}
+
+function inboxKey() {
+  const secret = inboxSecret();
+  if (secret.length < 32) throw new Error("INBOX_SECRET");
+  return createHash("sha256").update(secret).digest();
+}
+
+function sealedPath(name: string) {
+  const secret = inboxSecret();
+  if (secret.length < 32) throw new Error("INBOX_SECRET");
+  const id = createHmac("sha256", secret).update(`inbox:${name}`).digest("hex").slice(0, 40);
+  return `bildungsdoc/inbox/${id}.json`;
+}
+
+function seal(value: unknown) {
+  const iv = randomBytes(12);
+  const cipher = createCipheriv("aes-256-gcm", inboxKey(), iv);
+  const encrypted = Buffer.concat([cipher.update(JSON.stringify(value), "utf8"), cipher.final()]);
+  const tag = cipher.getAuthTag();
+  return JSON.stringify({
+    v: 1,
+    iv: iv.toString("base64"),
+    tag: tag.toString("base64"),
+    data: encrypted.toString("base64"),
+  });
+}
+
+function unseal<T>(raw: string): T | null {
+  try {
+    const parsed = JSON.parse(raw) as { v?: number; iv?: string; tag?: string; data?: string };
+    if (parsed.v !== 1 || !parsed.iv || !parsed.tag || !parsed.data) return null;
+    const decipher = createDecipheriv("aes-256-gcm", inboxKey(), Buffer.from(parsed.iv, "base64"));
+    decipher.setAuthTag(Buffer.from(parsed.tag, "base64"));
+    const plain = Buffer.concat([decipher.update(Buffer.from(parsed.data, "base64")), decipher.final()]).toString("utf8");
+    return JSON.parse(plain) as T;
+  } catch {
+    return null;
+  }
+}
+
+export async function readSealedJson<T>(name: string): Promise<T | null> {
+  if (!blobToken()) return null;
+  try {
+    const meta = await head(sealedPath(name), { token: blobToken() });
+    const response = await fetch(meta.url, { cache: "no-store" });
+    if (!response.ok) return null;
+    return unseal<T>(await response.text());
+  } catch {
+    return null;
+  }
+}
+
+export async function writeSealedJson(name: string, value: unknown) {
+  if (!blobToken()) throw new ReadonlyStoreError();
+  await put(sealedPath(name), seal(value), {
+    access: "public",
+    addRandomSuffix: false,
+    allowOverwrite: true,
+    contentType: "application/json",
+    token: blobToken(),
+  });
+}
+
 export async function writePrivateJson(name: string, value: unknown) {
   const body = JSON.stringify(value);
   if (blobToken()) {
-    await put(`bildungsdoc/private/${name}`, body, {
-      access: "private",
-      addRandomSuffix: false,
-      allowOverwrite: true,
-      contentType: "application/json",
-      token: blobToken(),
-    });
-    return "blob" as const;
+    try {
+      await put(`bildungsdoc/private/${name}`, body, {
+        access: "private",
+        addRandomSuffix: false,
+        allowOverwrite: true,
+        contentType: "application/json",
+        token: blobToken(),
+      });
+      return "blob" as const;
+    } catch {
+      await writeSealedJson(name, value);
+      return "blob" as const;
+    }
   }
   const filePath = path.join(process.cwd(), "data", "private", name);
   try {
