@@ -5,6 +5,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import { adminHeaders } from "@/lib/cms/client";
 import { publicImageSrc, publicText } from "@/lib/cms/public-safe";
 import type { PageBlock } from "@/lib/cms/page-blocks";
+import type { SitePage } from "@/lib/cms/site-pages";
 import type { CmsStyle } from "@/lib/cms/styles";
 import { emptyOverrides, normalizeOverrides, type CmsOverrides } from "@/lib/cms/overrides";
 
@@ -29,6 +30,8 @@ type CmsContextValue = {
   setStyle: (key: string, value: CmsStyle | undefined) => void;
   pageBlocks: (pageId: string) => PageBlock[];
   setPageBlocks: (pageId: string, blocks: PageBlock[]) => void;
+  sitePages: SitePage[];
+  setSitePages: (pages: SitePage[]) => void;
   save: () => Promise<{ ok: boolean; error?: string }>;
   refresh: () => Promise<void>;
   logout: () => Promise<void>;
@@ -220,6 +223,10 @@ export function ContentProvider({ children }: { children: React.ReactNode }) {
           else pages[pageId] = blocks;
           return { ...prev, pages };
         });
+      },
+      sitePages: overrides.sitePages,
+      setSitePages: (sitePages) => {
+        setOverrides((prev) => ({ ...prev, sitePages }));
       },
       save: async () => {
         try {

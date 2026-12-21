@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { readOverrides } from "@/lib/cms/store";
 import { editorialPages } from "@/lib/editorial-pages";
 import { readPostList } from "@/lib/blog";
 import { programs } from "@/lib/site-content";
@@ -25,7 +26,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const editorialPaths = editorialPages.map((page) => page.href);
   const posts = await readPostList();
   const blogPaths = posts.filter((post) => post.published && post.slug).map((post) => `/blog/${post.slug}`);
-  return [...staticPaths, ...programPaths, ...editorialPaths, ...blogPaths].map((path) => ({
+  const customPaths = (await readOverrides()).sitePages.filter((page) => page.published).map((page) => `/${page.slug}`);
+  return [...staticPaths, ...programPaths, ...editorialPaths, ...blogPaths, ...customPaths].map((path) => ({
     url: `${base}${path}`,
     lastModified: new Date("2026-12-09"),
     changeFrequency: path === "" ? "weekly" : "monthly",

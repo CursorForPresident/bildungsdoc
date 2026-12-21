@@ -1,4 +1,5 @@
 import type { PageBlocksMap } from "@/lib/cms/page-blocks";
+import type { SitePage } from "@/lib/cms/site-pages";
 import type { CmsStyle } from "@/lib/cms/styles";
 
 export type CmsOverrides = {
@@ -7,10 +8,11 @@ export type CmsOverrides = {
   images: Record<string, string>;
   styles: Record<string, CmsStyle>;
   pages: PageBlocksMap;
+  sitePages: SitePage[];
 };
 
 export function emptyOverrides(): CmsOverrides {
-  return { texts: {}, images: {}, styles: {}, pages: {} };
+  return { texts: {}, images: {}, styles: {}, pages: {}, sitePages: [] };
 }
 
 export function normalizeOverrides(input?: Partial<CmsOverrides> | null): CmsOverrides {
@@ -20,5 +22,6 @@ export function normalizeOverrides(input?: Partial<CmsOverrides> | null): CmsOve
     images: input?.images ?? {},
     styles: input?.styles ?? {},
     pages: input?.pages ?? {},
+    sitePages: Array.isArray(input?.sitePages) ? input.sitePages : [],
   };
 }

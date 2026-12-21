@@ -27,7 +27,7 @@ const STEPS = [
   },
   {
     title: "Speichern",
-    body: "„Speichern“ schreibt Texte und Bilder fest. Neue Blogbeiträge speichert der Bereich „+ Beitrag“ separat.",
+    body: "„Speichern“ schreibt Texte und Bilder fest. Neue Seiten mit Bild und Text legst du im Stift-Modus unten auf der Seite oder im Admin unter „Neue Seiten“ an. Neue Blogbeiträge speichert der Bereich Blog separat.",
   },
 ] as const;
 

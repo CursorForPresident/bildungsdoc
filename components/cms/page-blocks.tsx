@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import { EditableText } from "@/components/cms/editable-text";
 import { useCmsOptional } from "@/components/cms/content-provider";
@@ -14,6 +14,7 @@ import {
   type PageBlock,
   type PageBlockType,
 } from "@/lib/cms/page-blocks";
+import { emptySitePage, isValidPageSlug, slugifyPageTitle } from "@/lib/cms/site-pages";
 
 const TYPE_LABEL: Record<PageBlockType, string> = {
   text: "Textblock",
@@ -80,10 +81,14 @@ function BlockView({ block, pageId }: { block: PageBlock; pageId: string }) {
 export function PageBlocks({ pageId: forcedId }: { pageId?: string }) {
   const pathname = usePathname() || "/";
   const pageId = forcedId || pageIdFromPath(pathname);
+  const router = useRouter();
   const cms = useCmsOptional();
   const blocks = cms?.pageBlocks(pageId) ?? [];
   const editing = Boolean(cms?.editMode);
   const [busyId, setBusyId] = useState("");
+  const [newTitle, setNewTitle] = useState("");
+  const [newSlug, setNewSlug] = useState("");
+  const [pageError, setPageError] = useState("");
 
   if (!editing && blocks.length === 0) return null;
 
@@ -192,17 +197,69 @@ export function PageBlocks({ pageId: forcedId }: { pageId?: string }) {
         })}
       </div>
       {editing ? (
-        <div className="mt-8 flex max-w-3xl flex-wrap gap-2">
-          {PAGE_BLOCK_TYPES.map((type) => (
+        <div className="mt-8 grid max-w-3xl gap-4">
+          <div className="flex flex-wrap gap-2">
+            {PAGE_BLOCK_TYPES.map((type) => (
+              <button
+                key={type}
+                type="button"
+                className="rounded-full border border-border px-4 py-2 text-sm"
+                onClick={() => update([...blocks, emptyPageBlock(type, newBlockId())])}
+              >
+                + {TYPE_LABEL[type]}
+              </button>
+            ))}
+          </div>
+          <div className="grid gap-3 rounded-3xl border border-border p-4">
+            <p className="text-sm font-medium">Neue Seite mit Bild und Text</p>
+            <label className="grid gap-1 text-sm">
+              Titel
+              <input
+                value={newTitle}
+                onChange={(event) => {
+                  setNewTitle(event.target.value);
+                  setNewSlug(slugifyPageTitle(event.target.value));
+                }}
+                className="min-h-11 rounded-2xl border border-border px-3 text-sm"
+              />
+            </label>
+            <label className="grid gap-1 text-sm">
+              Adresse
+              <input
+                value={newSlug}
+                onChange={(event) => setNewSlug(event.target.value)}
+                className="min-h-11 rounded-2xl border border-border px-3 text-sm"
+              />
+            </label>
+            {pageError ? <p className="text-sm text-red-700">{pageError}</p> : null}
             <button
-              key={type}
               type="button"
-              className="rounded-full border border-border px-4 py-2 text-sm"
-              onClick={() => update([...blocks, emptyPageBlock(type, newBlockId())])}
+              className="inline-flex min-h-11 items-center justify-center rounded-full border border-primary bg-primary px-4 text-sm text-white"
+              onClick={() => {
+                const slug = (newSlug || slugifyPageTitle(newTitle)).trim().toLowerCase();
+                if (!newTitle.trim()) {
+                  setPageError("Bitte einen Titel eintragen.");
+                  return;
+                }
+                if (!isValidPageSlug(slug)) {
+                  setPageError("Die Adresse ist ungültig oder schon als Seite vorhanden.");
+                  return;
+                }
+                if (cms?.sitePages.some((page) => page.slug === slug)) {
+                  setPageError("Diese Adresse gibt es schon.");
+                  return;
+                }
+                cms?.setSitePages([emptySitePage(slug, newTitle), ...(cms.sitePages ?? [])]);
+                cms?.setPageBlocks(slug, [emptyPageBlock("headingText", newBlockId()), emptyPageBlock("imageText", newBlockId())]);
+                setPageError("");
+                setNewTitle("");
+                setNewSlug("");
+                router.push(`/${slug}`);
+              }}
             >
-              + {TYPE_LABEL[type]}
+              Seite anlegen
             </button>
-          ))}
+          </div>
         </div>
       ) : null}
     </section>

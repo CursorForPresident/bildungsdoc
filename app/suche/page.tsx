@@ -3,6 +3,7 @@ import Link from "next/link";
 import { EditableText } from "@/components/cms/editable-text";
 import { PageFrame } from "@/components/page-frame";
 import { readPostList } from "@/lib/blog";
+import { readOverrides } from "@/lib/cms/store";
 import { editorialPages } from "@/lib/editorial-pages";
 import { readPublicFaqs } from "@/lib/faq-store";
 import { programs } from "@/lib/site-content";
@@ -21,13 +22,18 @@ function matches(query: string, ...parts: string[]) {
 export default async function SuchePage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const params = await searchParams;
   const query = (params.q ?? "").trim().toLowerCase();
-  const [faqs, posts] = await Promise.all([readPublicFaqs(), readPostList()]);
+  const [faqs, posts, overrides] = await Promise.all([readPublicFaqs(), readPostList(), readOverrides()]);
 
   const programHits = query
     ? programs.filter((program) => matches(query, program.title, program.summary, program.nav)).slice(0, 8)
     : [];
   const pageHits = query
-    ? editorialPages.filter((page) => matches(query, page.title, page.lead, page.description)).slice(0, 8)
+    ? [
+        ...editorialPages.filter((page) => matches(query, page.title, page.lead, page.description)),
+        ...overrides.sitePages
+          .filter((page) => page.published && matches(query, page.title, page.lead))
+          .map((page) => ({ href: `/${page.slug}`, title: page.title, lead: page.lead })),
+      ].slice(0, 8)
     : [];
   const faqHits = query ? faqs.filter((item) => matches(query, item.question, item.answer)).slice(0, 8) : [];
   const blogHits = query

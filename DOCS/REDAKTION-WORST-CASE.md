@@ -14,7 +14,9 @@ Kurze Schritte für Horst und Sarah. Nichts am Gerüst umbauen.
 2. Wortlaut ändern.
 3. Unten „Speichern“. Erst dann ist der Text öffentlich.
 
-Neue Abschnitte fügst du im Stift-Modus unten auf der Seite ein: Text, Überschrift + Text, Hinweis, Bild + Text oder FAQ-/Link-Zeile. Hoch, Runter und Löschen sitzen am Abschnitt. Speichern nicht vergessen. Im Admin geht dasselbe unter „Blöcke“.
+Neue Abschnitte fügst du im Stift-Modus unten auf jeder Seite ein: Text, Überschrift + Text, Hinweis, Bild + Text oder FAQ-/Link-Zeile. Hoch, Runter und Löschen sitzen am Abschnitt. Speichern nicht vergessen. Im Admin geht dasselbe unter „Blöcke“.
+
+Eine ganz neue Seite mit Titel, Text und Bild legst du ebenfalls unten im Stift-Modus an oder im Admin unter „Neue Seiten“. Danach öffnest du die Seite, ergänzt Bild und Abschnitte und speicherst.
 
 ## Bild tauschen
 

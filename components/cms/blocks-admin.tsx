@@ -2,18 +2,10 @@
 
 import { useMemo, useState } from "react";
 import { useCmsOptional } from "@/components/cms/content-provider";
+import { uploadImageFile } from "@/components/cms/upload-file";
+import { EDITABLE_PAGES } from "@/lib/cms/editable-pages";
 import { emptyPageBlock, newBlockId, PAGE_BLOCK_TYPES, type PageBlock, type PageBlockType } from "@/lib/cms/page-blocks";
 import type { CmsOverrides } from "@/lib/cms/overrides";
-
-const PAGES = [
-  ["home", "Startseite"],
-  ["kontakt", "Kontakt"],
-  ["suche", "Suche"],
-  ["blog", "Blog"],
-  ["faq", "FAQ"],
-  ["podcast", "Podcast"],
-  ["programme.schuelersprachreisen", "Schülersprachreisen"],
-] as const;
 
 const TYPE_LABEL: Record<PageBlockType, string> = {
   text: "Textblock",
@@ -32,11 +24,16 @@ export function BlocksAdmin({
 }) {
   const cms = useCmsOptional();
   const [pageId, setPageId] = useState("home");
+  const [busyId, setBusyId] = useState("");
   const blocks = overrides.pages[pageId] ?? [];
   const pageIds = useMemo(() => {
-    const extra = Object.keys(overrides.pages).filter((id) => !PAGES.some(([known]) => known === id));
-    return [...PAGES, ...extra.map((id) => [id, id] as const)];
-  }, [overrides.pages]);
+    const custom = overrides.sitePages.map((page) => [page.slug, page.title] as [string, string]);
+    const known = new Set([...EDITABLE_PAGES, ...custom].map(([id]) => id));
+    const extra = Object.keys(overrides.pages)
+      .filter((id) => !known.has(id))
+      .map((id) => [id, id] as [string, string]);
+    return [...EDITABLE_PAGES, ...custom, ...extra];
+  }, [overrides.pages, overrides.sitePages]);
 
   function setBlocks(next: PageBlock[]) {
     const pages = { ...overrides.pages };
@@ -102,7 +99,27 @@ export function BlocksAdmin({
               <textarea value={block.text} onChange={(event) => patch(block.id, { text: event.target.value })} rows={4} className="rounded-2xl border border-border px-3 py-2 text-sm" placeholder="Text" />
             ) : null}
             {block.type === "imageText" ? (
-              <input value={block.imageAlt} onChange={(event) => patch(block.id, { imageAlt: event.target.value })} className="min-h-11 rounded-2xl border border-border px-3 text-sm" placeholder="Bildbeschreibung" />
+              <>
+                <input value={block.imageAlt} onChange={(event) => patch(block.id, { imageAlt: event.target.value })} className="min-h-11 rounded-2xl border border-border px-3 text-sm" placeholder="Bildbeschreibung" />
+                <label className="grid gap-2 text-sm">
+                  Bild
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    className="text-sm"
+                    onChange={(event) => {
+                      const file = event.target.files?.[0];
+                      if (!file) return;
+                      setBusyId(block.id);
+                      void uploadImageFile(file)
+                        .then((uploaded) => patch(block.id, { image: uploaded.url }))
+                        .finally(() => setBusyId(""));
+                    }}
+                  />
+                </label>
+                {busyId === block.id ? <p className="text-sm text-muted-foreground">Bild wird übernommen …</p> : null}
+                {block.image ? <img src={block.image} alt={block.imageAlt} className="max-h-40 w-full max-w-sm rounded-2xl object-cover object-top" /> : null}
+              </>
             ) : null}
             {block.type === "faqLink" ? (
               <>

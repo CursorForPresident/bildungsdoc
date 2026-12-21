@@ -51,8 +51,6 @@ const legacy = [
   ["/work-and-travel-angebote", "/programme/work-and-travel"],
   ["/freiwilligenarbeit-weltweit", "/programme/freiwilligenarbeit"],
   ["/auslandspraktika-angebote", "/programme/auslandspraktikum"],
-  ["/finde-deinen-weg/", "/finde-deinen-weg"],
-  ["/arbeitsmarkt-der-zukunft/", "/arbeitsmarkt-der-zukunft"],
 ];
 
 const nextConfig = {

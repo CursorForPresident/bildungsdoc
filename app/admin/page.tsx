@@ -7,6 +7,7 @@ import { AdminTutorial } from "@/components/cms/admin-tutorial";
 import { BlogAdmin } from "@/components/cms/blog-admin";
 import { BlocksAdmin } from "@/components/cms/blocks-admin";
 import { FaqAdmin } from "@/components/cms/faq-admin";
+import { PagesAdmin } from "@/components/cms/pages-admin";
 import { InboxAdmin } from "@/components/cms/inbox-admin";
 import { MediaAdmin } from "@/components/cms/media-admin";
 import { StatusAdmin } from "@/components/cms/status-admin";
@@ -29,7 +30,7 @@ export default function AdminPage() {
   const [group, setGroup] = useState("Marke");
   const [query, setQuery] = useState("");
   const [tutorialOpen, setTutorialOpen] = useState(false);
-  const [area, setArea] = useState<"seite" | "bloecke" | "blog" | "faq" | "anfragen" | "medien" | "sicherung" | "status">("seite");
+  const [area, setArea] = useState<"seite" | "eigene" | "bloecke" | "blog" | "faq" | "anfragen" | "medien" | "sicherung" | "status">("seite");
   const [overrides, setOverrides] = useState<CmsOverrides>(emptyOverrides());
   const [saved, setSaved] = useState<CmsOverrides>(emptyOverrides());
   const importRef = useRef<HTMLInputElement>(null);
@@ -288,6 +289,7 @@ export default function AdminPage() {
         {(
           [
             ["seite", "Seiten"],
+            ["eigene", "Neue Seiten"],
             ["bloecke", "Blöcke"],
             ["blog", "Blog"],
             ["faq", "FAQ"],
@@ -312,6 +314,7 @@ export default function AdminPage() {
       {area === "medien" ? <MediaAdmin /> : null}
       {area === "status" ? <StatusAdmin /> : null}
 
+      {area === "eigene" ? <PagesAdmin overrides={overrides} onChange={setOverrides} /> : null}
       {area === "bloecke" ? <BlocksAdmin overrides={overrides} onChange={setOverrides} /> : null}
       {area === "faq" ? <FaqAdmin /> : null}
       {area === "anfragen" ? <InboxAdmin /> : null}

@@ -1,6 +1,7 @@
 import { ADMIN_OVERRIDE_MAX_KEYS, ADMIN_OVERRIDE_MAX_VALUE } from "@/lib/cms/constants";
 import { emptyOverrides, type CmsOverrides } from "@/lib/cms/overrides";
 import { sanitizePageBlocks } from "@/lib/cms/page-blocks";
+import { sanitizeSitePages } from "@/lib/cms/site-pages";
 import { isAllowedStoredImage, publicImageSrc, publicText } from "@/lib/cms/public-safe";
 import { readStoredJson, writeStoredJson } from "@/lib/durable-json";
 import { sanitizeStyle, type CmsStyle } from "@/lib/cms/styles";
@@ -62,6 +63,7 @@ export function sanitizeOverrides(input: unknown): CmsOverrides {
     images: sanitizeMap(body.images, "image"),
     styles: sanitizeStyles(body.styles),
     pages: sanitizePageBlocks(body.pages),
+    sitePages: sanitizeSitePages(body.sitePages),
   };
 }
 
@@ -74,6 +76,7 @@ export async function readOverrides(): Promise<CmsOverrides> {
     images: sanitizeMap(parsed.images, "image"),
     styles: sanitizeStyles(parsed.styles),
     pages: sanitizePageBlocks(parsed.pages),
+    sitePages: sanitizeSitePages(parsed.sitePages),
   };
 }
 
@@ -85,6 +88,7 @@ export async function writeOverrides(next: CmsOverrides) {
     images: clean.images,
     styles: clean.styles,
     pages: clean.pages,
+    sitePages: clean.sitePages,
   };
   await writeStoredJson("overrides.json", payload);
   return payload;
