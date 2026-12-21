@@ -11,12 +11,14 @@ export function FaqAdmin() {
   const [answer, setAnswer] = useState("");
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     void fetch("/api/admin/faqs", { credentials: "same-origin", cache: "no-store" })
       .then((response) => response.json())
       .then((data: { faqs?: PublicFaq[] }) => setFaqs(data.faqs ?? []))
-      .catch(() => setStatus("Fragen konnten nicht geladen werden."));
+      .catch(() => setStatus("Fragen konnten nicht geladen werden."))
+      .finally(() => setLoading(false));
   }, []);
 
   async function onSubmit(event: FormEvent) {
@@ -76,6 +78,7 @@ export function FaqAdmin() {
     <section className="mt-8 grid gap-8">
       <form onSubmit={onSubmit} className="grid max-w-2xl gap-4">
         <h2 className="font-display text-3xl font-medium tracking-[-0.03em]">Frage hinzufügen</h2>
+        {loading ? <p className="text-sm text-muted-foreground">Fragen werden geladen …</p> : null}
         <label className="grid gap-2 text-sm">
           Kategorie
           <select

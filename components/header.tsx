@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
+import { useCmsOptional } from "@/components/cms/content-provider";
+import { cleanPublicHref } from "@/lib/cms/page-blocks";
 import { bookingLabel, brand } from "@/lib/site-content";
 import { mainNav } from "@/lib/main-nav";
 
@@ -11,6 +13,13 @@ const ctaClass = "btn-glass hidden whitespace-nowrap px-4 text-sm min-[1360px]:i
 
 export function Header({ overlay = false }: { overlay?: boolean }) {
   const [open, setOpen] = useState(false);
+  const cms = useCmsOptional();
+  const nav = mainNav.map((item, index) => ({
+    label: cms?.text(`nav.${index}.label`, item.label) ?? item.label,
+    href: cleanPublicHref(cms?.text(`nav.${index}.href`, item.href) ?? item.href) || item.href,
+  }));
+  const brandName = cms?.text("brand.name", brand.name) ?? brand.name;
+  const booking = cms?.text("nav.cta", bookingLabel) ?? bookingLabel;
 
   useEffect(() => {
     if (!open) return;
@@ -35,12 +44,12 @@ export function Header({ overlay = false }: { overlay?: boolean }) {
       <div className="mx-auto flex h-16 max-w-[90rem] items-center justify-between gap-3 px-4 lg:px-6">
         <Link href="/" className="flex min-h-11 shrink-0 items-center gap-2" onClick={() => setOpen(false)}>
           <img src={brand.logo.src} alt="" width={32} height={32} className="h-8 w-8 rounded-full bg-white object-contain" />
-          <span className="text-[1.02rem] font-medium tracking-tight">{brand.name}</span>
+          <span className="text-[1.02rem] font-medium tracking-tight">{brandName}</span>
         </Link>
 
         <nav className="hidden min-w-0 items-center gap-0.5 min-[1360px]:flex" aria-label="Hauptnavigation">
-          {mainNav.map((item) => (
-            <Link key={item.href} href={item.href} className={linkClass}>
+          {nav.map((item) => (
+            <Link key={`${item.href}-${item.label}`} href={item.href} className={linkClass}>
               {item.label}
             </Link>
           ))}
@@ -48,7 +57,7 @@ export function Header({ overlay = false }: { overlay?: boolean }) {
 
         <div className="flex shrink-0 items-center gap-2">
           <Link href="/kontakt" className={ctaClass}>
-            {bookingLabel}
+            {booking}
           </Link>
           <button
             type="button"
@@ -75,13 +84,13 @@ export function Header({ overlay = false }: { overlay?: boolean }) {
               style={{ top: "calc(4rem + env(safe-area-inset-top))", paddingBottom: "env(safe-area-inset-bottom)" }}
             >
               <div className="flex flex-1 flex-col gap-1 overflow-y-auto px-4 py-4">
-                {mainNav.map((item) => (
-                  <Link key={item.href} href={item.href} className="flex min-h-11 items-center px-2 text-lg" onClick={() => setOpen(false)}>
+                {nav.map((item) => (
+                  <Link key={`${item.href}-${item.label}`} href={item.href} className="flex min-h-11 items-center px-2 text-lg" onClick={() => setOpen(false)}>
                     {item.label}
                   </Link>
                 ))}
                 <Link href="/kontakt" className="btn-glass mt-4 inline-flex w-full" onClick={() => setOpen(false)}>
-                  {bookingLabel}
+                  {booking}
                 </Link>
               </div>
             </nav>,

@@ -1,3 +1,4 @@
+import { PageBlocks } from "@/components/cms/page-blocks";
 import { Header } from "@/components/header";
 import { ContactCtaSection } from "@/components/sections/contact-cta-section";
 import { EditorialSection } from "@/components/sections/editorial-section";
@@ -26,6 +27,7 @@ export default function Home() {
         <EditorialSection />
         <StatementSection />
         <ContactCtaSection />
+        <PageBlocks pageId="home" />
       </main>
       <FooterSection />
     </>

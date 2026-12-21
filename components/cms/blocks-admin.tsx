@@ -1,0 +1,127 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { useCmsOptional } from "@/components/cms/content-provider";
+import { emptyPageBlock, newBlockId, PAGE_BLOCK_TYPES, type PageBlock, type PageBlockType } from "@/lib/cms/page-blocks";
+import type { CmsOverrides } from "@/lib/cms/overrides";
+
+const PAGES = [
+  ["home", "Startseite"],
+  ["kontakt", "Kontakt"],
+  ["suche", "Suche"],
+  ["blog", "Blog"],
+  ["faq", "FAQ"],
+  ["podcast", "Podcast"],
+  ["programme.schuelersprachreisen", "Schülersprachreisen"],
+] as const;
+
+const TYPE_LABEL: Record<PageBlockType, string> = {
+  text: "Textblock",
+  headingText: "Überschrift + Text",
+  quote: "Zitat / Hinweis",
+  imageText: "Bild + Text",
+  faqLink: "FAQ- / Link-Zeile",
+};
+
+export function BlocksAdmin({
+  overrides,
+  onChange,
+}: {
+  overrides: CmsOverrides;
+  onChange: (next: CmsOverrides) => void;
+}) {
+  const cms = useCmsOptional();
+  const [pageId, setPageId] = useState("home");
+  const blocks = overrides.pages[pageId] ?? [];
+  const pageIds = useMemo(() => {
+    const extra = Object.keys(overrides.pages).filter((id) => !PAGES.some(([known]) => known === id));
+    return [...PAGES, ...extra.map((id) => [id, id] as const)];
+  }, [overrides.pages]);
+
+  function setBlocks(next: PageBlock[]) {
+    const pages = { ...overrides.pages };
+    if (next.length === 0) delete pages[pageId];
+    else pages[pageId] = next;
+    onChange({ ...overrides, pages });
+    cms?.setPageBlocks(pageId, next);
+  }
+
+  function patch(id: string, partial: Partial<PageBlock>) {
+    setBlocks(blocks.map((item) => (item.id === id ? { ...item, ...partial } : item)));
+  }
+
+  function move(index: number, direction: number) {
+    const target = index + direction;
+    if (target < 0 || target >= blocks.length) return;
+    const next = [...blocks];
+    const [item] = next.splice(index, 1);
+    next.splice(target, 0, item);
+    setBlocks(next);
+  }
+
+  return (
+    <section className="mt-8 grid gap-6">
+      <div>
+        <h2 className="font-display text-3xl font-medium tracking-[-0.03em]">Seitenblöcke</h2>
+        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
+          Neue Abschnitte erscheinen unten auf der gewählten Seite. Speichern schreibt den Stand dauerhaft.
+        </p>
+      </div>
+      <label className="grid max-w-xl gap-2 text-sm">
+        Seite
+        <select value={pageId} onChange={(event) => setPageId(event.target.value)} className="min-h-11 rounded-2xl border border-border bg-secondary px-3">
+          {pageIds.map(([id, label]) => (
+            <option key={id} value={id}>
+              {label}
+            </option>
+          ))}
+        </select>
+      </label>
+      {blocks.length === 0 ? <p className="text-sm text-muted-foreground">Noch kein Extra-Abschnitt auf dieser Seite.</p> : null}
+      <div className="grid gap-4">
+        {blocks.map((block, index) => (
+          <article key={block.id} className="grid gap-3 rounded-3xl border border-border p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+              <span>{TYPE_LABEL[block.type]}</span>
+              <span className="flex flex-wrap gap-2">
+                <button type="button" className="rounded-full border border-border px-3 py-1" onClick={() => move(index, -1)} disabled={index === 0}>
+                  Hoch
+                </button>
+                <button type="button" className="rounded-full border border-border px-3 py-1" onClick={() => move(index, 1)} disabled={index === blocks.length - 1}>
+                  Runter
+                </button>
+                <button type="button" className="rounded-full border border-border px-3 py-1" onClick={() => setBlocks(blocks.filter((item) => item.id !== block.id))}>
+                  Löschen
+                </button>
+              </span>
+            </div>
+            {block.type === "headingText" || block.type === "imageText" ? (
+              <input value={block.heading} onChange={(event) => patch(block.id, { heading: event.target.value })} className="min-h-11 rounded-2xl border border-border px-3 text-sm" placeholder="Überschrift" />
+            ) : null}
+            {block.type === "text" || block.type === "headingText" || block.type === "quote" || block.type === "imageText" ? (
+              <textarea value={block.text} onChange={(event) => patch(block.id, { text: event.target.value })} rows={4} className="rounded-2xl border border-border px-3 py-2 text-sm" placeholder="Text" />
+            ) : null}
+            {block.type === "imageText" ? (
+              <input value={block.imageAlt} onChange={(event) => patch(block.id, { imageAlt: event.target.value })} className="min-h-11 rounded-2xl border border-border px-3 text-sm" placeholder="Bildbeschreibung" />
+            ) : null}
+            {block.type === "faqLink" ? (
+              <>
+                <input value={block.question} onChange={(event) => patch(block.id, { question: event.target.value })} className="min-h-11 rounded-2xl border border-border px-3 text-sm" placeholder="Frage" />
+                <textarea value={block.answer} onChange={(event) => patch(block.id, { answer: event.target.value })} rows={3} className="rounded-2xl border border-border px-3 py-2 text-sm" placeholder="Antwort" />
+                <input value={block.label} onChange={(event) => patch(block.id, { label: event.target.value })} className="min-h-11 rounded-2xl border border-border px-3 text-sm" placeholder="Linktext" />
+                <input value={block.href} onChange={(event) => patch(block.id, { href: event.target.value })} className="min-h-11 rounded-2xl border border-border px-3 text-sm" placeholder="/kontakt oder https://…" />
+              </>
+            ) : null}
+          </article>
+        ))}
+      </div>
+      <div className="flex flex-wrap gap-2">
+        {PAGE_BLOCK_TYPES.map((type) => (
+          <button key={type} type="button" className="rounded-full border border-border px-4 py-2 text-sm" onClick={() => setBlocks([...blocks, emptyPageBlock(type, newBlockId())])}>
+            + {TYPE_LABEL[type]}
+          </button>
+        ))}
+      </div>
+    </section>
+  );
+}

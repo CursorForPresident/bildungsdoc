@@ -28,13 +28,24 @@ export function BlogAdmin() {
   const [status, setStatus] = useState("");
   const [query, setQuery] = useState("");
   const [busy, setBusy] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     void fetch("/api/admin/blog", { credentials: "same-origin", cache: "no-store" })
       .then((response) => response.json())
       .then((data: { posts?: BlogPost[] }) => setPosts(data.posts ?? []))
-      .catch(() => setStatus("Blog konnte nicht geladen werden."));
+      .catch(() => setStatus("Blog konnte nicht geladen werden."))
+      .finally(() => setLoading(false));
   }, []);
+
+  function moveBlock(index: number, direction: number) {
+    const target = index + direction;
+    if (target < 0 || target >= draft.blocks.length) return;
+    const next = [...draft.blocks];
+    const [item] = next.splice(index, 1);
+    next.splice(target, 0, item);
+    setDraft({ ...draft, blocks: next });
+  }
 
   function setBlock(index: number, block: BlogBlock) {
     setDraft((current) => ({
@@ -151,6 +162,7 @@ export function BlogAdmin() {
         placeholder="Beitrag suchen …"
         className="mt-6 min-h-11 w-full max-w-xl rounded-2xl border border-border px-3 text-sm"
       />
+      {loading ? <p className="mt-4 text-sm text-muted-foreground">Beiträge werden geladen …</p> : null}
       <ul className="mt-4 grid max-h-[28rem] gap-3 overflow-y-auto">
           {posts
             .filter((post) => `${post.title} ${post.category}`.toLowerCase().includes(query.trim().toLowerCase()))
@@ -178,7 +190,7 @@ export function BlogAdmin() {
               </span>
             </li>
           ))}
-          {posts.length === 0 ? <li className="text-sm text-muted-foreground">Noch kein Beitrag. Unten ausfüllen.</li> : null}
+          {!loading && posts.length === 0 ? <li className="text-sm text-muted-foreground">Noch kein Beitrag. Unten ausfüllen.</li> : null}
         </ul>
         <form onSubmit={onCreate} className="mt-6 grid gap-4 rounded-3xl border border-border p-4">
           <label className="grid gap-2 text-sm">
@@ -262,13 +274,21 @@ export function BlogAdmin() {
                           ? "Video"
                           : "Link"}
                 </span>
-                  <button
-                    type="button"
-                    className="underline"
-                    onClick={() => setDraft({ ...draft, blocks: draft.blocks.filter((_, itemIndex) => itemIndex !== index) })}
-                  >
-                    Entfernen
-                  </button>
+                  <span className="flex flex-wrap gap-2">
+                    <button type="button" className="underline" onClick={() => moveBlock(index, -1)} disabled={index === 0}>
+                      Hoch
+                    </button>
+                    <button type="button" className="underline" onClick={() => moveBlock(index, 1)} disabled={index === draft.blocks.length - 1}>
+                      Runter
+                    </button>
+                    <button
+                      type="button"
+                      className="underline"
+                      onClick={() => setDraft({ ...draft, blocks: draft.blocks.filter((_, itemIndex) => itemIndex !== index) })}
+                    >
+                      Entfernen
+                    </button>
+                  </span>
                 </div>
                 {block.kind === "heading" ? (
                   <input
@@ -344,9 +364,23 @@ export function BlogAdmin() {
             <button
               type="button"
               className="rounded-full border border-border px-4 py-2 text-sm"
+              onClick={() => setDraft({ ...draft, blocks: [...draft.blocks, { kind: "heading", text: "" }] })}
+            >
+              + Überschrift
+            </button>
+            <button
+              type="button"
+              className="rounded-full border border-border px-4 py-2 text-sm"
               onClick={() => setDraft({ ...draft, blocks: [...draft.blocks, { kind: "text", text: "" }] })}
             >
               + Text
+            </button>
+            <button
+              type="button"
+              className="rounded-full border border-border px-4 py-2 text-sm"
+              onClick={() => setDraft({ ...draft, blocks: [...draft.blocks, { kind: "video", href: "" }] })}
+            >
+              + Video
             </button>
             <button
               type="button"

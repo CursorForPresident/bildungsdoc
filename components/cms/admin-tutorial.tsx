@@ -105,7 +105,7 @@ export function AdminTutorial({ open, onClose }: Props) {
           {STEPS.map((item, index) => (
             <span
               key={item.title}
-              className={`h-1.5 flex-1 rounded-full ${index <= step ? "bg-sky-500" : "bg-border"}`}
+              className={`h-1.5 flex-1 rounded-full ${index <= step ? "bg-primary" : "bg-border"}`}
             />
           ))}
         </div>

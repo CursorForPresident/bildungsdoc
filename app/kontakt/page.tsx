@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { ContactForm } from "@/components/contact-form";
 import { EditableText } from "@/components/cms/editable-text";
+import { KontaktDetails } from "@/components/kontakt-details";
 import { OfficeMap } from "@/components/office-map";
 import { PageFrame } from "@/components/page-frame";
-import { brand } from "@/lib/site-content";
 
 export const metadata: Metadata = {
   title: "Kontakt",
@@ -31,24 +31,7 @@ export default function KontaktPage() {
             as="p"
             className="mt-4 text-lg"
           />
-          <div className="mt-8 space-y-1 text-base leading-relaxed">
-            <p>ABAKUS BC, Blasewitzer Straße 41, 01307 Dresden</p>
-            <p>
-              <a href={brand.address.maps} className="inline-flex min-h-11 items-center underline" rel="noopener noreferrer">
-                Google Maps
-              </a>
-            </p>
-            <p>
-              <a href={brand.phoneHref} className="inline-flex min-h-11 items-center underline">
-                {brand.phoneDisplay}
-              </a>
-            </p>
-            <p>
-              <a href={`mailto:${brand.email}`} className="inline-flex min-h-11 items-center underline">
-                {brand.email}
-              </a>
-            </p>
-          </div>
+          <KontaktDetails />
           <OfficeMap />
         </div>
         <ContactForm />

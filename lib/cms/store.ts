@@ -1,16 +1,14 @@
 import { ADMIN_OVERRIDE_MAX_KEYS, ADMIN_OVERRIDE_MAX_VALUE } from "@/lib/cms/constants";
+import { emptyOverrides, type CmsOverrides } from "@/lib/cms/overrides";
+import { sanitizePageBlocks } from "@/lib/cms/page-blocks";
 import { isAllowedStoredImage, publicImageSrc, publicText } from "@/lib/cms/public-safe";
 import { readStoredJson, writeStoredJson } from "@/lib/durable-json";
 import { sanitizeStyle, type CmsStyle } from "@/lib/cms/styles";
 
-export type CmsOverrides = {
-  updatedAt?: string;
-  texts: Record<string, string>;
-  images: Record<string, string>;
-  styles: Record<string, CmsStyle>;
-};
+export type { CmsOverrides };
+export { emptyOverrides, normalizeOverrides } from "@/lib/cms/overrides";
 
-const empty: CmsOverrides = { texts: {}, images: {}, styles: {} };
+const empty: CmsOverrides = emptyOverrides();
 
 function cleanKey(rawKey: string) {
   if (rawKey.length === 0 || rawKey.length > 120) return null;
@@ -63,17 +61,19 @@ export function sanitizeOverrides(input: unknown): CmsOverrides {
     texts: sanitizeMap(body.texts, "text"),
     images: sanitizeMap(body.images, "image"),
     styles: sanitizeStyles(body.styles),
+    pages: sanitizePageBlocks(body.pages),
   };
 }
 
 export async function readOverrides(): Promise<CmsOverrides> {
   const parsed = await readStoredJson<CmsOverrides>("overrides.json");
-  if (!parsed) return { texts: {}, images: {}, styles: {} };
+  if (!parsed) return emptyOverrides();
   return {
     updatedAt: typeof parsed.updatedAt === "string" ? parsed.updatedAt : undefined,
     texts: sanitizeMap(parsed.texts, "text"),
     images: sanitizeMap(parsed.images, "image"),
     styles: sanitizeStyles(parsed.styles),
+    pages: sanitizePageBlocks(parsed.pages),
   };
 }
 
@@ -84,6 +84,7 @@ export async function writeOverrides(next: CmsOverrides) {
     texts: clean.texts,
     images: clean.images,
     styles: clean.styles,
+    pages: clean.pages,
   };
   await writeStoredJson("overrides.json", payload);
   return payload;

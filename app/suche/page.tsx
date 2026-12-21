@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { EditableText } from "@/components/cms/editable-text";
 import { PageFrame } from "@/components/page-frame";
 import { readPostList } from "@/lib/blog";
 import { editorialPages } from "@/lib/editorial-pages";
@@ -36,8 +37,8 @@ export default async function SuchePage({ searchParams }: { searchParams: Promis
   return (
     <PageFrame>
       <div className="section-wrap py-12 md:py-16">
-        <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">Suche</p>
-        <h1 className="mt-4 font-display text-[clamp(2.4rem,6vw,4.2rem)] leading-[1.02] tracking-[-0.03em]">Seite durchsuchen</h1>
+        <EditableText cmsKey="suche.eyebrow" value="Suche" label="Suche Eyebrow" as="p" className="text-xs uppercase tracking-[0.18em] text-muted-foreground" />
+        <EditableText cmsKey="suche.title" value="Seite durchsuchen" label="Suche Titel" as="h1" className="mt-4 font-display text-[clamp(2.4rem,6vw,4.2rem)] leading-[1.02] tracking-[-0.03em]" />
         <form action="/suche" method="get" className="mt-8 flex max-w-xl flex-col gap-3 sm:flex-row">
           <label className="sr-only" htmlFor="suche-q">
             Suchbegriff
@@ -61,13 +62,24 @@ export default async function SuchePage({ searchParams }: { searchParams: Promis
             <ResultGroup title="Fragen" items={faqHits.map((item) => ({ href: "/faq", title: item.question, text: item.answer }))} />
             <ResultGroup title="Blog" items={blogHits.map((item) => ({ href: `/blog/${item.slug}`, title: item.title, text: item.summary }))} />
             {programHits.length + pageHits.length + faqHits.length + blogHits.length === 0 ? (
-              <p className="text-sm text-muted-foreground">Keine Treffer. Andere Wörter versuchen oder direkt einen Termin anfragen.</p>
+              <EditableText
+                cmsKey="suche.empty"
+                value="Keine Treffer. Andere Wörter versuchen oder direkt einen Termin anfragen."
+                label="Suche ohne Treffer"
+                as="p"
+                className="text-sm text-muted-foreground"
+              />
             ) : null}
           </div>
         ) : (
-          <p className="mt-8 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-            Die Suche findet Programme, redaktionelle Seiten, Fragen und Blogbeiträge.
-          </p>
+          <EditableText
+            cmsKey="suche.lead"
+            value="Die Suche findet Programme, redaktionelle Seiten, Fragen und Blogbeiträge."
+            label="Suche Einleitung"
+            as="p"
+            multiline
+            className="mt-8 max-w-2xl text-sm leading-relaxed text-muted-foreground"
+          />
         )}
       </div>
     </PageFrame>

@@ -14,7 +14,7 @@ Kurze Schritte für Horst und Sarah. Nichts am Gerüst umbauen.
 2. Wortlaut ändern.
 3. Unten „Speichern“. Erst dann ist der Text öffentlich.
 
-Es gibt keine freien Seitenbausteine zum Einfügen ganzer neuer Abschnitte. Neue Absätze gehören in bestehende Felder oder in den Blog.
+Neue Abschnitte fügst du im Stift-Modus unten auf der Seite ein: Text, Überschrift + Text, Hinweis, Bild + Text oder FAQ-/Link-Zeile. Hoch, Runter und Löschen sitzen am Abschnitt. Speichern nicht vergessen. Im Admin geht dasselbe unter „Blöcke“.
 
 ## Bild tauschen
 
@@ -46,6 +46,6 @@ Neue Formulare stehen im Admin unter „Anfragen“. Wenn ein Mail-Dienst verbun
 
 ## Sicherheitshinweis zum Stand
 
-Die Seite läuft auf `next@16.0.10`. `npm audit` meldet dazu bekannte Lücken, darunter einen kritischen Next.js-Befund. Ein blindes Major- oder Force-Upgrade ist nicht erfolgt, weil es den Build und den Stift-Modus gefährden kann. Das Update gehört geplant, mit Build- und Admin-Prüfung danach.
+Next.js wird geplant auf ein geprüftes 16.5-Release gehoben. Nach dem Update laufen Typecheck, Lint, Build und eine kurze Admin-Prüfung.
 
 `.env`-Dateien und Schlüssel gehören nicht ins Repository und nicht in den Chat.

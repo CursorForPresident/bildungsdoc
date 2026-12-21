@@ -19,6 +19,7 @@ export function ContactForm({
   notice?: string;
 } = {}) {
   const [sent, setSent] = useState(false);
+  const [mailed, setMailed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const guard = useFormGuard();
@@ -48,12 +49,13 @@ export function ContactForm({
           message: data.get("message"),
         }),
       });
-      const body = (await response.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+      const body = (await response.json().catch(() => ({}))) as { ok?: boolean; error?: string; mailed?: boolean };
       if (!body.ok) {
         setError(body.error || "Die Anfrage konnte nicht gesendet werden.");
         return;
       }
       form.reset();
+      setMailed(Boolean(body.mailed));
       setSent(true);
     } catch {
       setError("Die Anfrage konnte nicht gesendet werden. Bitte anrufen oder per E-Mail schreiben.");
@@ -120,7 +122,9 @@ export function ContactForm({
       </button>
       {sent ? (
         <p role="status" className="text-sm">
-          Die Anfrage ist angekommen. Wir melden uns zur Terminvereinbarung. Alternativ: {brand.phoneDisplay} oder {brand.email}.
+          {mailed
+            ? `Die Anfrage ist angekommen und per E-Mail im Büro. Wir melden uns zur Terminvereinbarung. Alternativ: ${brand.phoneDisplay} oder ${brand.email}.`
+            : `Die Anfrage ist gespeichert. Das Büro sieht sie in der Verwaltung. Eine E-Mail konnte gerade nicht versendet werden. Bitte zusätzlich anrufen oder schreiben: ${brand.phoneDisplay} oder ${brand.email}.`}
         </p>
       ) : null}
     </form>

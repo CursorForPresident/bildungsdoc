@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { readStoredJson, writeStoredJson } from "@/lib/durable-json";
+import { deletePublicJson, readPrivateJson, readStoredJson, writePrivateJson } from "@/lib/durable-json";
 
 export type ContactInquiry = {
   id: string;
@@ -37,10 +37,23 @@ export function parseContactInquiry(input: Record<string, unknown> | null): Omit
   return { name, place, email, phone, mode, topic, message };
 }
 
-export async function readContactInbox(): Promise<ContactInquiry[]> {
-  const parsed = await readStoredJson<unknown>(FILE);
+function asInbox(parsed: unknown): ContactInquiry[] {
   if (!Array.isArray(parsed)) return [];
   return parsed.filter((item): item is ContactInquiry => Boolean(item) && typeof item === "object" && typeof (item as ContactInquiry).id === "string");
+}
+
+export async function readContactInbox(): Promise<ContactInquiry[]> {
+  const privateItems = asInbox(await readPrivateJson<unknown>(FILE));
+  if (privateItems.length > 0) return privateItems;
+  const legacy = asInbox(await readStoredJson<unknown>(FILE));
+  if (legacy.length === 0) return [];
+  try {
+    await writePrivateJson(FILE, legacy);
+    await deletePublicJson(FILE);
+  } catch {
+    // Lesen bleibt möglich, auch wenn die Umspeicherung gerade scheitert.
+  }
+  return legacy;
 }
 
 export async function saveContactInquiry(input: Omit<ContactInquiry, "id" | "createdAt">) {
@@ -50,6 +63,7 @@ export async function saveContactInquiry(input: Omit<ContactInquiry, "id" | "cre
     createdAt: new Date().toISOString(),
   };
   const current = await readContactInbox();
-  await writeStoredJson(FILE, [item, ...current].slice(0, MAX_ITEMS));
+  await writePrivateJson(FILE, [item, ...current].slice(0, MAX_ITEMS));
+  await deletePublicJson(FILE);
   return item;
 }

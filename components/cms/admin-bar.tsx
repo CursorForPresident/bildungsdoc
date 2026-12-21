@@ -34,6 +34,7 @@ export function AdminBar() {
         </button>
       </div>
 
+      <div className="h-28" aria-hidden />
       <div className="fixed bottom-3 left-3 right-3 z-[90] mx-auto max-w-4xl rounded-2xl border border-border bg-white p-2 shadow-sm md:left-1/2 md:right-auto md:-translate-x-1/2">
         <div className="flex flex-wrap items-center gap-2 text-sm">
           <button

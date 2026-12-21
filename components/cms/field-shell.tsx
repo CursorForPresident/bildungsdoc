@@ -346,7 +346,7 @@ export function FieldShell({
                           />
                         </label>
                         <label className="grid gap-1 text-xs sm:col-span-2">
-                          Decazität {Number(styleDraft.opacity ?? "1").toFixed(2)}
+                          Deckkraft {Number(styleDraft.opacity ?? "1").toFixed(2)}
                           <input
                             type="range"
                             min={0.2}
@@ -546,7 +546,7 @@ export function FieldShell({
                           </select>
                         </label>
                         <label className="grid gap-1 text-xs sm:col-span-2">
-                          Decazität {Number(styleDraft.opacity ?? "1").toFixed(2)}
+                          Deckkraft {Number(styleDraft.opacity ?? "1").toFixed(2)}
                           <input
                             type="range"
                             min={0.2}

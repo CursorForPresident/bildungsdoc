@@ -1,4 +1,4 @@
-import { head, put } from "@vercel/blob";
+import { del, get, head, put } from "@vercel/blob";
 import { createHash } from "node:crypto";
 import { promises as fs } from "node:fs";
 import path from "node:path";
@@ -33,6 +33,69 @@ export async function readStoredJson<T>(name: string): Promise<T | null> {
     return JSON.parse(raw) as T;
   } catch {
     return null;
+  }
+}
+
+async function streamToText(stream: ReadableStream<Uint8Array> | NodeJS.ReadableStream) {
+  return new Response(stream as BodyInit).text();
+}
+
+export async function readPrivateJson<T>(name: string): Promise<T | null> {
+  if (blobToken()) {
+    try {
+      const result = await get(`bildungsdoc/private/${name}`, {
+        access: "private",
+        token: blobToken(),
+        useCache: false,
+      });
+      if (result?.stream) {
+        const raw = await streamToText(result.stream);
+        return JSON.parse(raw) as T;
+      }
+    } catch {
+      // Noch kein privater Blob.
+    }
+  }
+  try {
+    const raw = await fs.readFile(path.join(process.cwd(), "data", "private", name), "utf8");
+    return JSON.parse(raw) as T;
+  } catch {
+    return null;
+  }
+}
+
+export async function writePrivateJson(name: string, value: unknown) {
+  const body = JSON.stringify(value);
+  if (blobToken()) {
+    await put(`bildungsdoc/private/${name}`, body, {
+      access: "private",
+      addRandomSuffix: false,
+      allowOverwrite: true,
+      contentType: "application/json",
+      token: blobToken(),
+    });
+    return "blob" as const;
+  }
+  const filePath = path.join(process.cwd(), "data", "private", name);
+  try {
+    await fs.mkdir(path.dirname(filePath), { recursive: true });
+    await fs.writeFile(filePath, body, "utf8");
+    return "file" as const;
+  } catch (error) {
+    const code = (error as { code?: string }).code;
+    if (code === "EROFS" || code === "EPERM" || code === "EACCES" || process.env.VERCEL) {
+      throw new ReadonlyStoreError();
+    }
+    throw error;
+  }
+}
+
+export async function deletePublicJson(name: string) {
+  if (!blobToken()) return;
+  try {
+    await del(`bildungsdoc/${name}`, { token: blobToken() });
+  } catch {
+    // Alte öffentliche Datei fehlt bereits.
   }
 }
 

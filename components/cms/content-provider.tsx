@@ -4,8 +4,9 @@ import { useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { adminHeaders } from "@/lib/cms/client";
 import { publicImageSrc, publicText } from "@/lib/cms/public-safe";
+import type { PageBlock } from "@/lib/cms/page-blocks";
 import type { CmsStyle } from "@/lib/cms/styles";
-import type { CmsOverrides } from "@/lib/cms/store";
+import { emptyOverrides, normalizeOverrides, type CmsOverrides } from "@/lib/cms/overrides";
 
 const EDIT_FLAG = "bd_cms_edit";
 const FOCUS_FLAG = "bd_cms_focus";
@@ -26,6 +27,8 @@ type CmsContextValue = {
   setText: (key: string, value: string) => void;
   setImage: (key: string, value: string) => void;
   setStyle: (key: string, value: CmsStyle | undefined) => void;
+  pageBlocks: (pageId: string) => PageBlock[];
+  setPageBlocks: (pageId: string, blocks: PageBlock[]) => void;
   save: () => Promise<{ ok: boolean; error?: string }>;
   refresh: () => Promise<void>;
   logout: () => Promise<void>;
@@ -36,7 +39,7 @@ type CmsContextValue = {
 
 const CmsContext = createContext<CmsContextValue | null>(null);
 
-const empty: CmsOverrides = { texts: {}, images: {}, styles: {} };
+const empty: CmsOverrides = emptyOverrides();
 
 export function ContentProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter();
@@ -88,11 +91,7 @@ export function ContentProvider({ children }: { children: React.ReactNode }) {
       const content = (await contentRes.json().catch(() => ({}))) as { overrides?: CmsOverrides };
       const ok = Boolean(session.ok);
       setIsAdmin(ok);
-      const next = {
-        texts: content.overrides?.texts ?? {},
-        images: content.overrides?.images ?? {},
-        styles: content.overrides?.styles ?? {},
-      };
+      const next = normalizeOverrides(content.overrides);
       setOverrides(next);
       setBaseline(next);
       if (ok) {
@@ -213,6 +212,15 @@ export function ContentProvider({ children }: { children: React.ReactNode }) {
           return { ...prev, styles };
         });
       },
+      pageBlocks: (pageId) => overrides.pages[pageId] ?? [],
+      setPageBlocks: (pageId, blocks) => {
+        setOverrides((prev) => {
+          const pages = { ...prev.pages };
+          if (blocks.length === 0) delete pages[pageId];
+          else pages[pageId] = blocks;
+          return { ...prev, pages };
+        });
+      },
       save: async () => {
         try {
           const response = await fetch("/api/admin/content", {
@@ -227,11 +235,7 @@ export function ContentProvider({ children }: { children: React.ReactNode }) {
             overrides?: CmsOverrides;
           };
           if (data.overrides) {
-            const next = {
-              texts: data.overrides.texts ?? {},
-              images: data.overrides.images ?? {},
-              styles: data.overrides.styles ?? {},
-            };
+            const next = normalizeOverrides(data.overrides);
             setOverrides(next);
             setBaseline(next);
           }

@@ -1,12 +1,17 @@
+"use client";
+
 import Link from "next/link";
 import { EditableText } from "@/components/cms/editable-text";
+import { useCmsOptional } from "@/components/cms/content-provider";
 import { SharePage } from "@/components/share-page";
 import { FacebookIcon, WhatsAppIcon, XIcon } from "@/components/social-icons";
+import { cleanPublicHref } from "@/lib/cms/page-blocks";
 import { brand } from "@/lib/site-content";
 
 const columns = [
   {
     title: "Angebot",
+    key: "angebot",
     links: [
       { label: "Beratung", href: "/beratung" },
       { label: "Katalog", href: "/katalog" },
@@ -16,6 +21,7 @@ const columns = [
   },
   {
     title: "Lesen",
+    key: "lesen",
     links: [
       { label: "Ablauf", href: "/ablauf" },
       { label: "Blog", href: "/blog" },
@@ -34,49 +40,68 @@ const social = [
   { label: "X", href: "https://x.com/bildungsdoc", icon: XIcon },
 ] as const;
 
-function FooterLink({ label, href }: { label: string; href: string }) {
+function FooterLink({ cmsKey, label, href }: { cmsKey: string; label: string; href: string }) {
+  const cms = useCmsOptional();
+  const shown = cms?.text(cmsKey, label) ?? label;
+  const target = cleanPublicHref(cms?.text(`${cmsKey}.href`, href) ?? href) || href;
   const className = "inline-flex min-h-9 items-center text-sm text-foreground/80";
-  if (href.startsWith("/")) {
+  if (cms?.editMode) {
+    return <EditableText cmsKey={cmsKey} value={label} label={label} as="span" className={className} />;
+  }
+  if (target.startsWith("/")) {
     return (
-      <Link href={href} className={className}>
-        {label}
+      <Link href={target} className={className}>
+        {shown}
       </Link>
     );
   }
   return (
-    <a href={href} className={className} rel="noopener noreferrer">
-      {label}
+    <a href={target} className={className} rel="noopener noreferrer">
+      {shown}
     </a>
   );
 }
 
 export function FooterSection() {
+  const cms = useCmsOptional();
+  const phone = cms?.text("footer.phone", brand.phoneDisplay) ?? brand.phoneDisplay;
+  const email = cms?.text("footer.email", brand.email) ?? brand.email;
+  const brandName = cms?.text("brand.name", brand.name) ?? brand.name;
+
   return (
     <footer className="border-t border-border text-foreground">
       <div className="section-wrap grid grid-cols-2 gap-6 py-6 lg:grid-cols-4 lg:gap-10">
         <div className="col-span-2 lg:col-span-1">
           <Link href="/" className="inline-flex min-h-9 items-center font-medium">
-            {brand.name}
+            {brandName}
           </Link>
           <EditableText cmsKey="footer.note" value="Büro Dresden oder online." label="Fußzeile Hinweis" as="p" className="mt-1 text-sm leading-relaxed text-foreground/75" />
-          <a href={brand.phoneHref} className="mt-2 inline-flex min-h-9 items-center text-sm">
-            {brand.phoneDisplay}
-          </a>
+          {cms?.editMode ? (
+            <EditableText cmsKey="footer.phone" value={brand.phoneDisplay} label="Fußzeile Telefon" as="p" className="mt-2 text-sm" />
+          ) : (
+            <a href={brand.phoneHref} className="mt-2 inline-flex min-h-9 items-center text-sm">
+              {phone}
+            </a>
+          )}
         </div>
         {columns.map((column) => (
           <nav key={column.title} aria-label={column.title} className="flex flex-col">
-            <p className="text-xs tracking-[0.12em] text-muted-foreground">{column.title}</p>
-            {column.links.map((item) => (
-              <FooterLink key={item.href} label={item.label} href={item.href} />
+            <EditableText cmsKey={`footer.${column.key}.title`} value={column.title} label={`Fußzeile ${column.title}`} as="p" className="text-xs tracking-[0.12em] text-muted-foreground" />
+            {column.links.map((item, index) => (
+              <FooterLink key={item.href} cmsKey={`footer.${column.key}.${index}`} label={item.label} href={item.href} />
             ))}
           </nav>
         ))}
         <nav aria-label="Kontakt" className="flex flex-col">
           <p className="text-xs tracking-[0.12em] text-muted-foreground">Kontakt</p>
-          <FooterLink label="Google Maps" href={brand.address.maps} />
-          <a href={`mailto:${brand.email}`} className="inline-flex min-h-9 items-center text-sm text-foreground/80">
-            {brand.email}
-          </a>
+          <FooterLink cmsKey="footer.maps" label="Google Maps" href={brand.address.maps} />
+          {cms?.editMode ? (
+            <EditableText cmsKey="footer.email" value={brand.email} label="Fußzeile E-Mail" as="p" className="text-sm" />
+          ) : (
+            <a href={`mailto:${email}`} className="inline-flex min-h-9 items-center text-sm text-foreground/80">
+              {email}
+            </a>
+          )}
         </nav>
       </div>
       <div className="section-wrap border-t border-border py-4">
@@ -101,9 +126,9 @@ export function FooterSection() {
           </nav>
         </div>
         <nav aria-label="Rechtliches" className="mt-3 flex flex-col items-start gap-1">
-          <FooterLink label="Impressum" href="/impressum" />
-          <FooterLink label="Datenschutz" href="/datenschutz" />
-          <span className="inline-flex min-h-9 items-center text-sm text-foreground/80">Copyright © 2007-2027 bildungsdoc®</span>
+          <FooterLink cmsKey="footer.impressum" label="Impressum" href="/impressum" />
+          <FooterLink cmsKey="footer.datenschutz" label="Datenschutz" href="/datenschutz" />
+          <EditableText cmsKey="footer.copyright" value="Copyright © 2007-2027 bildungsdoc®" label="Copyright" as="span" className="inline-flex min-h-9 items-center text-sm text-foreground/80" />
         </nav>
       </div>
     </footer>

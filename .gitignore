@@ -35,4 +35,5 @@ next-env.d.ts
 /data/guard-rates/
 /data/guard-nonces/
 /data/contact-inbox.json
+/data/private/
 

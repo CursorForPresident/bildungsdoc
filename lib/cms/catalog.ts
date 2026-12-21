@@ -1,4 +1,5 @@
 import { brand, faqIntro, hero, programs, processSteps, guarantees, facts, faq } from "@/lib/site-content";
+import { mainNav } from "@/lib/main-nav";
 import { programDetails } from "@/lib/program-detail";
 import { photos } from "@/lib/photos";
 
@@ -61,6 +62,31 @@ export function buildTextCatalog(): CatalogText[] {
     { key: "usaClassic.principle.title", label: "Classic-Prinzip Titel", group: "USA Classic" },
     { key: "usaClassic.principle.p1", label: "Classic-Prinzip Absatz 1", group: "USA Classic", multiline: true },
     { key: "usaClassic.principle.p2", label: "Classic-Prinzip Absatz 2", group: "USA Classic", multiline: true },
+    { key: "kontakt.eyebrow", label: "Kontakt Dachzeile", group: "Kontakt" },
+    { key: "kontakt.title", label: "Kontakt Titel", group: "Kontakt" },
+    { key: "kontakt.lead", label: "Kontakt Hinweis", group: "Kontakt", multiline: true },
+    { key: "kontakt.address", label: "Kontakt Adresse", group: "Kontakt" },
+    { key: "kontakt.mapsLabel", label: "Kontakt Kartenlink", group: "Kontakt" },
+    { key: "kontakt.phone", label: "Kontakt Telefon", group: "Kontakt" },
+    { key: "kontakt.email", label: "Kontakt E-Mail", group: "Kontakt" },
+    { key: "suche.eyebrow", label: "Suche Dachzeile", group: "Suche" },
+    { key: "suche.title", label: "Suche Titel", group: "Suche" },
+    { key: "suche.lead", label: "Suche Einleitung", group: "Suche", multiline: true },
+    { key: "suche.empty", label: "Suche ohne Treffer", group: "Suche", multiline: true },
+    { key: "nav.cta", label: "Navigation Button", group: "Navigation" },
+    ...mainNav.flatMap((item, index) => [
+      { key: `nav.${index}.label`, label: `Navigation ${item.label}`, group: "Navigation" },
+      { key: `nav.${index}.href`, label: `Navigation ${item.label} Ziel`, group: "Navigation" },
+    ]),
+    { key: "footer.note", label: "Fußzeile Hinweis", group: "Fußzeile" },
+    { key: "footer.phone", label: "Fußzeile Telefon", group: "Fußzeile" },
+    { key: "footer.email", label: "Fußzeile E-Mail", group: "Fußzeile" },
+    { key: "footer.copyright", label: "Copyright", group: "Fußzeile" },
+    { key: "footer.angebot.title", label: "Fußzeile Angebot", group: "Fußzeile" },
+    { key: "footer.lesen.title", label: "Fußzeile Lesen", group: "Fußzeile" },
+    { key: "footer.maps", label: "Fußzeile Google Maps", group: "Fußzeile" },
+    { key: "footer.impressum", label: "Fußzeile Impressum", group: "Fußzeile" },
+    { key: "footer.datenschutz", label: "Fußzeile Datenschutz", group: "Fußzeile" },
   ];
 
   for (const program of programs) {
@@ -212,6 +238,32 @@ export function defaultTextValue(key: string): string {
       return phase.text;
     }
   }
+  const extraDefaults: Record<string, string> = {
+    "kontakt.eyebrow": "Kontakt",
+    "kontakt.title": "Beratungstermin buchen",
+    "kontakt.lead": "Kostenfreie Beratungen nur mit Terminvereinbarung, im Büro Dresden oder online.",
+    "kontakt.address": "ABAKUS BC, Blasewitzer Straße 41, 01307 Dresden",
+    "kontakt.mapsLabel": "Google Maps",
+    "kontakt.phone": brand.phoneDisplay,
+    "kontakt.email": brand.email,
+    "suche.eyebrow": "Suche",
+    "suche.title": "Seite durchsuchen",
+    "suche.lead": "Die Suche findet Programme, redaktionelle Seiten, Fragen und Blogbeiträge.",
+    "suche.empty": "Keine Treffer. Andere Wörter versuchen oder direkt einen Termin anfragen.",
+    "nav.cta": "Beratungstermin buchen ->",
+    "footer.note": "Büro Dresden oder online.",
+    "footer.phone": brand.phoneDisplay,
+    "footer.email": brand.email,
+    "footer.copyright": "Copyright © 2007-2027 bildungsdoc®",
+    "footer.angebot.title": "Angebot",
+    "footer.lesen.title": "Lesen",
+    "footer.maps": "Google Maps",
+    "footer.impressum": "Impressum",
+    "footer.datenschutz": "Datenschutz",
+  };
+  if (key.startsWith("nav.") && key.endsWith(".label")) return mainNav[Number(parts[1])]?.label ?? "";
+  if (key.startsWith("nav.") && key.endsWith(".href")) return mainNav[Number(parts[1])]?.href ?? "";
+  if (extraDefaults[key]) return extraDefaults[key];
   const usaClassicDefaults: Record<string, string> = {
     "usaClassic.kicker": "SCHÜLERAUSTAUSCH · HIGH SCHOOL USA",
     "usaClassic.title": "USA Classic – Dein High-School-Jahr in den USA.",

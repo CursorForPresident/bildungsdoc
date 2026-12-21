@@ -5,6 +5,7 @@ import Link from "next/link";
 import { CircleHelp, LogOut, Pencil, Save, Search, Upload } from "lucide-react";
 import { AdminTutorial } from "@/components/cms/admin-tutorial";
 import { BlogAdmin } from "@/components/cms/blog-admin";
+import { BlocksAdmin } from "@/components/cms/blocks-admin";
 import { FaqAdmin } from "@/components/cms/faq-admin";
 import { InboxAdmin } from "@/components/cms/inbox-admin";
 import { MediaAdmin } from "@/components/cms/media-admin";
@@ -13,7 +14,7 @@ import { useCmsOptional } from "@/components/cms/content-provider";
 import { ADMIN_KEY_LENGTH, ADMIN_RATE_MS } from "@/lib/cms/constants";
 import { adminHeaders } from "@/lib/cms/client";
 import { buildTextCatalog, defaultTextValue } from "@/lib/cms/catalog";
-import type { CmsOverrides } from "@/lib/cms/store";
+import { emptyOverrides, normalizeOverrides, type CmsOverrides } from "@/lib/cms/overrides";
 
 export default function AdminPage() {
   const cms = useCmsOptional();
@@ -28,9 +29,9 @@ export default function AdminPage() {
   const [group, setGroup] = useState("Marke");
   const [query, setQuery] = useState("");
   const [tutorialOpen, setTutorialOpen] = useState(false);
-  const [area, setArea] = useState<"seite" | "blog" | "faq" | "anfragen" | "medien" | "sicherung" | "status">("seite");
-  const [overrides, setOverrides] = useState<CmsOverrides>({ texts: {}, images: {}, styles: {} });
-  const [saved, setSaved] = useState<CmsOverrides>({ texts: {}, images: {}, styles: {} });
+  const [area, setArea] = useState<"seite" | "bloecke" | "blog" | "faq" | "anfragen" | "medien" | "sicherung" | "status">("seite");
+  const [overrides, setOverrides] = useState<CmsOverrides>(emptyOverrides());
+  const [saved, setSaved] = useState<CmsOverrides>(emptyOverrides());
   const importRef = useRef<HTMLInputElement>(null);
 
   const texts = useMemo(() => buildTextCatalog(), []);
@@ -54,11 +55,7 @@ export default function AdminPage() {
         setAuthed(Boolean(session.ok));
         setConfigured(session.configured !== false);
         setConfigError(session.error || "");
-        const next = {
-          texts: content.overrides?.texts ?? {},
-          images: content.overrides?.images ?? {},
-          styles: content.overrides?.styles ?? {},
-        };
+        const next = normalizeOverrides(content.overrides);
         setOverrides(next);
         setSaved(next);
         if (session.ok) {
@@ -128,11 +125,7 @@ export default function AdminPage() {
         overrides?: CmsOverrides;
       };
       if (data.overrides) {
-        const next = {
-          texts: data.overrides.texts ?? {},
-          images: data.overrides.images ?? {},
-          styles: data.overrides.styles ?? {},
-        };
+        const next = normalizeOverrides(data.overrides);
         setOverrides(next);
         setSaved(next);
       }
@@ -146,11 +139,7 @@ export default function AdminPage() {
     if (!file) return;
     try {
       const parsed = JSON.parse(await file.text()) as CmsOverrides;
-      setOverrides({
-        texts: parsed.texts ?? {},
-        images: parsed.images ?? {},
-        styles: parsed.styles ?? {},
-      });
+      setOverrides(normalizeOverrides(parsed));
       setStatus("Import geladen – jetzt speichern.");
     } catch {
       setStatus("Import fehlgeschlagen.");
@@ -159,7 +148,7 @@ export default function AdminPage() {
 
   async function resetAll() {
     if (!window.confirm("Alle Overrides leeren und speichern?")) return;
-    const empty = { texts: {}, images: {}, styles: {} };
+    const empty = emptyOverrides();
     setOverrides(empty);
     setStatus("Speichern …");
     try {
@@ -178,7 +167,11 @@ export default function AdminPage() {
   }
 
   if (!ready) {
-    return <main className="section-wrap py-16 text-foreground">Laden …</main>;
+    return (
+      <main className="section-wrap flex min-h-[80svh] items-center py-16 text-foreground">
+        <p className="text-sm text-muted-foreground">Admin wird geladen …</p>
+      </main>
+    );
   }
 
   if (!authed) {
@@ -249,7 +242,7 @@ export default function AdminPage() {
             type="button"
             data-tutorial="edit-site"
             onClick={() => cms?.startWebsiteEdit()}
-            className="inline-flex items-center gap-1.5 rounded-full border border-sky-500 bg-sky-500 px-4 py-2 text-sm text-white"
+            className="inline-flex items-center gap-1.5 rounded-full border border-primary bg-primary px-4 py-2 text-sm text-white"
           >
             <Pencil className="h-3.5 w-3.5" />
             Website bearbeiten
@@ -295,6 +288,7 @@ export default function AdminPage() {
         {(
           [
             ["seite", "Seiten"],
+            ["bloecke", "Blöcke"],
             ["blog", "Blog"],
             ["faq", "FAQ"],
             ["anfragen", "Anfragen"],
@@ -318,6 +312,7 @@ export default function AdminPage() {
       {area === "medien" ? <MediaAdmin /> : null}
       {area === "status" ? <StatusAdmin /> : null}
 
+      {area === "bloecke" ? <BlocksAdmin overrides={overrides} onChange={setOverrides} /> : null}
       {area === "faq" ? <FaqAdmin /> : null}
       {area === "anfragen" ? <InboxAdmin /> : null}
       {area === "blog" ? (

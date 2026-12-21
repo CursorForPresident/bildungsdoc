@@ -1,0 +1,145 @@
+"use client";
+
+import { BlogArticleCta, BlogRichText, cleanBlogText, splitBlogContent } from "@/components/blog-rich-text";
+import { BlogShare } from "@/components/blog-share";
+import { EditableText } from "@/components/cms/editable-text";
+import { FieldShell } from "@/components/cms/field-shell";
+import { useCmsOptional } from "@/components/cms/content-provider";
+import type { BlogPost } from "@/lib/blog";
+import { formatBlogDate } from "@/lib/blog-format";
+
+function youtubeId(href: string) {
+  try {
+    const url = new URL(href);
+    if (url.hostname === "youtu.be") return url.pathname.replace("/", "");
+    if (url.hostname.includes("youtube.com")) return url.searchParams.get("v") || "";
+  } catch {
+    return "";
+  }
+  return "";
+}
+
+export function BlogArticleView({ post }: { post: BlogPost }) {
+  const cms = useCmsOptional();
+  const prefix = `blog.${post.slug}`;
+  const title = cms?.text(`${prefix}.title`, post.title) ?? post.title;
+  const image = cms?.image(`${prefix}.image`, post.image) ?? post.image;
+
+  return (
+    <article className="section-wrap py-16 sm:py-24">
+      <p className="text-xs tracking-[0.14em] text-muted-foreground">
+        {formatBlogDate(post.date)} ·{" "}
+        <EditableText cmsKey={`${prefix}.category`} value={post.category} label="Blog Rubrik" as="span" />
+      </p>
+      <EditableText cmsKey={`${prefix}.title`} value={post.title} label="Blog Titel" as="h1" multiline className="mt-4 max-w-3xl font-display text-4xl font-medium tracking-[-0.03em] sm:text-5xl" />
+      {post.summary ? (
+        <EditableText cmsKey={`${prefix}.summary`} value={post.summary} label="Blog Vorspann" as="p" multiline className="mt-6 max-w-2xl text-lg leading-relaxed text-muted-foreground" />
+      ) : null}
+      {image ? (
+        <img src={image} alt="" width={1200} height={675} fetchPriority="high" decoding="async" className="mt-10 max-h-[28rem] w-full max-w-3xl rounded-3xl object-cover object-top" />
+      ) : null}
+      <div className="mt-10 max-w-2xl space-y-6">
+        {post.blocks.map((block, index) => {
+          if (block.kind === "heading") {
+            const heading = cleanBlogText(block.text);
+            if (!heading) return null;
+            return (
+              <EditableText
+                key={`${heading}-${index}`}
+                cmsKey={`${prefix}.block.${index}`}
+                value={heading}
+                label={`Zwischenüberschrift ${index + 1}`}
+                as="h2"
+                className="pt-4 font-display text-2xl font-medium tracking-[-0.03em]"
+              />
+            );
+          }
+          if (block.kind === "image") {
+            return (
+              <figure key={`${block.url}-${index}`}>
+                <img src={block.url} alt={block.caption || ""} loading="lazy" decoding="async" className="w-full rounded-3xl object-cover object-top" />
+                {block.caption ? (
+                  <EditableText cmsKey={`${prefix}.caption.${index}`} value={block.caption} label={`Bildunterschrift ${index + 1}`} as="p" className="mt-2 text-sm text-muted-foreground" />
+                ) : null}
+              </figure>
+            );
+          }
+          if (block.kind === "video") {
+            const id = youtubeId(block.href);
+            if (!id) return null;
+            return (
+              <div key={`${id}-${index}`} className="aspect-video overflow-hidden rounded-3xl">
+                <iframe
+                  src={`https://www.youtube-nocookie.com/embed/${id}`}
+                  title={title}
+                  loading="lazy"
+                  className="h-full w-full"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                />
+              </div>
+            );
+          }
+          if (block.kind === "link") {
+            const external = block.href.startsWith("http");
+            return (
+              <p key={`${block.href}-${index}`}>
+                <a
+                  href={block.href}
+                  className="inline-flex min-h-11 items-center rounded-full border border-primary bg-primary px-4 text-sm text-white"
+                  {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                >
+                  {block.label}
+                </a>
+              </p>
+            );
+          }
+          return splitBlogContent(block.text).map((part, partIndex) => {
+            if (part.kind === "video") {
+              const id = youtubeId(part.value);
+              if (!id) {
+                return <BlogRichText key={`${part.value}-${index}-${partIndex}`} text={part.value} />;
+              }
+              return (
+                <div key={`${id}-${index}-${partIndex}`} className="aspect-video overflow-hidden rounded-3xl">
+                  <iframe
+                    src={`https://www.youtube-nocookie.com/embed/${id}`}
+                    title={title}
+                    loading="lazy"
+                    className="h-full w-full"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                  />
+                </div>
+              );
+            }
+            const cmsKey = `${prefix}.text.${index}.${partIndex}`;
+            const shown = cms?.text(cmsKey, part.value) ?? part.value;
+            if (!cms?.editMode) {
+              return <BlogRichText key={`${part.value.slice(0, 24)}-${index}-${partIndex}`} text={shown} />;
+            }
+            return (
+              <FieldShell
+                key={`${part.value.slice(0, 24)}-${index}-${partIndex}`}
+                label={`Absatz ${index + 1}`}
+                fieldKey={cmsKey}
+                kind="text"
+                value={shown}
+                fallback={part.value}
+                multiline
+                styleValue={cms.style(cmsKey)}
+                onChange={(next) => cms.setText(cmsKey, next)}
+                onStyleChange={(next) => cms.setStyle(cmsKey, next)}
+                className="relative z-10 block w-full"
+              >
+                <BlogRichText text={shown} />
+              </FieldShell>
+            );
+          });
+        })}
+        <BlogArticleCta />
+      </div>
+      <BlogShare />
+    </article>
+  );
+}
