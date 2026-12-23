@@ -40,3 +40,12 @@ data/private/**
 notes
 notes.txt
 AGENTS.md
+
+# local backups and unpublished CMS test data
+Saves
+Saves/**
+.next-audit
+.next-verify
+data/blog-index.json
+data/blog-posts
+data/blog-posts/**

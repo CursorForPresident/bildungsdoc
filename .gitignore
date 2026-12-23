@@ -37,3 +37,10 @@ next-env.d.ts
 /data/contact-inbox.json
 /data/private/
 
+# local backups and unpublished CMS test data
+/Saves/
+/data/blog-index.json
+/data/blog-posts/
+/.next-audit/
+/.next-verify/
+
