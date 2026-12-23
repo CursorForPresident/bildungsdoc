@@ -4,14 +4,52 @@ import { sitePageIsLive } from "@/lib/cms/publish";
 import type { CmsOverrides } from "@/lib/cms/overrides";
 import { emptyOverrides } from "@/lib/cms/overrides";
 import { mirrorImageAliases } from "@/lib/cms/image-aliases";
+import { fixPublicCopy } from "@/lib/cms/public-safe";
+import type { PageBlock } from "@/lib/cms/page-blocks";
+import type { SitePage } from "@/lib/cms/site-pages";
+
+function publicCopy(value: string) {
+  return fixPublicCopy(value);
+}
+
+function publicBlock(block: PageBlock): PageBlock {
+  return {
+    ...block,
+    heading: publicCopy(block.heading),
+    text: publicCopy(block.text),
+    imageAlt: publicCopy(block.imageAlt),
+    label: publicCopy(block.label),
+    question: publicCopy(block.question),
+    answer: publicCopy(block.answer),
+  };
+}
+
+function publicSitePage(page: SitePage): SitePage {
+  return {
+    ...page,
+    title: publicCopy(page.title),
+    lead: publicCopy(page.lead),
+    imageAlt: publicCopy(page.imageAlt),
+    seoTitle: publicCopy(page.seoTitle),
+    seoDescription: publicCopy(page.seoDescription),
+  };
+}
 
 function publicStudio(studio: CmsStudio | undefined): CmsStudio {
   const empty = emptyStudio();
   const source = studio ?? empty;
+  const mediaAlts: Record<string, string> = {};
+  for (const [key, value] of Object.entries(source.mediaAlts ?? {})) {
+    mediaAlts[key] = publicCopy(value);
+  }
   return {
     ...empty,
-    variables: source.variables ?? empty.variables,
-    mediaAlts: source.mediaAlts ?? {},
+    variables: (source.variables ?? empty.variables).map((item) => ({
+      ...item,
+      label: publicCopy(item.label),
+      value: publicCopy(item.value),
+    })),
+    mediaAlts,
     mediaMap: source.mediaMap ?? {},
     tokens: source.tokens ?? empty.tokens,
     approvedEmbeds: source.approvedEmbeds ?? [],
@@ -23,9 +61,10 @@ function publicStudio(studio: CmsStudio | undefined): CmsStudio {
 export function toPublicOverrides(input: CmsOverrides | null | undefined): CmsOverrides {
   const source = mirrorImageAliases(input ?? emptyOverrides());
   const hidden = new Set(source.studio?.hiddenFields ?? []);
+  const customPages = new Map((source.sitePages ?? []).map((page) => [page.slug, page]));
   const texts: Record<string, string> = {};
   for (const [key, value] of Object.entries(source.texts ?? {})) {
-    if (!hidden.has(key) && !hidden.has(key.replace(/\.alt$/, ""))) texts[key] = value;
+    if (!hidden.has(key) && !hidden.has(key.replace(/\.alt$/, ""))) texts[key] = publicCopy(value);
   }
   const images: Record<string, string> = {};
   for (const [key, value] of Object.entries(source.images ?? {})) {
@@ -37,7 +76,9 @@ export function toPublicOverrides(input: CmsOverrides | null | undefined): CmsOv
   }
   const pages: CmsOverrides["pages"] = {};
   for (const [pageId, blocks] of Object.entries(source.pages ?? {})) {
-    const visible = (blocks ?? []).filter((block) => !block.hidden);
+    const custom = customPages.get(pageId);
+    if (custom && !sitePageIsLive(custom)) continue;
+    const visible = (blocks ?? []).filter((block) => !block.hidden).map(publicBlock);
     if (visible.length > 0) pages[pageId] = visible;
   }
   return {
@@ -46,7 +87,7 @@ export function toPublicOverrides(input: CmsOverrides | null | undefined): CmsOv
     images,
     styles,
     pages,
-    sitePages: (source.sitePages ?? []).filter((page) => sitePageIsLive(page)),
+    sitePages: (source.sitePages ?? []).filter((page) => sitePageIsLive(page)).map(publicSitePage),
     studio: publicStudio(source.studio),
   };
 }
