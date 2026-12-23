@@ -6,12 +6,25 @@ import { Search } from "lucide-react";
 import { EditableText } from "@/components/cms/editable-text";
 import { Fold } from "@/components/fold";
 import { faqs } from "@/lib/faqs100";
+import { FAQ_PER_TOPIC, isPlaceholderFaq } from "@/lib/faq-categories";
+import { useCmsOptional } from "@/components/cms/content-provider";
 
 const classicNumbers = [1, 2, 4, 10, 11, 12, 14, 15, 21, 22, 25, 26, 30, 41, 44, 47, 65, 89, 90];
 
 export function UsaClassicFaq() {
+  const cms = useCmsOptional();
   const [query, setQuery] = useState("");
-  const pool = useMemo(() => faqs.filter((item) => classicNumbers.includes(item.n)), []);
+  const pool = useMemo(() => {
+    const items = faqs
+      .filter((item) => classicNumbers.includes(item.n))
+      .map((item) => ({
+        ...item,
+        question: cms?.text(`faq.item.seed-${item.n}.q`, item.question) ?? item.question,
+        answer: cms?.text(`faq.item.seed-${item.n}.a`, item.answer) ?? item.answer,
+      }))
+      .filter((item) => cms?.editMode || !isPlaceholderFaq(item.question));
+    return cms?.editMode ? items : items.slice(0, FAQ_PER_TOPIC);
+  }, [cms]);
   const visible = useMemo(() => {
     const needle = query.trim().toLowerCase();
     if (!needle) return pool;

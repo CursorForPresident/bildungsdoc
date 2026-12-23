@@ -5,6 +5,7 @@ import type { CmsOverrides } from "@/lib/cms/overrides";
 import { emptyOverrides } from "@/lib/cms/overrides";
 import { mirrorImageAliases } from "@/lib/cms/image-aliases";
 import { fixPublicCopy } from "@/lib/cms/public-safe";
+import { isPlaceholderFaq } from "@/lib/faq-categories";
 import type { PageBlock } from "@/lib/cms/page-blocks";
 import type { SitePage } from "@/lib/cms/site-pages";
 
@@ -62,9 +63,17 @@ export function toPublicOverrides(input: CmsOverrides | null | undefined): CmsOv
   const source = mirrorImageAliases(input ?? emptyOverrides());
   const hidden = new Set(source.studio?.hiddenFields ?? []);
   const customPages = new Map((source.sitePages ?? []).map((page) => [page.slug, page]));
+  const placeholderFaqIds = new Set<string>();
+  for (const [key, value] of Object.entries(source.texts ?? {})) {
+    const match = key.match(/^faq\.item\.(.+)\.q$/);
+    if (match && isPlaceholderFaq(publicCopy(value))) placeholderFaqIds.add(match[1]);
+  }
   const texts: Record<string, string> = {};
   for (const [key, value] of Object.entries(source.texts ?? {})) {
-    if (!hidden.has(key) && !hidden.has(key.replace(/\.alt$/, ""))) texts[key] = publicCopy(value);
+    if (hidden.has(key) || hidden.has(key.replace(/\.alt$/, ""))) continue;
+    const faqMatch = key.match(/^faq\.item\.(.+)\.(q|a|praxis)$/);
+    if (faqMatch && placeholderFaqIds.has(faqMatch[1])) continue;
+    texts[key] = publicCopy(value);
   }
   const images: Record<string, string> = {};
   for (const [key, value] of Object.entries(source.images ?? {})) {
