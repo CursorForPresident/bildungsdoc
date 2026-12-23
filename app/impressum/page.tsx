@@ -2,12 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { EditableText } from "@/components/cms/editable-text";
 import { PageFrame } from "@/components/page-frame";
+import { publicPageMetadata } from "@/lib/page-meta";
 import { impressum } from "@/lib/site-content";
 
-export const metadata: Metadata = {
-  title: "Impressum",
-  description: "Impressum der bildungsdoc academy Dresden.",
-};
+export const metadata: Metadata = publicPageMetadata(
+  "Impressum",
+  "Impressum der bildungsdoc academy Dresden.",
+  "/impressum",
+);
 
 export default function ImpressumPage() {
   return (

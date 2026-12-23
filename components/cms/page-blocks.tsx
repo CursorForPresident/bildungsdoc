@@ -1,31 +1,31 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { useState } from "react";
+import { usePathname } from "next/navigation";
 import { EditableText } from "@/components/cms/editable-text";
 import { useCmsOptional } from "@/components/cms/content-provider";
-import { uploadImageFile } from "@/components/cms/upload-file";
-import {
-  emptyPageBlock,
-  newBlockId,
-  pageIdFromPath,
-  PAGE_BLOCK_TYPES,
-  type PageBlock,
-  type PageBlockType,
-} from "@/lib/cms/page-blocks";
-import { emptySitePage, isValidPageSlug, slugifyPageTitle } from "@/lib/cms/site-pages";
+import { pageIdFromPath, type PageBlock } from "@/lib/cms/page-blocks";
+import { collectUnapprovedEmbeds } from "@/lib/cms/gdpr";
+import { readingTimeMinutes, tocFromHeadings } from "@/lib/cms/reading";
 
-const TYPE_LABEL: Record<PageBlockType, string> = {
-  text: "Textblock",
-  headingText: "Überschrift + Text",
-  quote: "Zitat / Hinweis",
-  imageText: "Bild + Text",
-  faqLink: "FAQ- / Link-Zeile",
-};
+const PageBlocksEditor = dynamic(() => import("@/components/cms/page-blocks-editor").then((mod) => mod.PageBlocksEditor), {
+  ssr: false,
+});
+
+const PUBLIC_TEST_STUB = /Startseiten-Abschnitt|Neuer Block auf der Startseite|CMS Pruefung Blocktext/i;
+
+function isPublicTestStub(block: PageBlock) {
+  return PUBLIC_TEST_STUB.test(`${block.heading} ${block.text} ${block.question} ${block.answer}`);
+}
 
 function BlockView({ block, pageId }: { block: PageBlock; pageId: string }) {
   const prefix = `pages.${pageId}.${block.id}`;
+  const split = block.split ?? 50;
+  const columns = block.columns === 3 ? "md:grid-cols-3" : block.columns === 2 ? undefined : "";
+  const splitStyle = block.columns === 2 ? { gridTemplateColumns: `${split}fr ${100 - split}fr` } : undefined;
+  const background =
+    block.background === "dark" ? "bg-neutral-900 text-white" : block.background === "muted" ? "bg-secondary" : "";
   if (block.type === "quote") {
     return (
       <blockquote className="border-l border-border pl-4">
@@ -35,7 +35,7 @@ function BlockView({ block, pageId }: { block: PageBlock; pageId: string }) {
   }
   if (block.type === "headingText") {
     return (
-      <div className="grid gap-3">
+      <div className={`grid gap-3 ${columns ?? ""} ${background} ${block.background && block.background !== "white" ? "rounded-3xl p-4" : ""}`} style={splitStyle}>
         <EditableText cmsKey={`${prefix}.heading`} value={block.heading} label="Überschrift" as="h2" className="font-display text-2xl font-medium tracking-[-0.03em]" />
         <EditableText cmsKey={`${prefix}.text`} value={block.text} label="Text" as="p" multiline className="text-base leading-relaxed" />
       </div>
@@ -43,8 +43,9 @@ function BlockView({ block, pageId }: { block: PageBlock; pageId: string }) {
   }
   if (block.type === "imageText") {
     return (
-      <div className="grid gap-4 md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] md:items-start">
+      <div className={`grid gap-4 ${block.columns === 1 ? "" : "md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]"} md:items-start`}>
         {block.image ? (
+          // eslint-disable-next-line @next/next/no-img-element
           <img src={block.image} alt={block.imageAlt} className="max-h-72 w-full rounded-3xl object-cover object-top" />
         ) : (
           <div className="flex min-h-40 items-center justify-center rounded-3xl bg-secondary text-sm text-muted-foreground">Kein Bild</div>
@@ -81,38 +82,46 @@ function BlockView({ block, pageId }: { block: PageBlock; pageId: string }) {
 export function PageBlocks({ pageId: forcedId }: { pageId?: string }) {
   const pathname = usePathname() || "/";
   const pageId = forcedId || pageIdFromPath(pathname);
-  const router = useRouter();
   const cms = useCmsOptional();
-  const blocks = cms?.pageBlocks(pageId) ?? [];
+  const storedBlocks = cms?.pageBlocks(pageId) ?? [];
   const editing = Boolean(cms?.editMode);
-  const [busyId, setBusyId] = useState("");
-  const [newTitle, setNewTitle] = useState("");
-  const [newSlug, setNewSlug] = useState("");
-  const [pageError, setPageError] = useState("");
+  const blocks = editing ? storedBlocks : storedBlocks.filter((block) => !block.hidden && !isPublicTestStub(block));
 
-  if (!editing && blocks.length === 0) return null;
+  if (editing) return <PageBlocksEditor pageId={pageId} />;
+  if (blocks.length === 0) return null;
 
-  function update(next: PageBlock[]) {
-    cms?.setPageBlocks(pageId, next);
-  }
-
-  function patch(id: string, partial: Partial<PageBlock>) {
-    update(blocks.map((item) => (item.id === id ? { ...item, ...partial } : item)));
-  }
-
-  function move(index: number, direction: number) {
-    const target = index + direction;
-    if (target < 0 || target >= blocks.length) return;
-    const next = [...blocks];
-    const [item] = next.splice(index, 1);
-    next.splice(target, 0, item);
-    update(next);
-  }
+  const headings = blocks.map((block) => block.heading || block.question).filter(Boolean);
+  const toc = tocFromHeadings(headings);
+  const minutes = readingTimeMinutes(blocks.map((block) => `${block.heading} ${block.text} ${block.answer}`).join(" "));
+  const embeds = collectUnapprovedEmbeds(
+    blocks.flatMap((block) => [block.text, block.href, block.answer]),
+    cms?.studio.approvedEmbeds ?? [],
+  );
 
   return (
     <section className="section-wrap pb-16" aria-label="Weitere Abschnitte">
-      <div className="grid max-w-3xl gap-8">
-        {blocks.map((block, index) => {
+      <p className="mb-4 text-sm text-muted-foreground">Lesezeit ca. {minutes} Min.</p>
+      {toc.length > 1 ? (
+        <nav className="mb-6 max-w-3xl rounded-3xl border border-border p-4" aria-label="Inhalt">
+          <p className="text-sm font-medium">Inhalt</p>
+          <ol className="mt-2 grid gap-1 text-sm">
+            {toc.map((item) => (
+              <li key={item.id}>
+                <a href={`#${item.id}`} className="underline">
+                  {item.text}
+                </a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      ) : null}
+      {embeds.length > 0 ? (
+        <p className="mb-4 max-w-3xl rounded-2xl border border-border bg-secondary px-4 py-3 text-sm">
+          DSGVO-Hinweis: Diese Seite enthält Einbettungen ({embeds.join(", ")}). Bitte nur freigegebene Dienste verwenden.
+        </p>
+      ) : null}
+      <div className="relative grid max-w-5xl gap-8">
+        {blocks.map((block) => {
           const prefix = `pages.${pageId}.${block.id}`;
           const live: PageBlock = {
             ...block,
@@ -124,144 +133,14 @@ export function PageBlocks({ pageId: forcedId }: { pageId?: string }) {
             href: cms?.text(`${prefix}.href`, block.href) ?? block.href,
             imageAlt: cms?.text(`${prefix}.imageAlt`, block.imageAlt) ?? block.imageAlt,
           };
+          const headingId = toc.find((item) => item.text === (live.heading || live.question))?.id;
           return (
-            <article key={block.id} className="grid gap-3">
-              {editing ? (
-                <div className="flex flex-wrap items-center gap-2 text-sm">
-                  <span className="text-muted-foreground">{TYPE_LABEL[block.type]}</span>
-                  <button type="button" className="rounded-full border border-border px-3 py-1" onClick={() => move(index, -1)} disabled={index === 0}>
-                    Hoch
-                  </button>
-                  <button type="button" className="rounded-full border border-border px-3 py-1" onClick={() => move(index, 1)} disabled={index === blocks.length - 1}>
-                    Runter
-                  </button>
-                  <button
-                    type="button"
-                    className="rounded-full border border-border px-3 py-1"
-                    onClick={() => {
-                      if (window.confirm("Diesen Abschnitt löschen?")) update(blocks.filter((item) => item.id !== block.id));
-                    }}
-                  >
-                    Löschen
-                  </button>
-                </div>
-              ) : null}
-              {editing && block.type === "imageText" ? (
-                <label className="grid gap-2 text-sm">
-                  Bild
-                  <input
-                    type="file"
-                    accept="image/jpeg,image/png,image/webp"
-                    className="text-sm"
-                    onChange={(event) => {
-                      const file = event.target.files?.[0];
-                      if (!file) return;
-                      setBusyId(block.id);
-                      void uploadImageFile(file)
-                        .then((uploaded) => patch(block.id, { image: uploaded.url }))
-                        .finally(() => setBusyId(""));
-                    }}
-                  />
-                  {busyId === block.id ? <span className="text-muted-foreground">Bild wird übernommen …</span> : null}
-                </label>
-              ) : null}
-              {editing && block.type === "faqLink" ? (
-                <div className="grid gap-2 sm:grid-cols-2">
-                  <label className="grid gap-1 text-sm">
-                    Linkziel
-                    <input
-                      value={live.href}
-                      onChange={(event) => {
-                        cms?.setText(`${prefix}.href`, event.target.value);
-                        patch(block.id, { href: event.target.value });
-                      }}
-                      className="min-h-11 rounded-2xl border border-border px-3 text-sm"
-                    />
-                  </label>
-                  <label className="grid gap-1 text-sm">
-                    Linktext
-                    <input
-                      value={live.label}
-                      onChange={(event) => {
-                        cms?.setText(`${prefix}.label`, event.target.value);
-                        patch(block.id, { label: event.target.value });
-                      }}
-                      className="min-h-11 rounded-2xl border border-border px-3 text-sm"
-                    />
-                  </label>
-                </div>
-              ) : null}
+            <article key={block.id} id={headingId} className="relative grid gap-3">
               <BlockView block={live} pageId={pageId} />
             </article>
           );
         })}
       </div>
-      {editing ? (
-        <div className="mt-8 grid max-w-3xl gap-4">
-          <div className="flex flex-wrap gap-2">
-            {PAGE_BLOCK_TYPES.map((type) => (
-              <button
-                key={type}
-                type="button"
-                className="rounded-full border border-border px-4 py-2 text-sm"
-                onClick={() => update([...blocks, emptyPageBlock(type, newBlockId())])}
-              >
-                + {TYPE_LABEL[type]}
-              </button>
-            ))}
-          </div>
-          <div className="grid gap-3 rounded-3xl border border-border p-4">
-            <p className="text-sm font-medium">Neue Seite mit Bild und Text</p>
-            <label className="grid gap-1 text-sm">
-              Titel
-              <input
-                value={newTitle}
-                onChange={(event) => {
-                  setNewTitle(event.target.value);
-                  setNewSlug(slugifyPageTitle(event.target.value));
-                }}
-                className="min-h-11 rounded-2xl border border-border px-3 text-sm"
-              />
-            </label>
-            <label className="grid gap-1 text-sm">
-              Adresse
-              <input
-                value={newSlug}
-                onChange={(event) => setNewSlug(event.target.value)}
-                className="min-h-11 rounded-2xl border border-border px-3 text-sm"
-              />
-            </label>
-            {pageError ? <p className="text-sm text-red-700">{pageError}</p> : null}
-            <button
-              type="button"
-              className="inline-flex min-h-11 items-center justify-center rounded-full border border-primary bg-primary px-4 text-sm text-white"
-              onClick={() => {
-                const slug = (newSlug || slugifyPageTitle(newTitle)).trim().toLowerCase();
-                if (!newTitle.trim()) {
-                  setPageError("Bitte einen Titel eintragen.");
-                  return;
-                }
-                if (!isValidPageSlug(slug)) {
-                  setPageError("Die Adresse ist ungültig oder schon als Seite vorhanden.");
-                  return;
-                }
-                if (cms?.sitePages.some((page) => page.slug === slug)) {
-                  setPageError("Diese Adresse gibt es schon.");
-                  return;
-                }
-                cms?.setSitePages([emptySitePage(slug, newTitle), ...(cms.sitePages ?? [])]);
-                cms?.setPageBlocks(slug, [emptyPageBlock("headingText", newBlockId()), emptyPageBlock("imageText", newBlockId())]);
-                setPageError("");
-                setNewTitle("");
-                setNewSlug("");
-                router.push(`/${slug}`);
-              }}
-            >
-              Seite anlegen
-            </button>
-          </div>
-        </div>
-      ) : null}
     </section>
   );
 }

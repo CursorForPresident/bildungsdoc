@@ -20,7 +20,7 @@ export function ContactCtaSection() {
           value="Beratungsgespräch vereinbaren"
           label="Kontakt-CTA Titel"
           as="h2"
-          className="mt-4 max-w-[16ch] font-display text-[clamp(2rem,4.5vw,3.5rem)] leading-[1.05] tracking-[-0.03em]"
+          className="mt-3 max-w-[16ch] font-display text-[clamp(1.6rem,4.5vw,3.5rem)] leading-[1.05] tracking-[-0.03em] md:mt-4"
         />
         <EditableText
           cmsKey="home.contactCta.lead"
@@ -28,9 +28,9 @@ export function ContactCtaSection() {
           label="Kontakt-CTA Lead"
           as="p"
           multiline
-          className="mt-4 max-w-2xl text-base leading-relaxed text-muted-foreground md:text-lg"
+          className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground md:mt-4 md:text-lg"
         />
-        <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+        <div className="mt-4 flex flex-col gap-2 sm:mt-8 sm:flex-row sm:gap-3" data-fab-clear>
           <Link href="/kontakt" className="btn btn-solid w-full sm:w-auto">
             Formular öffnen
           </Link>

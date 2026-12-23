@@ -4,7 +4,7 @@ export type Photo = {
   width: number;
   height: number;
   position: string;
-  source: "bildungsdoc.de" | "pexels.com";
+  source: "bildungsdoc.de" | "pexels.com" | "local";
 };
 
 export function pexels(
@@ -25,12 +25,12 @@ export function pexels(
 }
 
 export const logo: Photo = {
-  src: "https://www.bildungsdoc.de/wp-content/uploads/2021/04/bildungsdoc-Eule-icon.png",
+  src: "/logo.png",
   alt: "Logo von bildungsdoc, grüne Eule",
   width: 150,
   height: 150,
   position: "center",
-  source: "bildungsdoc.de",
+  source: "local",
 };
 
 export const photos = {

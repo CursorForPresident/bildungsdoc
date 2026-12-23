@@ -1,28 +1,28 @@
-import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
-import { CSRF_COOKIE, assertSameOrigin, isAdminAuthenticated, verifyCsrf } from "@/lib/cms/auth";
 import { ADMIN_PAYLOAD_MAX_BYTES } from "@/lib/cms/constants";
+import { requireAdminMutation, requireAdminSession } from "@/lib/cms/guard";
 import { ReadonlyStoreError, STORE_READONLY_MESSAGE } from "@/lib/durable-json";
-import { readOverrides, sanitizeOverrides, writeOverrides } from "@/lib/cms/store";
+import { readDraftOverrides, readOverrides, sanitizeOverrides, writeOverrides } from "@/lib/cms/store";
+import { appendRevision } from "@/lib/cms/revisions-store";
+import { appendSnapshot } from "@/lib/cms/snapshots-store";
+import { revalidateCms } from "@/lib/cms/revalidate-cms";
+import { collectUnapprovedEmbeds } from "@/lib/cms/gdpr";
 
 export async function GET() {
+  const denied = await requireAdminSession();
+  if (denied) return denied;
   const overrides = await readOverrides();
-  return NextResponse.json({ ok: true, overrides });
+  const draft = await readDraftOverrides();
+  return NextResponse.json({
+    ok: true,
+    overrides,
+    draft: draft && draft.updatedAt && overrides.updatedAt && draft.updatedAt > overrides.updatedAt ? draft : null,
+  });
 }
 
 export async function PUT(request: Request) {
-  if (!(await isAdminAuthenticated())) {
-    return NextResponse.json({ ok: false, error: "Nicht angemeldet." }, { status: 401 });
-  }
-
-  if (!assertSameOrigin(request)) {
-    return NextResponse.json({ ok: false, error: "Ungültige Herkunft." }, { status: 403 });
-  }
-
-  const csrfCookie = request.headers.get("cookie")?.match(new RegExp(`${CSRF_COOKIE}=([^;]+)`))?.[1];
-  if (!verifyCsrf(request, csrfCookie ? decodeURIComponent(csrfCookie) : undefined)) {
-    return NextResponse.json({ ok: false, error: "CSRF-Token ungültig. Seite neu laden." }, { status: 403 });
-  }
+  const denied = await requireAdminMutation(request);
+  if (denied) return denied;
 
   const lengthHeader = Number(request.headers.get("content-length") ?? "0");
   if (Number.isFinite(lengthHeader) && lengthHeader > ADMIN_PAYLOAD_MAX_BYTES) {
@@ -41,12 +41,26 @@ export async function PUT(request: Request) {
     return NextResponse.json({ ok: false, error: "Ungültige Daten." }, { status: 400 });
   }
 
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+    return NextResponse.json({ ok: false, error: "Ungültige Daten." }, { status: 400 });
+  }
+
   const body = sanitizeOverrides(parsed);
+  const embedValues = [
+    ...Object.values(body.texts),
+    ...body.sitePages.flatMap((page) => [page.lead, page.title]),
+    ...Object.values(body.pages).flatMap((blocks) => blocks.flatMap((block) => [block.text, block.href, block.answer])),
+  ];
+  const embeds = collectUnapprovedEmbeds(embedValues, body.studio.approvedEmbeds);
 
   try {
+    const previous = await readOverrides();
+    await appendSnapshot(previous, "Snapshot vor Speicherung");
     const overrides = await writeOverrides(body);
-    revalidatePath("/", "layout");
-    return NextResponse.json({ ok: true, overrides });
+    await appendRevision(previous, "Stand vor Speicherung");
+    await appendRevision(overrides, "Speicherung");
+    revalidateCms(overrides, previous);
+    return NextResponse.json({ ok: true, overrides, gdprEmbeds: embeds });
   } catch (error) {
     if (error instanceof ReadonlyStoreError) {
       return NextResponse.json({ ok: false, error: STORE_READONLY_MESSAGE }, { status: 503 });

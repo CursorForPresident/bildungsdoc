@@ -1,8 +1,18 @@
 import { NextResponse } from "next/server";
 import { isAdminAuthenticated } from "@/lib/cms/auth";
 import { readOverrides } from "@/lib/cms/store";
-import { hasBlobStore } from "@/lib/durable-json";
+import { hasBlobStore, readPrivateJson, readSealedJson, readStoredJson } from "@/lib/durable-json";
 import { readContactInbox } from "@/lib/contact-inbox";
+
+async function inboxIsPrivate() {
+  const privateItems = await readPrivateJson<unknown>("contact-inbox.json");
+  if (Array.isArray(privateItems)) return true;
+  const sealedItems = await readSealedJson<unknown>("contact-inbox.json");
+  if (Array.isArray(sealedItems)) return true;
+  const publicItems = await readStoredJson<unknown>("contact-inbox.json");
+  if (Array.isArray(publicItems) && publicItems.length > 0) return false;
+  return true;
+}
 
 export async function GET() {
   if (!(await isAdminAuthenticated())) {
@@ -19,8 +29,9 @@ export async function GET() {
     images: Object.keys(overrides.images).length,
     styles: Object.keys(overrides.styles ?? {}).length,
     pages: Object.keys(overrides.pages ?? {}).length,
+    sitePages: overrides.sitePages.length,
     inbox: inbox.length,
     mail: Boolean(process.env.RESEND_API_KEY),
-    inboxPrivate: true,
+    inboxPrivate: await inboxIsPrivate(),
   });
 }

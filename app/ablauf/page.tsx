@@ -3,12 +3,14 @@ import { EditableText } from "@/components/cms/editable-text";
 import { PageFrame } from "@/components/page-frame";
 import { ProcessList } from "@/components/process-list";
 import { FlowButton } from "@/components/ui/flow-button";
+import { publicPageMetadata } from "@/lib/page-meta";
 import { brand } from "@/lib/site-content";
 
-export const metadata: Metadata = {
-  title: "Ablauf",
-  description: "So läuft die Auslandsberatung bei bildungsdoc in Dresden oder online.",
-};
+export const metadata: Metadata = publicPageMetadata(
+  "Ablauf",
+  "So läuft die Auslandsberatung bei bildungsdoc in Dresden oder online.",
+  "/ablauf",
+);
 
 export default function AblaufPage() {
   return (

@@ -31,7 +31,7 @@ export type FaqItem = {
   praxis: string;
 };
 
-const talk = "Das weitere Vorgehen gehört in den Termin, ohne einen Ablauf zu ergänzen.";
+const talk = "Die Details klärt der Termin am konkreten Programm.";
 
 const row = (n: number, block: FaqBlockId, question: string, answer: string, praxis: string): FaqItem => ({
   n,

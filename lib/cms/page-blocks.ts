@@ -2,6 +2,9 @@ import { isAllowedStoredImage } from "@/lib/cms/public-safe";
 
 export const PAGE_BLOCK_TYPES = ["text", "headingText", "quote", "imageText", "faqLink"] as const;
 export type PageBlockType = (typeof PAGE_BLOCK_TYPES)[number];
+export type BlockColumns = 1 | 2 | 3;
+export type BlockSplit = 50 | 66 | 33 | 100;
+export type BlockBackground = "white" | "muted" | "dark";
 
 export type PageBlock = {
   id: string;
@@ -14,6 +17,12 @@ export type PageBlock = {
   label: string;
   question: string;
   answer: string;
+  hidden: boolean;
+  columns: BlockColumns;
+  split: BlockSplit;
+  span: number;
+  background: BlockBackground;
+  patternId: string;
 };
 
 export type PageBlocksMap = Record<string, PageBlock[]>;
@@ -45,6 +54,12 @@ export function emptyPageBlock(type: PageBlockType, id: string): PageBlock {
     label: type === "faqLink" ? "Mehr erfahren" : "",
     question: type === "faqLink" ? "Neue Frage" : "",
     answer: type === "faqLink" ? "Neue Antwort." : "",
+    hidden: false,
+    columns: 1,
+    split: 50,
+    span: 12,
+    background: "white",
+    patternId: "",
   };
 }
 
@@ -68,13 +83,32 @@ export function cleanPublicHref(value: unknown) {
   return "";
 }
 
-function sanitizeBlock(input: unknown): PageBlock | null {
+function sanitizeColumns(value: unknown): BlockColumns {
+  return value === 2 || value === 3 ? value : 1;
+}
+
+function sanitizeSplit(value: unknown): BlockSplit {
+  return value === 66 || value === 33 || value === 100 ? value : 50;
+}
+
+function sanitizeSpan(value: unknown) {
+  const n = Number(value);
+  if (!Number.isFinite(n)) return 12;
+  return Math.min(12, Math.max(1, Math.round(n)));
+}
+
+function sanitizeBackground(value: unknown): BlockBackground {
+  return value === "muted" || value === "dark" ? value : "white";
+}
+
+export function sanitizeBlock(input: unknown): PageBlock | null {
   if (!input || typeof input !== "object") return null;
   const raw = input as Record<string, unknown>;
   const type = PAGE_BLOCK_TYPES.includes(raw.type as PageBlockType) ? (raw.type as PageBlockType) : null;
   const id = typeof raw.id === "string" && BLOCK_ID.test(raw.id) ? raw.id : null;
   if (!type || !id) return null;
   const image = cleanText(raw.image, 500);
+  const patternId = typeof raw.patternId === "string" && BLOCK_ID.test(raw.patternId) ? raw.patternId : "";
   return {
     id,
     type,
@@ -86,7 +120,18 @@ function sanitizeBlock(input: unknown): PageBlock | null {
     label: cleanText(raw.label, 120),
     question: cleanText(raw.question, 240),
     answer: cleanText(raw.answer, 4000),
+    hidden: raw.hidden === true,
+    columns: sanitizeColumns(raw.columns),
+    split: sanitizeSplit(raw.split),
+    span: sanitizeSpan(raw.span),
+    background: sanitizeBackground(raw.background),
+    patternId,
   };
+}
+
+export function sanitizeBlockList(input: unknown): PageBlock[] {
+  if (!Array.isArray(input)) return [];
+  return input.map(sanitizeBlock).filter((item): item is PageBlock => Boolean(item)).slice(0, MAX_BLOCKS);
 }
 
 export function sanitizePageBlocks(input: unknown): PageBlocksMap {
@@ -98,7 +143,7 @@ export function sanitizePageBlocks(input: unknown): PageBlocksMap {
       continue;
     }
     if (!Array.isArray(rawValue)) continue;
-    const blocks = rawValue.map(sanitizeBlock).filter((item): item is PageBlock => Boolean(item)).slice(0, MAX_BLOCKS);
+    const blocks = sanitizeBlockList(rawValue);
     if (blocks.length > 0) out[rawKey] = blocks;
   }
   return out;
@@ -106,4 +151,39 @@ export function sanitizePageBlocks(input: unknown): PageBlocksMap {
 
 export function newBlockId() {
   return `b${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`.slice(0, 40);
+}
+
+export function blockHasContent(block: PageBlock) {
+  return Boolean(
+    block.heading.trim() ||
+      block.text.trim() ||
+      block.image ||
+      block.question.trim() ||
+      block.answer.trim() ||
+      block.label.trim(),
+  );
+}
+
+export function applyPatternToBlocks(blocks: PageBlock[], patternId: string, patternBlocks: PageBlock[]) {
+  return blocks.map((block) => {
+    if (block.patternId !== patternId) return block;
+    const source = patternBlocks[0];
+    if (!source) return block;
+    return {
+      ...block,
+      type: source.type,
+      heading: source.heading,
+      text: source.text,
+      image: source.image,
+      imageAlt: source.imageAlt,
+      href: source.href,
+      label: source.label,
+      question: source.question,
+      answer: source.answer,
+      columns: source.columns,
+      split: source.split,
+      span: source.span,
+      background: source.background,
+    };
+  });
 }

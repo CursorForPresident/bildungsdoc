@@ -15,6 +15,7 @@ const empty = (): BlogPost => ({
   paragraphs: [],
   blocks: [{ kind: "text", text: "" }],
   published: true,
+  noindex: false,
 });
 
 async function uploadImage(file: File) {
@@ -27,16 +28,32 @@ export function BlogAdmin() {
   const [draft, setDraft] = useState<BlogPost>(empty());
   const [status, setStatus] = useState("");
   const [query, setQuery] = useState("");
+  const [page, setPage] = useState(1);
+  const [pages, setPages] = useState(1);
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    void fetch("/api/admin/blog", { credentials: "same-origin", cache: "no-store" })
+    const params = new URLSearchParams({ page: String(page), pageSize: "8" });
+    if (query.trim()) params.set("q", query.trim());
+    let cancelled = false;
+    void fetch(`/api/admin/blog?${params.toString()}`, { credentials: "same-origin", cache: "no-store" })
       .then((response) => response.json())
-      .then((data: { posts?: BlogPost[] }) => setPosts(data.posts ?? []))
-      .catch(() => setStatus("Blog konnte nicht geladen werden."))
-      .finally(() => setLoading(false));
-  }, []);
+      .then((data: { posts?: BlogPost[]; pages?: number }) => {
+        if (cancelled) return;
+        setPosts(data.posts ?? []);
+        setPages(data.pages ?? 1);
+      })
+      .catch(() => {
+        if (!cancelled) setStatus("Blog konnte nicht geladen werden.");
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [page, query]);
 
   function moveBlock(index: number, direction: number) {
     const target = index + direction;
@@ -69,9 +86,14 @@ export function BlogAdmin() {
         setStatus(data.error || "Speichern fehlgeschlagen.");
         return;
       }
-      setPosts((current) => [data.post as BlogPost, ...current.filter((item) => item.slug !== data.post?.slug && item.slug !== draft.slug)]);
       setDraft(empty());
       setStatus("Beitrag ist gespeichert.");
+      setQuery("");
+      setPage(1);
+      const refresh = await fetch("/api/admin/blog?page=1&pageSize=8", { credentials: "same-origin", cache: "no-store" });
+      const list = (await refresh.json().catch(() => ({}))) as { posts?: BlogPost[]; pages?: number };
+      setPosts(list.posts ?? [data.post as BlogPost]);
+      setPages(list.pages ?? 1);
     } catch {
       setStatus("Speichern fehlgeschlagen.");
     } finally {
@@ -112,10 +134,12 @@ export function BlogAdmin() {
     const data = (await response.json().catch(() => ({}))) as { ok?: boolean; post?: BlogPost; error?: string };
     if (!data.ok || !data.post) {
       setStatus(data.error || "Beitrag konnte nicht geladen werden.");
-      return;
+      return null;
     }
-    setDraft({ ...data.post, blocks: data.post.blocks?.length ? data.post.blocks : [{ kind: "text", text: "" }] });
+    const next = { ...data.post, blocks: data.post.blocks?.length ? data.post.blocks : [{ kind: "text" as const, text: "" }] };
+    setDraft(next);
     setStatus("");
+    return next;
   }
 
   function onCreate(event: FormEvent) {
@@ -158,15 +182,16 @@ export function BlogAdmin() {
 
       <input
         value={query}
-        onChange={(event) => setQuery(event.target.value)}
+        onChange={(event) => {
+          setQuery(event.target.value);
+          setPage(1);
+        }}
         placeholder="Beitrag suchen …"
         className="mt-6 min-h-11 w-full max-w-xl rounded-2xl border border-border px-3 text-sm"
       />
       {loading ? <p className="mt-4 text-sm text-muted-foreground">Beiträge werden geladen …</p> : null}
       <ul className="mt-4 grid max-h-[28rem] gap-3 overflow-y-auto">
-          {posts
-            .filter((post) => `${post.title} ${post.category}`.toLowerCase().includes(query.trim().toLowerCase()))
-            .map((post) => (
+          {posts.map((post) => (
             <li key={post.slug} className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-border px-4 py-3">
               <div>
                 <p className="text-sm font-medium">{post.title}</p>
@@ -182,6 +207,24 @@ export function BlogAdmin() {
                   type="button"
                   className="rounded-full border border-border px-3 py-2 text-sm"
                   onClick={() => {
+                    void openPost(post.slug).then((loaded) => {
+                      if (!loaded) return;
+                      setDraft({
+                        ...loaded,
+                        slug: "",
+                        title: loaded.title ? `${loaded.title} (Kopie)` : loaded.title,
+                        published: false,
+                      });
+                      setStatus("Kopie ist geladen. Speichern legt einen neuen Beitrag an.");
+                    });
+                  }}
+                >
+                  Duplizieren
+                </button>
+                <button
+                  type="button"
+                  className="rounded-full border border-border px-3 py-2 text-sm"
+                  onClick={() => {
                     if (window.confirm(`„${post.title}“ löschen?`)) void remove(post.slug);
                   }}
                 >
@@ -192,6 +235,17 @@ export function BlogAdmin() {
           ))}
           {!loading && posts.length === 0 ? <li className="text-sm text-muted-foreground">Noch kein Beitrag. Unten ausfüllen.</li> : null}
         </ul>
+        <div className="mt-3 flex items-center gap-3 text-sm">
+          <button type="button" className="rounded-full border border-border px-3 py-2 disabled:opacity-50" disabled={page <= 1} onClick={() => setPage((value) => Math.max(1, value - 1))}>
+            Zurück
+          </button>
+          <span className="text-muted-foreground">
+            Seite {page} von {pages}
+          </span>
+          <button type="button" className="rounded-full border border-border px-3 py-2 disabled:opacity-50" disabled={page >= pages} onClick={() => setPage((value) => value + 1)}>
+            Weiter
+          </button>
+        </div>
         <form onSubmit={onCreate} className="mt-6 grid gap-4 rounded-3xl border border-border p-4">
           <label className="grid gap-2 text-sm">
             Titel
@@ -235,6 +289,14 @@ export function BlogAdmin() {
                 onChange={(event) => setDraft({ ...draft, published: event.target.checked })}
               />
               Auf der Website zeigen
+            </label>
+            <label className="flex min-h-11 items-end gap-2 pb-3 text-sm">
+              <input
+                type="checkbox"
+                checked={draft.noindex}
+                onChange={(event) => setDraft({ ...draft, noindex: event.target.checked })}
+              />
+              Nicht indexieren (noindex)
             </label>
           </div>
 

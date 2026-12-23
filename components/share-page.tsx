@@ -21,8 +21,8 @@ export function SharePage() {
   }
 
   return (
-    <span className="inline-flex min-h-9 items-center gap-2">
-      <button type="button" onClick={() => void share()} className="inline-flex min-h-9 items-center text-sm text-foreground/80">
+    <span className="inline-flex min-h-11 items-center gap-2 md:min-h-9">
+      <button type="button" onClick={() => void share()} className="inline-flex min-h-11 items-center text-[13px] text-foreground/80 md:min-h-9 md:text-sm">
         Teile diese Seite
       </button>
       {note ? <span className="text-xs text-muted-foreground">{note}</span> : null}

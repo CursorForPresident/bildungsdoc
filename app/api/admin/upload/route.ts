@@ -28,6 +28,13 @@ function uploadError(error: unknown) {
   return "Upload fehlgeschlagen.";
 }
 
+export async function GET() {
+  if (!(await isAdminAuthenticated())) {
+    return NextResponse.json({ ok: false, error: "Nicht angemeldet." }, { status: 401 });
+  }
+  return NextResponse.json({ ok: true });
+}
+
 export async function POST(request: Request) {
   if (!(await isAdminAuthenticated())) {
     return NextResponse.json({ ok: false, error: "Nicht angemeldet." }, { status: 401 });

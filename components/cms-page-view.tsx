@@ -87,7 +87,8 @@ export function CmsPageView({ page }: { page: SitePage }) {
             </label>
             {busy ? <p className="text-sm text-muted-foreground">Bild wird übernommen …</p> : null}
             {error ? <p className="text-sm text-red-700">{error}</p> : null}
-            {!live.published ? <p className="text-sm text-muted-foreground">Diese Seite ist noch nicht veröffentlicht.</p> : null}
+            {!live.published ? <p className="text-sm text-muted-foreground">Diese Seite ist noch nicht veröffentlicht ({live.status}).</p> : null}
+            {live.noindex ? <p className="text-sm text-muted-foreground">Diese Seite ist auf noindex gesetzt.</p> : null}
           </div>
         ) : null}
       </article>

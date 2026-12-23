@@ -30,8 +30,23 @@ export function parseContactInquiry(input: Record<string, unknown> | null): Omit
   const mode = clean(input.mode, 20);
   const topic = clean(input.topic, 40);
   const message = clean(input.message, 4000);
-  if (name.length < 2 || place.length < 2 || phone.length < 6 || message.length < 8) return null;
+  if (input.kind !== "catalog" && (name.length < 2 || place.length < 2 || phone.length < 6 || message.length < 8)) return null;
+  if (input.kind === "catalog" && name.length < 2) return null;
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return null;
+  if (input.kind === "catalog") {
+    const street = clean(input.street, 80);
+    const city = clean(input.city, 80);
+    if (street.length < 3 || city.length < 3) return null;
+    return {
+      name,
+      place: city,
+      email,
+      phone: phone.length >= 6 ? phone : "Katalog",
+      mode: "Katalog",
+      topic: "Katalog",
+      message: `Katalogbestellung. Straße: ${street}. Ort: ${city}.`,
+    };
+  }
   if (mode !== "Dresden" && mode !== "Online") return null;
   if (topic !== "Ausland" && topic !== "Berufsorientierung" && topic !== "Abbruch") return null;
   return { name, place, email, phone, mode, topic, message };

@@ -5,19 +5,23 @@ import { FaqBoard } from "@/components/faq-board";
 import { PageFrame } from "@/components/page-frame";
 import { FlowButton } from "@/components/ui/flow-button";
 import { readPublicFaqs } from "@/lib/faq-store";
+import { publicPageMetadata } from "@/lib/page-meta";
 import { faq, faqIntro } from "@/lib/site-content";
 
-export const metadata: Metadata = {
-  title: "FAQ",
-  description: "Fragen von Eltern zu Sicherheit, Gastfamilie, Schule, Heimweh und Rückkehr.",
-};
+export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = publicPageMetadata(
+  "FAQ",
+  "Fragen von Eltern zu Sicherheit, Gastfamilie, Schule, Heimweh und Rückkehr.",
+  "/faq",
+);
 
 export default async function FaqPage() {
   const publicFaqs = await readPublicFaqs();
   return (
     <PageFrame>
       <div className="section-wrap min-w-0 py-10 text-foreground sm:py-14">
-        <div className="hidden md:block">
+        <div>
           <EditableText cmsKey="faq.eyebrow" value="FAQ" label="FAQ Eyebrow" as="p" className="text-xs tracking-[0.14em] text-muted-foreground" />
           <EditableText cmsKey="faq.title" value={faqIntro.title} label="FAQ Titel" as="h1" multiline className="mt-3 max-w-[16ch] text-balance font-display text-[clamp(2.4rem,6vw,4.5rem)] font-medium leading-[1.02] tracking-[-0.03em]" />
           <div className="mt-4 max-w-3xl space-y-3 text-sm leading-relaxed sm:text-base">
@@ -38,16 +42,12 @@ export default async function FaqPage() {
           </section>
         </div>
 
-        <EditableText cmsKey="faq.mobileTitle" value="Fragen" label="FAQ Mobil Titel" as="h1" className="text-balance font-display text-[clamp(2rem,8vw,2.75rem)] font-medium leading-[1.05] tracking-[-0.03em] md:hidden" />
-
         <section className="mt-6 md:mt-12" aria-label="Alle Fragen">
-          <EditableText cmsKey="faq.listTitle" value="Alle Fragen" label="FAQ Liste Titel" as="h2" className="hidden font-display text-3xl font-medium leading-tight tracking-[-0.03em] md:block" />
+          <EditableText cmsKey="faq.listTitle" value="Alle Fragen" label="FAQ Liste Titel" as="h2" className="font-display text-3xl font-medium leading-tight tracking-[-0.03em]" />
           <FaqBoard faqs={publicFaqs} />
         </section>
 
-        <div className="hidden md:block">
-          <FlowButton href="/kontakt" text="Beratungstermin buchen ->" className="mt-8 w-full sm:w-auto" />
-        </div>
+        <FlowButton href="/kontakt" text="Beratungstermin buchen ->" className="mt-8 w-full sm:w-auto" />
       </div>
     </PageFrame>
   );

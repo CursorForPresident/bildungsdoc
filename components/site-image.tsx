@@ -7,6 +7,7 @@ type Props = {
   className?: string;
   sizes?: string;
   priority?: boolean;
+  preload?: boolean;
   imageStyle?: CSSProperties;
 };
 
@@ -20,7 +21,7 @@ export function canOptimizeImage(src: string) {
   }
 }
 
-export function SiteImage({ photo, className, sizes = "100vw", priority = false, imageStyle }: Props) {
+export function SiteImage({ photo, className, sizes = "100vw", priority = false, preload = priority, imageStyle }: Props) {
   const position = String(imageStyle?.objectPosition ?? photo.position);
   const contain = imageStyle?.objectFit === "contain";
   const top = /\btop\b/.test(position);
@@ -48,10 +49,12 @@ export function SiteImage({ photo, className, sizes = "100vw", priority = false,
         src={photo.src}
         alt={photo.alt}
         fill
-        priority={priority}
+        preload={preload}
+        loading={priority ? "eager" : "lazy"}
+        fetchPriority={priority ? "high" : "auto"}
         sizes={sizes}
         className={fitClass}
-        style={{ objectPosition: position, objectFit: imageStyle?.objectFit }}
+        style={{ objectPosition: position, objectFit: imageStyle?.objectFit, ...imageStyle }}
       />
     </span>
   );

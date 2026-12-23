@@ -15,7 +15,7 @@ const destinations: MapStop[] = [
 
 export function DestinationsSection() {
   return (
-    <section className="section-space" aria-labelledby="ziellander">
+    <section id="ziellander" className="section-space" aria-label="Zielländer">
       <div className="section-wrap">
         <EditableText
           cmsKey="home.destinations.eyebrow"
@@ -30,7 +30,7 @@ export function DestinationsSection() {
           label="Zielländer Titel"
           as="h2"
           multiline
-          className="mt-4 max-w-[16ch] font-display text-[clamp(2.1rem,5vw,4rem)] leading-[1.02] tracking-[-0.03em]"
+          className="mt-3 max-w-[16ch] font-display text-[clamp(1.7rem,5vw,4rem)] leading-[1.02] tracking-[-0.03em] md:mt-4"
         />
         <EditableText
           cmsKey="home.destinations.lead"
@@ -38,9 +38,9 @@ export function DestinationsSection() {
           label="Zielländer Lead"
           as="p"
           multiline
-          className="mt-4 max-w-2xl text-base leading-relaxed text-foreground/80"
+          className="mt-3 hidden max-w-2xl text-base leading-relaxed text-foreground/80 md:mt-4 md:block"
         />
-        <div className="mt-8 overflow-hidden rounded-3xl bg-secondary">
+        <div className="mt-4 overflow-hidden rounded-2xl bg-[#ececec] px-1 py-2 md:mt-8 md:rounded-3xl md:px-2 md:py-3">
           <WorldMap origin={origin} destinations={destinations} />
         </div>
         <ul className="mt-4 flex flex-wrap gap-2">
@@ -56,7 +56,7 @@ export function DestinationsSection() {
           label="Zielländer Hinweis"
           as="p"
           multiline
-          className="mt-4 max-w-2xl text-sm leading-relaxed text-muted-foreground"
+          className="mt-4 hidden max-w-2xl text-sm leading-relaxed text-muted-foreground md:block"
         />
       </div>
     </section>

@@ -1,28 +1,32 @@
 import { NextResponse } from "next/server";
 import {
   ADMIN_KEY_LENGTH,
-  ADMIN_RATE_MS,
   ADMIN_SESSION_MAX_AGE,
+  ADMIN_UI_COOKIE,
   CSRF_COOKIE,
-  RATE_COOKIE,
   SESSION_COOKIE,
   adminConfigError,
   assertSameOrigin,
-  checkIpRateLimit,
   clientIp,
   createCsrfToken,
   createSessionToken,
   getAdminKey,
+  getEditorKey,
   keysMatch,
-  readRateLimit,
   secureCookieOptions,
   verifyCsrf,
 } from "@/lib/cms/auth";
+import { rememberHit } from "@/lib/durable-json";
+
+export async function GET() {
+  return NextResponse.json({ ok: false, error: "Nicht angemeldet." }, { status: 401 });
+}
 
 export async function POST(request: Request) {
   const configError = adminConfigError();
   if (configError) {
-    return NextResponse.json({ ok: false, error: configError }, { status: 503 });
+    console.error("admin-config", configError);
+    return NextResponse.json({ ok: false, error: "Anmeldung ist gerade nicht möglich." }, { status: 503 });
   }
 
   if (!assertSameOrigin(request)) {
@@ -36,45 +40,38 @@ export async function POST(request: Request) {
   }
 
   const ip = clientIp(request);
-  const ipRate = checkIpRateLimit(ip);
-  if (ipRate.blocked) {
-    return NextResponse.json(
-      { ok: false, error: `Bitte ${Math.ceil(ipRate.waitMs / 1000)} Sekunden warten.`, waitMs: ipRate.waitMs },
-      { status: 429 },
-    );
+  let allowed = false;
+  try {
+    allowed = await rememberHit(`admin-login:${ip}`, 8, 15 * 60 * 1000);
+  } catch {
+    return NextResponse.json({ ok: false, error: "Anmeldung ist gerade nicht möglich." }, { status: 503 });
   }
-
-  const rateCookie = cookieHeader.match(new RegExp(`${RATE_COOKIE}=([^;]+)`))?.[1];
-  const cookieRate = readRateLimit(rateCookie);
-  if (cookieRate.blocked) {
-    return NextResponse.json(
-      {
-        ok: false,
-        error: `Bitte ${Math.ceil(cookieRate.waitMs / 1000)} Sekunden warten.`,
-        waitMs: cookieRate.waitMs,
-      },
-      { status: 429 },
-    );
+  if (!allowed) {
+    return NextResponse.json({ ok: false, error: "Bitte später erneut versuchen.", waitMs: 15 * 60 * 1000 }, { status: 429 });
   }
 
   const body = (await request.json().catch(() => null)) as { key?: string } | null;
   const key = typeof body?.key === "string" ? body.key.trim() : "";
   const expected = getAdminKey();
-  const valid = key.length === ADMIN_KEY_LENGTH && keysMatch(key, expected);
+  const editor = getEditorKey();
+  const adminOk = key.length === ADMIN_KEY_LENGTH && keysMatch(key, expected);
+  const editorOk = Boolean(editor) && key.length === ADMIN_KEY_LENGTH && keysMatch(key, editor);
+  const valid = adminOk || editorOk;
+  const role = adminOk ? "admin" : "editor";
 
-  const response = NextResponse.json(
-    valid ? { ok: true } : { ok: false, error: "Key ungültig." },
-    { status: valid ? 200 : 401 },
-  );
+  const response = NextResponse.json(valid ? { ok: true, role } : { ok: false, error: "Key ungültig." }, { status: valid ? 200 : 401 });
 
-  response.cookies.set(RATE_COOKIE, String(Date.now()), secureCookieOptions(Math.ceil(ADMIN_RATE_MS / 1000)));
   response.cookies.set(CSRF_COOKIE, createCsrfToken(), {
     ...secureCookieOptions(ADMIN_SESSION_MAX_AGE),
     httpOnly: false,
   });
 
   if (valid) {
-    response.cookies.set(SESSION_COOKIE, createSessionToken(), secureCookieOptions(ADMIN_SESSION_MAX_AGE));
+    response.cookies.set(SESSION_COOKIE, createSessionToken(role), secureCookieOptions(ADMIN_SESSION_MAX_AGE));
+    response.cookies.set(ADMIN_UI_COOKIE, "1", {
+      ...secureCookieOptions(ADMIN_SESSION_MAX_AGE),
+      httpOnly: false,
+    });
   }
 
   return response;

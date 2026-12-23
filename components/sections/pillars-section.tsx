@@ -24,7 +24,7 @@ export function PillarsSection() {
               label="Säulen Titel"
               as="h2"
               multiline
-              className="mt-4 max-w-[14ch] font-display text-[clamp(2.2rem,5vw,4.5rem)] leading-[1.02] tracking-[-0.03em]"
+              className="mt-3 max-w-[14ch] font-display text-[clamp(1.7rem,5vw,4.5rem)] leading-[1.02] tracking-[-0.03em] md:mt-4"
             />
             <EditableText
               cmsKey="home.pillars.lead"
@@ -32,20 +32,20 @@ export function PillarsSection() {
               label="Säulen Lead"
               as="p"
               multiline
-              className="mt-4 max-w-2xl text-base leading-relaxed text-white/75 md:text-lg"
+              className="mt-3 hidden max-w-2xl text-base leading-relaxed text-white/75 md:mt-4 md:block md:text-lg"
             />
           </RevealItem>
-          <div className="mt-12 grid gap-4 lg:grid-cols-3">
+          <div className="mt-5 grid gap-3 md:mt-12 md:gap-4 lg:grid-cols-3">
             {pillars.map((pillar, index) => (
               <RevealItem key={pillar.index} index={index + 1} className="h-full">
                 <article className="flex h-full flex-col rounded-3xl bg-white/10 px-5">
-                  <p className="pt-5 font-display text-4xl tracking-[-0.04em] text-white/35">{pillar.index}</p>
+                  <p className="pt-3 font-display text-2xl tracking-[-0.04em] text-white/35 md:pt-5 md:text-4xl">{pillar.index}</p>
                   <EditableText
                     cmsKey={`home.pillars.${index}.title`}
                     value={pillar.title}
                     label={`Säule ${index + 1} Titel`}
                     as="h3"
-                    className="mt-3 text-2xl font-medium"
+                    className="mt-2 text-lg font-medium md:mt-3 md:text-2xl"
                   />
                   <EditableText
                     cmsKey={`home.pillars.${index}.means`}
@@ -53,7 +53,7 @@ export function PillarsSection() {
                     label={`Säule ${index + 1} Bedeutung`}
                     as="p"
                     multiline
-                    className="mt-3 leading-relaxed text-white/80"
+                    className="mt-2 text-sm leading-relaxed text-white/80 md:mt-3 md:text-base"
                   />
                   <div className="text-white/75">
                     <Fold title="Was dazugehört">
@@ -83,7 +83,7 @@ export function PillarsSection() {
                 label="Kompetenzen Titel"
                 as="h2"
                 multiline
-                className="max-w-[18ch] font-display text-[clamp(2rem,4.5vw,3.5rem)] leading-[1.05] tracking-[-0.03em]"
+                className="max-w-[18ch] font-display text-[clamp(1.6rem,4.5vw,3.5rem)] leading-[1.05] tracking-[-0.03em]"
               />
               <EditableText
                 cmsKey="home.competencies.lead"
@@ -91,19 +91,19 @@ export function PillarsSection() {
                 label="Kompetenzen Lead"
                 as="p"
                 multiline
-                className="mt-4 max-w-2xl text-base leading-relaxed text-muted-foreground md:text-lg"
+                className="mt-3 hidden max-w-2xl text-base leading-relaxed text-muted-foreground md:mt-4 md:block md:text-lg"
               />
             </RevealItem>
-            <div className="mt-10 grid gap-4 md:grid-cols-2">
+            <div className="mt-5 grid gap-2 md:mt-10 md:grid-cols-2 md:gap-4">
               {competencies.map((item, index) => (
                 <RevealItem key={item.title} index={index + 1} className="h-full">
-                  <article className="h-full rounded-3xl bg-secondary px-5">
+                  <article className="h-full rounded-3xl bg-secondary px-5 pb-4">
                     <EditableText
                       cmsKey={`home.competencies.${index}.title`}
                       value={item.title}
                       label={`Kompetenz ${index + 1} Titel`}
                       as="h3"
-                      className="pt-5 text-xl font-medium"
+                      className="pt-3 text-base font-medium md:pt-5 md:text-xl"
                     />
                     <EditableText
                       cmsKey={`home.competencies.${index}.text`}
@@ -111,7 +111,7 @@ export function PillarsSection() {
                       label={`Kompetenz ${index + 1} Text`}
                       as="p"
                       multiline
-                      className="py-4 leading-relaxed text-foreground/75"
+                      className="mt-2 line-clamp-2 pb-1 text-sm leading-relaxed text-foreground/75 md:mt-0 md:line-clamp-none md:py-4 md:text-base"
                     />
                   </article>
                 </RevealItem>

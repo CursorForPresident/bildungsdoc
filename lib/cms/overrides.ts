@@ -1,6 +1,9 @@
 import type { PageBlocksMap } from "@/lib/cms/page-blocks";
-import type { SitePage } from "@/lib/cms/site-pages";
+import { sanitizeSitePages, type SitePage } from "@/lib/cms/site-pages";
 import type { CmsStyle } from "@/lib/cms/styles";
+import { emptyStudio, sanitizeStudio, type CmsStudio } from "@/lib/cms/studio";
+import { sanitizeBlockList } from "@/lib/cms/page-blocks";
+import { mirrorImageAliases } from "@/lib/cms/image-aliases";
 
 export type CmsOverrides = {
   updatedAt?: string;
@@ -9,19 +12,22 @@ export type CmsOverrides = {
   styles: Record<string, CmsStyle>;
   pages: PageBlocksMap;
   sitePages: SitePage[];
+  studio: CmsStudio;
 };
 
 export function emptyOverrides(): CmsOverrides {
-  return { texts: {}, images: {}, styles: {}, pages: {}, sitePages: [] };
+  return { texts: {}, images: {}, styles: {}, pages: {}, sitePages: [], studio: emptyStudio() };
 }
 
 export function normalizeOverrides(input?: Partial<CmsOverrides> | null): CmsOverrides {
-  return {
-    updatedAt: typeof input?.updatedAt === "string" ? input.updatedAt : undefined,
-    texts: input?.texts ?? {},
-    images: input?.images ?? {},
-    styles: input?.styles ?? {},
-    pages: input?.pages ?? {},
-    sitePages: Array.isArray(input?.sitePages) ? input.sitePages : [],
-  };
+  if (!input || typeof input !== "object" || Array.isArray(input)) return emptyOverrides();
+  return mirrorImageAliases({
+    updatedAt: typeof input.updatedAt === "string" ? input.updatedAt : undefined,
+    texts: input.texts && typeof input.texts === "object" && !Array.isArray(input.texts) ? input.texts : {},
+    images: input.images && typeof input.images === "object" && !Array.isArray(input.images) ? input.images : {},
+    styles: input.styles && typeof input.styles === "object" && !Array.isArray(input.styles) ? input.styles : {},
+    pages: input.pages && typeof input.pages === "object" && !Array.isArray(input.pages) ? input.pages : {},
+    sitePages: sanitizeSitePages(input.sitePages),
+    studio: sanitizeStudio(input.studio, sanitizeBlockList),
+  });
 }

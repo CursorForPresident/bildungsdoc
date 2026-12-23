@@ -9,6 +9,11 @@ export const metadata: Metadata = {
   title: "Kontakt",
   description: "Beratungstermin bei bildungsdoc in Dresden oder online anfragen. ABAKUS BC, Blasewitzer Straße 41, 01307 Dresden.",
   alternates: { canonical: "/kontakt" },
+  openGraph: {
+    title: "Kontakt",
+    description: "Beratungstermin bei bildungsdoc in Dresden oder online anfragen. ABAKUS BC, Blasewitzer Straße 41, 01307 Dresden.",
+    url: "/kontakt",
+  },
 };
 
 export default function KontaktPage() {

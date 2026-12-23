@@ -11,6 +11,7 @@ type Status = {
   images?: number;
   styles?: number;
   pages?: number;
+  sitePages?: number;
   inbox?: number;
   mail?: boolean;
   inboxPrivate?: boolean;
@@ -53,6 +54,10 @@ export function StatusAdmin() {
       <div className="rounded-3xl border border-border p-4">
         <dt className="text-xs tracking-[0.12em] text-muted-foreground">Seiten mit Extra-Abschnitten</dt>
         <dd className="mt-2 text-sm">{status.pages ?? 0}</dd>
+      </div>
+      <div className="rounded-3xl border border-border p-4">
+        <dt className="text-xs tracking-[0.12em] text-muted-foreground">Eigene Seiten</dt>
+        <dd className="mt-2 text-sm">{status.sitePages ?? 0}</dd>
       </div>
       <div className="rounded-3xl border border-border p-4">
         <dt className="text-xs tracking-[0.12em] text-muted-foreground">Kontaktanfragen</dt>

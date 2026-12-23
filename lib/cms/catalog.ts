@@ -254,7 +254,7 @@ export function defaultTextValue(key: string): string {
     "footer.note": "Büro Dresden oder online.",
     "footer.phone": brand.phoneDisplay,
     "footer.email": brand.email,
-    "footer.copyright": "Copyright © 2007-2027 bildungsdoc®",
+    "footer.copyright": `Copyright © 2007-${new Date().getFullYear()} bildungsdoc®`,
     "footer.angebot.title": "Angebot",
     "footer.lesen.title": "Lesen",
     "footer.maps": "Google Maps",

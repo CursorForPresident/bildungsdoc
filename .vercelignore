@@ -1,0 +1,42 @@
+# dependencies
+node_modules
+
+# next.js
+.next
+.next-audit
+.next-verify
+out
+
+# production
+build
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# env files
+.env
+.env.*
+!.env.example
+
+# vercel
+.vercel
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+
+# local CMS uploads and private runtime data
+public/uploads
+data/guard-rates
+data/guard-nonces
+data/contact-inbox.json
+data/private
+data/private/**
+
+# local notes
+notes
+notes.txt
+AGENTS.md

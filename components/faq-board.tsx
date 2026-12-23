@@ -7,7 +7,7 @@ import { Fold } from "@/components/fold";
 import { categoryLabel, faqCategories, type FaqCategoryId, type PublicFaq } from "@/lib/faq-categories";
 
 const chip = (active: boolean) =>
-  `inline-flex min-h-11 items-center rounded-full border px-3 text-sm transition duration-200 ease-out ${
+  `inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-full border px-3 text-sm transition duration-200 ease-out ${
     active ? "border-primary bg-primary text-white" : "border-border bg-white text-foreground"
   }`;
 
@@ -34,11 +34,11 @@ export function FaqBoard({ faqs }: { faqs: PublicFaq[] }) {
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           type="search"
-          placeholder="Frage suchen, zum Beispiel Gastfamilie, Visum, Heimweh …"
-          className="min-h-12 w-full min-w-0 rounded-2xl border border-border bg-secondary py-3 pl-12 pr-4 text-base text-foreground shadow-sm outline-none transition duration-200 ease-out focus:ring-2 focus:ring-foreground"
+          placeholder="Frage suchen"
+          className="form-field min-h-12 py-3 pl-12 pr-4 text-base shadow-sm outline-none transition duration-200 ease-out focus:ring-2 focus:ring-foreground"
         />
       </label>
-      <div className="mt-4 flex gap-2 overflow-x-auto pb-1 md:flex-wrap">
+      <div className="mt-4 flex flex-wrap gap-2" data-fab-clear>
         <button type="button" className={chip(!searching && category === "alle")} onClick={() => { setCategory("alle"); setQuery(""); }}>
           Alle
         </button>

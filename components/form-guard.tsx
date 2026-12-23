@@ -61,7 +61,7 @@ export function FormGuardFields({ challenge }: { challenge: Challenge | null }) 
           name="guard-answer"
           inputMode="numeric"
           required
-          className="min-h-11 max-w-32 rounded-2xl bg-secondary px-4"
+          className="form-field max-w-32"
         />
       </label>
     </>

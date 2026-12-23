@@ -1,7 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { containsEuroAmount } from "@/lib/cms/public-safe";
-import { readStoredJson, writeStoredJson } from "@/lib/durable-json";
-import { isFaqCategory, seedFaqs, type FaqCategoryId, type PublicFaq } from "@/lib/faq-categories";
+import { readCmsJson, writeCmsJson } from "@/lib/durable-json";
+import { isFaqCategory, isPlaceholderFaq, limitFaqsPerTopic, seedFaqs, type FaqCategoryId, type PublicFaq } from "@/lib/faq-categories";
 
 type StoredFaq = { id: string; category: FaqCategoryId; question: string; answer: string };
 type HiddenFaq = { questions: string[]; praxis: string[] };
@@ -34,19 +34,19 @@ function uniqueQuestions(items: PublicFaq[]) {
 }
 
 async function readExtra(): Promise<StoredFaq[]> {
-  const parsed = await readStoredJson<unknown>("faqs-extra.json");
+  const parsed = await readCmsJson<unknown>("faqs-extra.json");
   if (!Array.isArray(parsed)) return [];
   return parsed.map(sanitize).filter((item): item is StoredFaq => Boolean(item));
 }
 
 async function readHidden(): Promise<HiddenFaq> {
-  const parsed = await readStoredJson<Partial<HiddenFaq>>("faqs-hidden.json");
+  const parsed = await readCmsJson<Partial<HiddenFaq>>("faqs-hidden.json");
   const questions = Array.isArray(parsed?.questions) ? parsed.questions.map((item) => clean(item, 40)).filter(Boolean) : [];
   const praxis = Array.isArray(parsed?.praxis) ? parsed.praxis.map((item) => clean(item, 40)).filter(Boolean) : [];
   return { questions, praxis };
 }
 
-export async function readPublicFaqs(): Promise<PublicFaq[]> {
+async function readFaqPool(): Promise<PublicFaq[]> {
   const [extra, hidden] = await Promise.all([readExtra(), readHidden()]);
   const hiddenQuestions = new Set(hidden.questions);
   const hiddenPraxis = new Set(hidden.praxis);
@@ -57,26 +57,72 @@ export async function readPublicFaqs(): Promise<PublicFaq[]> {
     ...seeded,
     ...extra
       .filter((item) => !containsEuroAmount(`${item.question} ${item.answer}`))
-      .map((item) => ({ ...item, source: "ergaenzung" as const })),
-  ]);
+      .map((item) => ({ ...item, topic: item.category, source: "ergaenzung" as const })),
+  ]).filter((item) => !/CMS Pruefung FAQ/i.test(item.question) && !isPlaceholderFaq(item.question));
+}
+
+export async function readPublicFaqs(): Promise<PublicFaq[]> {
+  return limitFaqsPerTopic(await readFaqPool());
+}
+
+export async function readAdminFaqs(): Promise<PublicFaq[]> {
+  return readFaqPool();
 }
 
 export async function saveExtraFaq(input: { category?: unknown; question?: unknown; answer?: unknown }) {
   const id = `faq-${randomBytes(6).toString("hex")}`;
   const item = sanitize({ ...input, id });
   if (!item) return null;
+  if (containsEuroAmount(`${item.question} ${item.answer}`)) return null;
   const extra = await readExtra();
-  await writeStoredJson("faqs-extra.json", [item, ...extra].slice(0, 200));
+  const duplicate = extra.some((entry) => entry.question.trim().toLowerCase() === item.question.trim().toLowerCase());
+  const seeded = seedFaqs().some((entry) => entry.question.trim().toLowerCase() === item.question.trim().toLowerCase());
+  if (duplicate || seeded) return null;
+  await writeCmsJson(
+    "faqs-extra.json",
+    [item, ...extra.filter((entry) => !containsEuroAmount(`${entry.question} ${entry.answer}`))].slice(0, 200),
+  );
+  return item;
+}
+
+export async function updateExtraFaq(input: { id?: unknown; category?: unknown; question?: unknown; answer?: unknown }) {
+  const id = clean(input.id, 40);
+  const item = sanitize({ ...input, id });
+  if (!item) return null;
+  if (containsEuroAmount(`${item.question} ${item.answer}`)) return null;
+  const extra = await readExtra();
+  if (!extra.some((entry) => entry.id === item.id)) return null;
+  const duplicate = extra.some(
+    (entry) => entry.id !== item.id && entry.question.trim().toLowerCase() === item.question.trim().toLowerCase(),
+  );
+  const seeded = seedFaqs().some((entry) => entry.question.trim().toLowerCase() === item.question.trim().toLowerCase());
+  if (duplicate || seeded) return null;
+  await writeCmsJson(
+    "faqs-extra.json",
+    extra.map((entry) => (entry.id === item.id ? item : entry)),
+  );
   return item;
 }
 
 export async function deleteExtraFaq(id: string) {
-  if (!/^faq-[a-z0-9]{12}$/.test(id)) return;
+  if (!/^faq-[a-z0-9]{12}$/.test(id)) return null;
   const extra = await readExtra();
-  await writeStoredJson(
+  const removed = extra.find((item) => item.id === id) ?? null;
+  await writeCmsJson(
     "faqs-extra.json",
     extra.filter((item) => item.id !== id),
   );
+  return removed;
+}
+
+export async function restoreExtraFaq(input: { id?: unknown; category?: unknown; question?: unknown; answer?: unknown }) {
+  const item = sanitize(input);
+  if (!item) return null;
+  if (containsEuroAmount(`${item.question} ${item.answer}`)) return null;
+  const extra = await readExtra();
+  if (extra.some((entry) => entry.id === item.id)) return item;
+  await writeCmsJson("faqs-extra.json", [item, ...extra].slice(0, 200));
+  return item;
 }
 
 export async function hideSeedFaq(id: string, part: "question" | "praxis") {
@@ -84,6 +130,19 @@ export async function hideSeedFaq(id: string, part: "question" | "praxis") {
   const hidden = await readHidden();
   const key = part === "praxis" ? "praxis" : "questions";
   if (!hidden[key].includes(id)) hidden[key].push(id);
-  await writeStoredJson("faqs-hidden.json", hidden);
+  await writeCmsJson("faqs-hidden.json", hidden);
   return true;
+}
+
+export async function unhideSeedFaq(id: string, part: "question" | "praxis") {
+  if (!/^seed-\d{1,3}$/.test(id)) return false;
+  const hidden = await readHidden();
+  const key = part === "praxis" ? "praxis" : "questions";
+  hidden[key] = hidden[key].filter((item) => item !== id);
+  await writeCmsJson("faqs-hidden.json", hidden);
+  return true;
+}
+
+export function seedFaqById(id: string) {
+  return seedFaqs().find((item) => item.id === id) ?? null;
 }

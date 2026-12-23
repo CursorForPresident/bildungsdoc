@@ -17,6 +17,7 @@ type Inquiry = {
 export function InboxAdmin() {
   const [items, setItems] = useState<Inquiry[]>([]);
   const [status, setStatus] = useState("Anfragen werden geladen …");
+  const [query, setQuery] = useState("");
 
   useEffect(() => {
     void fetch("/api/admin/inbox", { credentials: "same-origin", cache: "no-store" })
@@ -39,8 +40,23 @@ export function InboxAdmin() {
         Neue Formulare landen hier. Wenn ein Mail-Dienst verbunden ist, geht zusätzlich eine E-Mail an das Büro.
       </p>
       {status ? <p className="mt-4 text-sm">{status}</p> : null}
+      <label className="mt-4 grid max-w-xl gap-2 text-sm">
+        Anfragen durchsuchen
+        <input
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder="Name, Ort, Thema oder Text"
+          className="min-h-11 rounded-2xl border border-border px-3"
+        />
+      </label>
       <ul className="mt-4 divide-y divide-border border-y border-border">
-        {items.map((item) => (
+        {items
+          .filter((item) => {
+            const needle = query.trim().toLowerCase();
+            if (!needle) return true;
+            return `${item.name} ${item.place} ${item.email} ${item.topic} ${item.message}`.toLowerCase().includes(needle);
+          })
+          .map((item) => (
           <li key={item.id} className="py-4">
             <p className="text-sm font-medium">
               {item.name} · {item.topic} · {item.mode}

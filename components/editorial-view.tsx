@@ -5,14 +5,17 @@ import { FlowButton } from "@/components/ui/flow-button";
 import type { EditorialPage } from "@/lib/editorial-pages";
 import { editorialMenu } from "@/lib/editorial-pages";
 import { brand } from "@/lib/site-content";
+import { EventsBoard } from "@/components/cms/events-board";
+import { readOverrides } from "@/lib/cms/store";
 
 function keyOf(href: string) {
   return href.replace(/^\//, "").replace(/\//g, ".");
 }
 
-export function EditorialView({ page }: { page: EditorialPage }) {
+export async function EditorialView({ page }: { page: EditorialPage }) {
   const key = keyOf(page.href);
   const siblings = page.menu ? editorialMenu(page.menu).filter((item) => item.href !== page.href) : page.related;
+  const events = page.href === "/veranstaltungen" ? (await readOverrides()).studio.events : undefined;
 
   return (
     <PageFrame>
@@ -83,6 +86,7 @@ export function EditorialView({ page }: { page: EditorialPage }) {
             ))}
           </ul>
         ) : null}
+        {page.href === "/veranstaltungen" ? <EventsBoard events={events} /> : null}
         {page.listenHref ? (
           <p className="mt-8">
             <a href={page.listenHref} className="btn border border-border" target="_blank" rel="noopener noreferrer">

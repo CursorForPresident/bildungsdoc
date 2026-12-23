@@ -1,4 +1,5 @@
 import { isAllowedStoredImage } from "@/lib/cms/public-safe";
+import { PAGE_STATUSES, type PageStatus } from "@/lib/cms/studio";
 
 export type SitePage = {
   slug: string;
@@ -8,10 +9,17 @@ export type SitePage = {
   imageAlt: string;
   published: boolean;
   inNav: boolean;
+  seoTitle: string;
+  seoDescription: string;
+  status: PageStatus;
+  scheduledAt: string;
+  noindex: boolean;
+  template: string;
 };
 
 const MAX_PAGES = 40;
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const TEMPLATES = new Set(["blank", "article", "landing", "faq"]);
 
 const RESERVED = new Set([
   "admin",
@@ -81,15 +89,21 @@ export function isValidPageSlug(slug: string) {
   return SLUG.test(slug) && slug.length >= 2 && slug.length <= 60 && !isReservedSlug(slug);
 }
 
-export function emptySitePage(slug: string, title: string): SitePage {
+export function emptySitePage(slug: string, title: string, template = "article"): SitePage {
   return {
     slug,
     title: title.trim() || "Neue Seite",
     lead: "Neuer Text.",
     image: "",
     imageAlt: "",
-    published: true,
+    published: false,
     inNav: false,
+    seoTitle: "",
+    seoDescription: "",
+    status: "draft",
+    scheduledAt: "",
+    noindex: false,
+    template: TEMPLATES.has(template) ? template : "article",
   };
 }
 
@@ -99,15 +113,29 @@ function sanitizePage(input: unknown): SitePage | null {
   const slug = cleanText(raw.slug, 60).toLowerCase();
   if (!isValidPageSlug(slug)) return null;
   const image = cleanText(raw.image, 500);
-  return {
+  const status = PAGE_STATUSES.includes(raw.status as PageStatus)
+    ? (raw.status as PageStatus)
+    : raw.published === false
+      ? "draft"
+      : "published";
+  const scheduledAt = typeof raw.scheduledAt === "string" ? raw.scheduledAt.slice(0, 40) : "";
+  const page: SitePage = {
     slug,
     title: cleanText(raw.title, 160) || "Neue Seite",
     lead: cleanText(raw.lead, 2000),
     image: image && isAllowedStoredImage(image) ? image : "",
     imageAlt: cleanText(raw.imageAlt, 180),
-    published: raw.published !== false,
+    published: false,
     inNav: raw.inNav === true,
+    seoTitle: cleanText(raw.seoTitle, 70),
+    seoDescription: cleanText(raw.seoDescription, 180),
+    status,
+    scheduledAt,
+    noindex: raw.noindex === true,
+    template: typeof raw.template === "string" && TEMPLATES.has(raw.template) ? raw.template : "article",
   };
+  page.published = page.status === "published" || (page.status === "scheduled" && Boolean(page.scheduledAt) && Date.parse(page.scheduledAt) <= Date.now());
+  return page;
 }
 
 export function sanitizeSitePages(input: unknown): SitePage[] {
@@ -126,4 +154,21 @@ export function sanitizeSitePages(input: unknown): SitePage[] {
 
 export function sitePageBySlug(pages: SitePage[] | undefined, slug: string) {
   return (pages ?? []).find((page) => page.slug === slug) ?? null;
+}
+
+export function uniquePageSlug(base: string, taken: string[]) {
+  const root = (base || "seite").slice(0, 50);
+  if (isValidPageSlug(root) && !taken.includes(root)) return root;
+  for (let index = 2; index < 50; index += 1) {
+    const next = `${root.slice(0, 56)}-${index}`;
+    if (isValidPageSlug(next) && !taken.includes(next)) return next;
+  }
+  return "";
+}
+
+export function withPageStatus(page: SitePage, status: PageStatus, scheduledAt = page.scheduledAt): SitePage {
+  const next = { ...page, status, scheduledAt: status === "scheduled" ? scheduledAt : page.scheduledAt };
+  next.published =
+    next.status === "published" || (next.status === "scheduled" && Boolean(next.scheduledAt) && Date.parse(next.scheduledAt) <= Date.now());
+  return next;
 }

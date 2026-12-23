@@ -15,7 +15,7 @@
   --secondary: #F5F5F5;
   --secondary-foreground: #0A0A0A;
   --muted: #F5F5F5;
-  --muted-foreground: #737373;
+  --muted-foreground: #595959;
   --accent: #0A0A0A;
   --accent-foreground: #FFFFFF;
   --destructive: #DC2626;
@@ -128,6 +128,8 @@
     -webkit-tap-highlight-color: transparent;
     -webkit-text-size-adjust: 100%;
     scroll-behavior: smooth;
+    scroll-padding-top: calc(4.75rem + env(safe-area-inset-top));
+    scroll-padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
   }
 
   body {
@@ -136,6 +138,13 @@
     font-size: 1.0625rem;
     line-height: 1.6;
     text-wrap: pretty;
+  }
+
+  @media (max-width: 767px) {
+    body {
+      font-size: 0.95rem;
+      line-height: 1.5;
+    }
   }
 
   input,
@@ -179,7 +188,7 @@
 .section-wrap {
   width: min(1440px, 100%);
   margin-inline: auto;
-  padding-inline: 1.25rem;
+  padding-inline: 1rem;
 }
 
 @media (min-width: 390px) {
@@ -215,18 +224,103 @@
 }
 
 .section-space {
-  padding-block: 4.5rem;
+  padding-block: 1.35rem;
 }
 
 @media (min-width: 768px) {
   .section-space {
-    padding-block: 6.5rem;
+    padding-block: 5.2rem;
   }
 }
 
 @media (min-width: 1024px) {
   .section-space {
-    padding-block: 8rem;
+    padding-block: 6.4rem;
+  }
+}
+
+html[data-scroll-fast="true"] main {
+  filter: blur(0.45px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-scroll-fast="true"] main {
+    filter: none;
+  }
+}
+
+@media (max-width: 767px) {
+  main h1.font-display,
+  main h2.font-display {
+    font-size: clamp(1.45rem, 6.4vw, 1.9rem);
+    line-height: 1.12;
+  }
+
+  main h3 {
+    font-size: 1rem;
+  }
+
+  main .py-10,
+  main .py-12,
+  main .py-16 {
+    padding-block: 1.35rem;
+  }
+
+  main .gap-10,
+  main .gap-12 {
+    gap: 1.15rem;
+  }
+
+  main .mt-8,
+  main .mt-10,
+  main .mt-12,
+  main .mt-14 {
+    margin-top: 1.1rem;
+  }
+
+  main .space-y-3 > :not(:last-child) {
+    margin-bottom: 0.45rem;
+  }
+}
+
+.film-stage {
+  position: fixed;
+  z-index: 120;
+  overflow: hidden;
+  background: #000;
+  transition:
+    top 480ms var(--ease-out),
+    left 480ms var(--ease-out),
+    width 480ms var(--ease-out),
+    height 480ms var(--ease-out),
+    border-radius 480ms var(--ease-out);
+}
+
+.film-stage[data-expanded="true"] {
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100dvh;
+  border-radius: 0;
+}
+
+.film-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 119;
+  background: rgb(0 0 0 / 0.72);
+  opacity: 0;
+  transition: opacity 480ms var(--ease-out);
+}
+
+.film-backdrop[data-expanded="true"] {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .film-stage,
+  .film-backdrop {
+    transition: none;
   }
 }
 
@@ -341,6 +435,9 @@
 .map-arc {
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
+}
+
+.map-ready .map-arc {
   animation: map-draw 900ms var(--ease-out) forwards;
 }
 
@@ -352,13 +449,22 @@
 
 .reveal {
   transition:
-    opacity 300ms var(--ease-out),
-    transform 300ms var(--ease-out);
+    opacity 420ms var(--ease-out),
+    transform 420ms var(--ease-out);
 }
 
 .reveal-group[data-pending="true"]:not([data-visible="true"]) .reveal {
-  opacity: 0;
-  transform: translateY(8px);
+  opacity: 0.78;
+  transform: translateY(10px);
+}
+
+@media (max-width: 767px) {
+  .reveal,
+  .reveal-group[data-pending="true"]:not([data-visible="true"]) .reveal {
+    transition: none;
+    opacity: 1;
+    transform: none;
+  }
 }
 
 .reveal-group[data-visible="true"] .reveal {
@@ -479,6 +585,17 @@
   position: relative;
   z-index: 1;
   transform: translateX(-0.75rem);
+}
+
+@media (hover: none), (pointer: coarse) {
+  .flow-arrow,
+  .flow-blob {
+    display: none;
+  }
+
+  .flow-label {
+    transform: none;
+  }
 }
 
 .flow-blob {
@@ -703,5 +820,219 @@
 
 .snap-gallery > * {
   scroll-snap-align: start;
+}
+
+.booking-fab-safe {
+  display: none;
+}
+
+.booking-fab {
+  position: fixed;
+  right: max(0.85rem, env(safe-area-inset-right));
+  bottom: calc(0.9rem + env(safe-area-inset-bottom));
+  z-index: 45;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  min-width: 48px;
+  max-width: calc(100vw - 1.7rem);
+  padding: 0.7rem 1.15rem;
+  border: 1px solid rgba(10, 10, 10, 0.28);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.96);
+  color: #0a0a0a;
+  font-size: 0.9rem;
+  font-weight: 560;
+  line-height: 1.25;
+  text-align: center;
+  box-shadow: 0 10px 28px rgb(0 0 0 / 0.16);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.booking-fab:focus-visible {
+  outline: 2px solid #0a0a0a;
+  outline-offset: 3px;
+}
+
+@media (max-width: 767px) {
+  .booking-fab-safe {
+    display: block;
+    pointer-events: none;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 44;
+    height: calc(5.75rem + env(safe-area-inset-bottom));
+    background: linear-gradient(to top, rgb(255 255 255 / 0.94), rgb(255 255 255 / 0));
+  }
+
+  .booking-fab {
+    max-width: 12.5rem;
+    padding: 0.6rem 0.95rem;
+    font-size: 0.82rem;
+  }
+}
+
+html[data-admin-bar="true"] .booking-fab-safe {
+  bottom: calc(5.35rem + env(safe-area-inset-bottom));
+}
+
+html[data-admin-bar="true"] .booking-fab {
+  bottom: calc(6.35rem + env(safe-area-inset-bottom));
+}
+
+html[data-mobile-nav="open"] .booking-fab,
+html[data-mobile-nav="open"] .booking-fab-safe,
+html[data-mobile-nav="open"] [data-tutorial="focus"] {
+  display: none;
+}
+
+main#inhalt {
+  padding-bottom: calc(6.25rem + env(safe-area-inset-bottom));
+}
+
+html[data-admin-bar="true"] main#inhalt {
+  padding-bottom: calc(8.5rem + env(safe-area-inset-bottom));
+}
+
+footer {
+  padding-bottom: calc(5.75rem + env(safe-area-inset-bottom));
+}
+
+html[data-admin-bar="true"] footer {
+  padding-bottom: calc(8.25rem + env(safe-area-inset-bottom));
+}
+
+.world-map-dots {
+  filter: brightness(0.38) contrast(1.55);
+}
+
+.form-field {
+  min-height: 44px;
+  width: 100%;
+  border: 1px solid #cfcfcf;
+  border-radius: 1rem;
+  background: #ffffff;
+  padding-inline: 1rem;
+  color: #0a0a0a;
+}
+
+.form-field:focus {
+  outline: 2px solid #0a0a0a;
+  outline-offset: 2px;
+}
+
+.form-choice {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 0.75rem;
+  border: 1px solid #cfcfcf;
+  border-radius: 1rem;
+  background: #ffffff;
+  padding-inline: 1rem;
+  font-size: 0.95rem;
+}
+
+.form-choice input[type="radio"],
+.form-choice input[type="checkbox"],
+.form-check {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex-shrink: 0;
+  accent-color: #0a0a0a;
+}
+
+.film-play {
+  animation: film-pulse 1.8s var(--ease-out) infinite;
+}
+
+@keyframes film-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgb(255 255 255 / 0.5);
+  }
+  100% {
+    box-shadow: 0 0 0 18px rgb(255 255 255 / 0);
+  }
+}
+
+.gallery-kenburns {
+  animation: gallery-ken 3.2s var(--ease-out) both;
+}
+
+@keyframes gallery-ken {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.06);
+  }
+}
+
+@media (min-width: 1200px) {
+  html[data-admin-bar="true"] .booking-fab {
+    bottom: calc(6.75rem + env(safe-area-inset-bottom));
+  }
+
+  html[data-admin-bar="true"] main#inhalt {
+    padding-bottom: calc(8.75rem + env(safe-area-inset-bottom));
+  }
+
+  html[data-admin-bar="true"] footer {
+    padding-bottom: calc(11rem + env(safe-area-inset-bottom));
+  }
+}
+
+[data-cms-space] {
+  padding-top: var(--cms-pt, unset);
+  padding-bottom: var(--cms-pb, unset);
+  margin-top: var(--cms-mt, unset);
+  margin-bottom: var(--cms-mb, unset);
+}
+
+@media (max-width: 767px) {
+  [data-cms-space] {
+    padding-top: var(--cms-pt-m, var(--cms-pt, unset));
+    padding-bottom: var(--cms-pb-m, var(--cms-pb, unset));
+    margin-top: var(--cms-mt-m, var(--cms-mt, unset));
+    margin-bottom: var(--cms-mb-m, var(--cms-mb, unset));
+  }
+}
+
+html[data-cms-frame="1"] body {
+  min-height: 100%;
+}
+
+html[data-cms-touch="1"] {
+  touch-action: manipulation;
+}
+
+html[data-cms-preview="mobile"] body,
+html[data-cms-preview="ipad"] body,
+html[data-cms-preview="ipadLand"] body,
+html[data-cms-preview="laptop"] body,
+html[data-cms-preview="desktop"] body {
+  max-width: none;
+}
+
+html[data-admin-bar-collapsed="true"] div[data-admin-bar] {
+  transform: translateY(120%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .film-play,
+  .gallery-kenburns,
+  .map-ready .map-arc {
+    animation: none;
+  }
+
+  .map-arc {
+    stroke-dashoffset: 0;
+  }
 }
 }

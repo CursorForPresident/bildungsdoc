@@ -19,6 +19,7 @@ export type BlogPost = {
   paragraphs: string[];
   blocks: BlogBlock[];
   published: boolean;
+  noindex: boolean;
 };
 
 export type BlogSummary = Omit<BlogPost, "paragraphs" | "blocks">;
@@ -78,6 +79,17 @@ function isPublicBlogImage(src: string) {
 
 function isTrashedSlug(slug: string) {
   return slug.includes("trashed");
+}
+
+const ON_TOPIC_CATEGORIES = new Set(["Ausland", "Persönlichkeit", "Berufsorientierung", "Sprachen"]);
+const ON_TOPIC_TEXT =
+  /(ausland|austausch|sprachreise|high[\s-]?school|work\s*&\s*travel|work and travel|au[\s-]?pair|praktikum|freiwillig|persönlichkeit|berufsorient|bildungsdoc|gastfamilie)/i;
+
+export function isPublicBlogPost(post: { published: boolean; title: string; summary?: string; category?: string }) {
+  if (!post.published) return false;
+  if (/^(Abnahme Blog|CMS Pruefung Blog)/i.test(post.title)) return false;
+  if (ON_TOPIC_CATEGORIES.has(post.category ?? "")) return true;
+  return ON_TOPIC_TEXT.test(`${post.title} ${post.summary ?? ""} ${post.category ?? ""}`);
 }
 
 function cleanImage(value: unknown) {
@@ -164,6 +176,7 @@ export function sanitizePost(input: unknown): BlogPost | null {
     paragraphs,
     blocks,
     published: raw.published !== false,
+    noindex: raw.noindex === true,
   };
 }
 
@@ -181,6 +194,7 @@ function toSummary(post: BlogPost): BlogSummary {
     date: post.date,
     image: post.image,
     published: post.published,
+    noindex: post.noindex,
   };
 }
 
@@ -223,6 +237,10 @@ async function readIndex(): Promise<BlogIndex> {
   return { posts, deleted };
 }
 
+export async function readPublicPostList(): Promise<BlogSummary[]> {
+  return (await readPostList()).filter((post) => isPublicBlogPost(post) && !post.noindex);
+}
+
 export async function readPostList(): Promise<BlogSummary[]> {
   const [seed, index] = await Promise.all([readSummarySeed(), readIndex()]);
   const deleted = new Set(index.deleted);
@@ -231,7 +249,9 @@ export async function readPostList(): Promise<BlogSummary[]> {
     if (!deleted.has(post.slug)) merged.set(post.slug, post);
   }
   for (const post of index.posts) {
-    if (!deleted.has(post.slug)) merged.set(post.slug, post);
+    if (deleted.has(post.slug)) continue;
+    const cleanPost = sanitizePublicPost({ ...post, blocks: [], paragraphs: [] });
+    if (cleanPost) merged.set(post.slug, toSummary(cleanPost));
   }
   return [...merged.values()]
     .filter((post) => !isTrashedSlug(post.slug))

@@ -11,7 +11,7 @@ const STEPS = [
   },
   {
     title: "Website bearbeiten",
-    body: "„Website bearbeiten“ öffnet die Seite mit den Stiften. Ein Stift oder ein Doppelklick auf ein Feld öffnet den Editor für genau diesen Text oder dieses Bild.",
+    body: "„Website bearbeiten“ öffnet zuerst die Seitenauswahl. Danach erscheinen die Stifte auf der gewählten Seite. Ein Stift oder ein Doppelklick öffnet den Editor. Der Papierkorb löscht ein Feld, unten auf der Seite fügst du Text, Bild oder Abschnitt hinzu.",
   },
   {
     title: "Text",

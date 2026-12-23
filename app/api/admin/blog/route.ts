@@ -6,18 +6,35 @@ import { ReadonlyStoreError, STORE_READONLY_MESSAGE } from "@/lib/durable-json";
 export const runtime = "nodejs";
 
 export async function GET(request: Request) {
+  if (!(await isAdminAuthenticated())) {
+    return NextResponse.json({ ok: false, error: "Nicht angemeldet." }, { status: 401 });
+  }
   const slug = new URL(request.url).searchParams.get("slug");
-  const admin = await isAdminAuthenticated();
   if (slug) {
     const post = await readPost(slug);
-    if (!post || (!admin && !post.published)) {
+    if (!post) {
       return NextResponse.json({ ok: false, error: "Beitrag nicht gefunden." }, { status: 404 });
     }
     return NextResponse.json({ ok: true, post });
   }
   const posts = await readPostList();
-  const visible: BlogSummary[] = admin ? posts : posts.filter((post) => post.published);
-  return NextResponse.json({ ok: true, posts: visible });
+  const visible: BlogSummary[] = posts;
+
+  const url = new URL(request.url);
+  const query = (url.searchParams.get("q") ?? "").trim().toLowerCase();
+  const pageSize = Math.min(20, Math.max(1, Number(url.searchParams.get("pageSize") ?? "8") || 8));
+  const filtered = query
+    ? visible.filter((post) => `${post.title} ${post.category} ${post.summary}`.toLowerCase().includes(query))
+    : visible;
+  const pages = Math.max(1, Math.ceil(filtered.length / pageSize));
+  const page = Math.min(pages, Math.max(1, Number(url.searchParams.get("page") ?? "1") || 1));
+  return NextResponse.json({
+    ok: true,
+    posts: filtered.slice((page - 1) * pageSize, page * pageSize),
+    total: filtered.length,
+    page,
+    pages,
+  });
 }
 
 async function authorized(request: Request) {

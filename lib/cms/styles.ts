@@ -1,6 +1,9 @@
+import type { CmsBreakpoint } from "@/lib/cms/preview-mode";
+
 export type CmsTextAlign = "left" | "center" | "right";
 export type CmsObjectFit = "cover" | "contain";
 export type CmsTextTransform = "none" | "uppercase" | "lowercase";
+export type CmsRotate = "0" | "90" | "180" | "270";
 
 export type CmsStyle = {
   fontFamily?: string;
@@ -18,7 +21,29 @@ export type CmsStyle = {
   scale?: string;
   focusX?: string;
   focusY?: string;
+  rotate?: CmsRotate;
+  cropL?: string;
+  cropT?: string;
+  cropR?: string;
+  cropB?: string;
+  aspectLock?: string;
+  paragraphGap?: string;
+  paddingTop?: string;
+  paddingBottom?: string;
+  marginTop?: string;
+  marginBottom?: string;
+  paddingTopMobile?: string;
+  paddingBottomMobile?: string;
+  marginTopMobile?: string;
+  marginBottomMobile?: string;
+  tablet?: CmsStyle;
+  mobile?: CmsStyle;
 };
+
+export const SPACE_TOKENS = ["0px", "4px", "8px", "12px", "16px", "24px", "32px", "48px", "64px", "96px"] as const;
+export const PADDING_TOKENS = ["4px", "8px", "12px", "16px", "24px", "32px", "48px", "64px", "96px"] as const;
+export const LINE_HEIGHT_TOKENS = ["1.15", "1.25", "1.35", "1.45", "1.55", "1.7", "1.85"] as const;
+export const PARAGRAPH_GAP_TOKENS = ["4px", "8px", "12px", "16px", "24px", "32px"] as const;
 
 export const FONT_OPTIONS = [
   { label: "Standard", value: "" },
@@ -87,6 +112,11 @@ const allowedPositions = new Set<string>(IMAGE_ALIGN_OPTIONS.map((item) => item.
 const allowedLetter = new Set<string>(LETTER_SPACING_OPTIONS.map((item) => item.value).filter(Boolean));
 const allowedMaxWidth = new Set<string>(MAX_WIDTH_OPTIONS.map((item) => item.value).filter(Boolean));
 const allowedTransform = new Set<string>(["none", "uppercase", "lowercase"]);
+const allowedSpace = new Set<string>(SPACE_TOKENS);
+const allowedPadding = new Set<string>(PADDING_TOKENS);
+const allowedRotate = new Set<string>(["0", "90", "180", "270"]);
+const allowedLine = new Set<string>(LINE_HEIGHT_TOKENS);
+const allowedGap = new Set<string>(PARAGRAPH_GAP_TOKENS);
 
 function cleanColor(value: string) {
   const v = value.trim();
@@ -98,7 +128,11 @@ function cleanColor(value: string) {
 function cleanLineHeight(value: string) {
   const v = value.trim();
   if (!v) return "";
-  if (/^\d+(\.\d+)?$/.test(v)) return v;
+  if (allowedLine.has(v)) return v;
+  if (/^\d+(\.\d+)?$/.test(v)) {
+    const n = Number(v);
+    if (n >= 1.1 && n <= 2.2) return String(Math.round(n * 100) / 100);
+  }
   if (/^\d+(\.\d+)?(rem|em|px)$/.test(v)) return v;
   return "";
 }
@@ -124,7 +158,7 @@ function cleanScale(value: string) {
   return String(clamped);
 }
 
-export function sanitizeStyle(input: unknown): CmsStyle | null {
+function sanitizeStyleBase(input: unknown, nested: boolean): CmsStyle | null {
   if (!input || typeof input !== "object" || Array.isArray(input)) return null;
   const raw = input as Record<string, unknown>;
   const next: CmsStyle = {};
@@ -179,8 +213,92 @@ export function sanitizeStyle(input: unknown): CmsStyle | null {
     const focusY = cleanPercent(raw.focusY);
     if (focusY) next.focusY = focusY;
   }
+  if (typeof raw.rotate === "string" && allowedRotate.has(raw.rotate) && raw.rotate !== "0") {
+    next.rotate = raw.rotate as CmsRotate;
+  }
+  for (const key of ["cropL", "cropT", "cropR", "cropB"] as const) {
+    if (typeof raw[key] === "string") {
+      const crop = cleanPercent(raw[key]);
+      if (crop && crop !== "0") next[key] = crop;
+    }
+  }
+  if (raw.aspectLock === "1" || raw.aspectLock === true) next.aspectLock = "1";
+  if (typeof raw.paragraphGap === "string" && allowedGap.has(raw.paragraphGap)) {
+    next.paragraphGap = raw.paragraphGap;
+  }
+
+  const spaceKeys = [
+    "paddingTop",
+    "paddingBottom",
+    "marginTop",
+    "marginBottom",
+    "paddingTopMobile",
+    "paddingBottomMobile",
+    "marginTopMobile",
+    "marginBottomMobile",
+  ] as const;
+  for (const key of spaceKeys) {
+    const value = raw[key];
+    if (typeof value !== "string") continue;
+    const padding = key.toLowerCase().includes("padding");
+    if (padding && allowedPadding.has(value)) next[key] = value;
+    else if (!padding && allowedSpace.has(value)) next[key] = value;
+  }
+
+  if (!nested) {
+    const tablet = sanitizeStyleBase(raw.tablet, true);
+    const mobile = sanitizeStyleBase(raw.mobile, true);
+    if (tablet) next.tablet = tablet;
+    if (mobile) next.mobile = mobile;
+  }
 
   return Object.keys(next).length > 0 ? next : null;
+}
+
+export function sanitizeStyle(input: unknown): CmsStyle | null {
+  return sanitizeStyleBase(input, false);
+}
+
+export function snapSpace(px: number) {
+  const tokens = SPACE_TOKENS.map((item) => Number.parseInt(item, 10));
+  let best = tokens[0] ?? 0;
+  for (const token of tokens) {
+    if (Math.abs(token - px) < Math.abs(best - px)) best = token;
+  }
+  return `${best}px`;
+}
+
+export function resolveStyle(style: CmsStyle | undefined, breakpoint: CmsBreakpoint): CmsStyle | undefined {
+  if (!style) return undefined;
+  const { tablet, mobile, ...base } = style;
+  if (breakpoint === "tablet") return { ...base, ...tablet };
+  if (breakpoint === "mobile") return { ...base, ...tablet, ...mobile };
+  return { ...base, tablet, mobile };
+}
+
+export function writeBreakpointStyle(current: CmsStyle | undefined, breakpoint: CmsBreakpoint, patch: CmsStyle): CmsStyle {
+  const base = current ?? {};
+  if (breakpoint === "desktop") {
+    const { tablet, mobile } = base;
+    return { ...base, ...patch, tablet, mobile };
+  }
+  if (breakpoint === "tablet") return { ...base, tablet: { ...(base.tablet ?? {}), ...patch } };
+  return { ...base, mobile: { ...(base.mobile ?? {}), ...patch } };
+}
+
+export function hasSpacing(style: CmsStyle | undefined) {
+  if (!style) return false;
+  return Boolean(
+    style.paddingTop ||
+      style.paddingBottom ||
+      style.marginTop ||
+      style.marginBottom ||
+      style.paddingTopMobile ||
+      style.paddingBottomMobile ||
+      style.marginTopMobile ||
+      style.marginBottomMobile ||
+      style.paragraphGap,
+  );
 }
 
 export function styleToCss(style: CmsStyle | undefined): Record<string, string | undefined> {
@@ -196,6 +314,18 @@ export function styleToCss(style: CmsStyle | undefined): Record<string, string |
     textTransform: style.textTransform,
     maxWidth: style.maxWidth,
     opacity: style.opacity,
+    paddingTop: style.paddingTop,
+    paddingBottom: style.paddingBottom,
+    marginTop: style.marginTop,
+    marginBottom: style.paragraphGap || style.marginBottom,
+    ["--cms-pt" as string]: style.paddingTop,
+    ["--cms-pb" as string]: style.paddingBottom,
+    ["--cms-mt" as string]: style.marginTop,
+    ["--cms-mb" as string]: style.marginBottom,
+    ["--cms-pt-m" as string]: style.paddingTopMobile || style.paddingTop,
+    ["--cms-pb-m" as string]: style.paddingBottomMobile || style.paddingBottom,
+    ["--cms-mt-m" as string]: style.marginTopMobile || style.marginTop,
+    ["--cms-mb-m" as string]: style.marginBottomMobile || style.marginBottom,
   };
 }
 
@@ -206,12 +336,22 @@ export function imageStyleToCss(style: CmsStyle | undefined, fallbackPosition?: 
   const x = style.focusX ?? "50";
   const y = style.focusY ?? "50";
   const position = style.objectPosition || `${x}% ${y}%`;
-  const scale = style.scale && Number(style.scale) > 1 ? style.scale : undefined;
+  const scale = style.scale && Number(style.scale) > 1 ? Number(style.scale) : 1;
+  const rotate = style.rotate && style.rotate !== "0" ? Number(style.rotate) : 0;
+  const cropT = Number(style.cropT ?? "0");
+  const cropR = Number(style.cropR ?? "0");
+  const cropB = Number(style.cropB ?? "0");
+  const cropL = Number(style.cropL ?? "0");
+  const transforms = [
+    rotate ? `rotate(${rotate}deg)` : "",
+    scale > 1 ? `scale(${scale})` : "",
+  ].filter(Boolean);
   return {
     objectFit: style.objectFit || "cover",
     objectPosition: position,
-    transform: scale ? `scale(${scale})` : undefined,
+    transform: transforms.length > 0 ? transforms.join(" ") : undefined,
     transformOrigin: `${x}% ${y}%`,
+    clipPath: cropT || cropR || cropB || cropL ? `inset(${cropT}% ${cropR}% ${cropB}% ${cropL}%)` : undefined,
     opacity: style.opacity,
   };
 }

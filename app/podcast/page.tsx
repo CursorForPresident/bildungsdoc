@@ -8,6 +8,11 @@ export const metadata: Metadata = {
   title: "Podcast",
   description: "Folgen zu Auslandsjahr, High School, Sprachreisen und Lebenswegen.",
   alternates: { canonical: "/podcast" },
+  openGraph: {
+    title: "Podcast",
+    description: "Folgen zu Auslandsjahr, High School, Sprachreisen und Lebenswegen.",
+    url: "/podcast",
+  },
 };
 
 const series = [

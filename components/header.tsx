@@ -8,8 +8,8 @@ import { cleanPublicHref } from "@/lib/cms/page-blocks";
 import { bookingLabel, brand } from "@/lib/site-content";
 import { mainNav, type NavItem } from "@/lib/main-nav";
 
-const linkClass = "inline-flex min-h-11 items-center whitespace-nowrap px-1 text-[12px] text-foreground/80";
-const ctaClass = "btn-glass hidden whitespace-nowrap px-4 text-sm min-[1360px]:inline-flex";
+const linkClass = "inline-flex min-h-11 items-center whitespace-nowrap px-0.5 text-[13px] text-foreground/80 min-[1440px]:px-1 min-[1440px]:text-sm";
+const ctaClass = "btn-glass hidden whitespace-nowrap px-2.5 text-[13px] min-[1200px]:inline-flex min-[1440px]:px-4 min-[1440px]:text-sm";
 
 function DesktopItem({
   item,
@@ -69,7 +69,7 @@ function DesktopItem({
         </Link>
         <button
           type="button"
-          className="inline-flex size-8 items-center justify-center text-foreground/70"
+          className="hidden size-8 items-center justify-center text-foreground/70 min-[1440px]:inline-flex"
           aria-expanded={open}
           aria-controls={menuId}
           aria-label={`${item.label} Untermenü`}
@@ -159,7 +159,7 @@ export function Header({ overlay = false }: { overlay?: boolean }) {
       href: cleanPublicHref(cms?.text(`nav.${index}.href`, item.href) ?? item.href) || item.href,
     })),
     ...(cms?.sitePages ?? [])
-      .filter((page) => page.published && page.inNav)
+      .filter((page) => page.published && page.inNav && !page.noindex)
       .map((page) => ({ label: page.title, href: `/${page.slug}` })),
   ];
   const brandName = cms?.text("brand.name", brand.name) ?? brand.name;
@@ -175,8 +175,10 @@ export function Header({ overlay = false }: { overlay?: boolean }) {
       setDesktopOpen(null);
     };
     window.addEventListener("keydown", onKey);
+    document.documentElement.dataset.mobileNav = open ? "open" : "closed";
     return () => {
       document.body.style.overflow = previous;
+      document.documentElement.dataset.mobileNav = "closed";
       window.removeEventListener("keydown", onKey);
     };
   }, [open, desktopOpen]);
@@ -187,13 +189,13 @@ export function Header({ overlay = false }: { overlay?: boolean }) {
         overlay ? "" : ""
       }`}
     >
-      <div className="mx-auto flex h-16 max-w-[90rem] items-center justify-between gap-3 px-4 lg:px-6">
+      <div className="mx-auto flex h-16 max-w-[90rem] items-center justify-between gap-2 px-3 min-[1200px]:gap-2 min-[1200px]:px-3 min-[1440px]:gap-3 min-[1440px]:px-6">
         <Link href="/" className="flex min-h-11 shrink-0 items-center gap-2" onClick={() => setOpen(false)}>
-          <img src={brand.logo.src} alt="" width={32} height={32} className="h-8 w-8 rounded-full bg-white object-contain" />
+          <img src={brand.logo.src} alt={brand.logo.alt} width={32} height={32} className="h-8 w-8 rounded-full bg-white object-contain" />
           <span className="text-[1.02rem] font-medium tracking-tight">{brandName}</span>
         </Link>
 
-        <nav className="hidden min-w-0 items-center gap-0.5 min-[1360px]:flex" aria-label="Hauptnavigation">
+        <nav className="ml-1 hidden min-w-0 flex-1 items-center justify-center gap-0.5 min-[1200px]:flex min-[1440px]:ml-4" aria-label="Hauptnavigation">
           {nav.map((item) => (
             <DesktopItem
               key={`${item.href}-${item.label}`}
@@ -212,7 +214,7 @@ export function Header({ overlay = false }: { overlay?: boolean }) {
           </Link>
           <button
             type="button"
-            className="inline-flex size-11 items-center justify-center min-[1360px]:hidden"
+            className="inline-flex size-11 items-center justify-center min-[1200px]:hidden"
             aria-expanded={open}
             aria-controls="mobile-nav"
             onClick={() => setOpen((value) => !value)}
@@ -231,7 +233,7 @@ export function Header({ overlay = false }: { overlay?: boolean }) {
             <nav
               id="mobile-nav"
               aria-label="Mobile Navigation"
-              className="fixed inset-x-0 bottom-0 z-[70] flex flex-col bg-white text-foreground min-[1360px]:hidden"
+              className="fixed inset-x-0 bottom-0 z-[70] flex flex-col bg-white text-foreground min-[1200px]:hidden"
               style={{ top: "calc(4rem + env(safe-area-inset-top))", paddingBottom: "env(safe-area-inset-bottom)" }}
             >
               <div className="flex flex-1 flex-col overflow-y-auto px-4 py-4">

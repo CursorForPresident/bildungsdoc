@@ -12,6 +12,11 @@ export const metadata: Metadata = {
   title: "Katalog",
   description: "Gratis bildungsdoc® Katalog zu Ausland, Persönlichkeit und Zukunft bestellen oder online lesen.",
   alternates: { canonical: "/katalog" },
+  openGraph: {
+    title: "Katalog",
+    description: "Gratis bildungsdoc® Katalog zu Ausland, Persönlichkeit und Zukunft bestellen oder online lesen.",
+    url: "/katalog",
+  },
 };
 
 const nextSteps = [

@@ -17,11 +17,6 @@ export function isPexelsImage(src: string) {
   return Boolean(url && url.hostname === "images.pexels.com" && url.pathname.startsWith("/photos/"));
 }
 
-export function isBrandImage(src: string) {
-  const url = parseHttps(src);
-  return Boolean(url && url.hostname === "www.bildungsdoc.de" && url.pathname.startsWith("/wp-content/uploads/"));
-}
-
 export function isBlobImage(src: string) {
   const url = parseHttps(src);
   if (!url) return false;
@@ -35,8 +30,12 @@ export function isLocalUpload(src: string) {
   return /^\/uploads\/[a-zA-Z0-9._-]+\.(avif|jpe?g|png|webp)$/i.test(src);
 }
 
+export function isLocalBrandAsset(src: string) {
+  return src === "/logo.png" || src === "/katalog.jpg";
+}
+
 export function isPublicImage(src: string) {
-  return isPexelsImage(src) || isBrandImage(src) || isBlobImage(src) || isLocalUpload(src);
+  return isPexelsImage(src) || isBlobImage(src) || isLocalUpload(src) || isLocalBrandAsset(src);
 }
 
 export function isAllowedStoredImage(src: string) {
@@ -49,10 +48,14 @@ export function publicImageSrc(override: string | undefined, fallback: string) {
   return fallback;
 }
 
+export function fixPublicCopy(value: string) {
+  return value.replace(/Peroenlichkeit/g, "Persönlichkeit").replace(/wp-content\/uploads\/[^"'\\\s]*/gi, "");
+}
+
 export function publicText(override: string | undefined, fallback: string) {
-  if (typeof override !== "string" || override.length === 0) return fallback;
-  if (EURO_AMOUNT.test(override) && !EURO_AMOUNT.test(fallback)) return fallback;
-  return override;
+  if (typeof override !== "string" || override.length === 0) return fixPublicCopy(fallback);
+  if (EURO_AMOUNT.test(override) && !EURO_AMOUNT.test(fallback)) return fixPublicCopy(fallback);
+  return fixPublicCopy(override);
 }
 
 export function containsEuroAmount(value: string) {

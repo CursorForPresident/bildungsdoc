@@ -21,18 +21,18 @@ export function PhilosophySection() {
             />
             <EditableText
               cmsKey="home.audiences.title"
-              value="Ein gutes Gefühl für Jugendliche, Eltern und Großeltern."
+              value="Ein gutes Gefühl für Jugendliche und Eltern."
               label="Zielgruppe Titel"
               as="h2"
               multiline
-              className="mt-4 max-w-[16ch] font-display text-[clamp(2.1rem,5vw,4.25rem)] leading-[1.02] tracking-[-0.03em]"
+              className="mt-3 max-w-[16ch] font-display text-[clamp(1.7rem,5vw,4.25rem)] leading-[1.02] tracking-[-0.03em] md:mt-4"
             />
           </RevealItem>
-          <div className="mt-10 grid gap-4 md:grid-cols-2">
+          <div className="mt-5 grid gap-3 md:mt-10 md:grid-cols-2 md:gap-4">
             {audiences.map((audience, index) => (
               <RevealItem key={audience.title} index={index + 1} className="h-full">
                 <article className="flex h-full flex-col overflow-hidden rounded-3xl bg-secondary">
-                  <div className="relative aspect-[4/3] overflow-hidden">
+                  <div className="relative aspect-[16/9] overflow-hidden md:aspect-[4/3]">
                     <EditableImage
                       cmsKey={`home.audiences.${index}.image`}
                       photo={audience.image}
@@ -41,13 +41,13 @@ export function PhilosophySection() {
                       sizes="(max-width: 768px) 100vw, 50vw"
                     />
                   </div>
-                  <div className="flex flex-1 flex-col px-5">
+                  <div className="flex flex-1 flex-col px-5" data-fab-clear>
                     <EditableText
                       cmsKey={`home.audiences.${index}.title`}
                       value={audience.title}
                       label={`${audience.title} Titel`}
                       as="h3"
-                      className="pt-5 text-2xl font-medium tracking-tight"
+                      className="pt-3 text-lg font-medium tracking-tight md:pt-5 md:text-2xl"
                     />
                     <EditableText
                       cmsKey={`home.audiences.${index}.note`}
@@ -55,7 +55,7 @@ export function PhilosophySection() {
                       label={`${audience.title} Note`}
                       as="p"
                       multiline
-                      className="mt-2 text-base leading-relaxed text-foreground/80"
+                      className="mt-1 text-sm leading-relaxed text-foreground/80 md:mt-2 md:text-base"
                     />
                     <Fold title="Weitere Punkte">
                       <ul className="space-y-3 text-base leading-relaxed text-foreground/80">

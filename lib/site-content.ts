@@ -52,12 +52,12 @@ export const catalog = {
   lead: "Ausland, Persönlichkeit und Zukunft – kompakt zum Lesen oder nach Hause bestellt.",
   epaperUrl: "https://www.1kcloud.com/eps-g6F5MgpYb3w-l",
   image: {
-    src: "https://www.bildungsdoc.de/wp-content/uploads/2026/07/bildungsdoc-auslandsjahr-programme-katalog-dresden-sachsen.jpg",
+    src: "/katalog.jpg",
     alt: "Cover des bildungsdoc Katalogs zu Auslandsjahr und Programmen",
     width: 1600,
     height: 1200,
     position: "center",
-    source: "bildungsdoc.de" as const,
+    source: "local" as const,
   },
 };
 
@@ -120,13 +120,13 @@ export const hero = {
   title: "Ausland · Persönlichkeit · Zukunft",
   lead: "bildungsdoc® begleitet seit 2015 junge Menschen ab 13 Jahren und ihre Eltern vor Ort in Dresden oder online. Von der Planung und Finanzierung mit Förderprogrammen bis zur Rückkehr.",
   image: photos.campusWalk,
-  sides: [photos.libraryTrio, photos.classroom, photos.hikers, photos.passport],
+  sides: [photos.libraryTrio, photos.schoolGym, photos.hikers, photos.suitcase],
 };
 
 export const audiences = [
   {
     title: "Für Schüler",
-    image: photos.classroom,
+    image: photos.courtyard,
     points: [
       "Lebensfreude und Abenteuer: neue Erfahrungen, eigene Erinnerungen, die Welt mit eigenen Augen.",
       "Wachsen und ausprobieren: Grenzen kennenlernen, Herausforderungen meistern, selbstständiger werden.",
@@ -239,7 +239,7 @@ export const programs: Program[] = [
     ],
     note: "Auf der Seite heißt es, fast alle Jugendlichen sagen nach der Rückkehr: „Das war die beste Zeit meines Lebens.“ Das ist die Formulierung von bildungsdoc, kein namentliches Einzelzitat.",
     sourceUrl: "https://www.bildungsdoc.de/programme/schueleraustausch",
-    image: photos.classroom,
+    image: photos.schoolGym,
   },
   {
     slug: "usa-classic",
@@ -473,7 +473,7 @@ export const processSteps = [
   {
     index: "02",
     title: "Beratung in Dresden oder online",
-    text: "Zu Aufenthalten während und nach der Schulzeit. Montag bis Freitag 10:00–20:00 Uhr, Samstag 09:30–16:00 Uhr. Für längere Aufenthalte ist vielen Familien ein Ansprechpartner in Mitteldeutschland wichtig.",
+    text: `Zu Aufenthalten während und nach der Schulzeit. Montag bis Freitag ${brand.hours[0]?.value ?? ""}, Samstag ${brand.hours[1]?.value ?? ""}. Für längere Aufenthalte ist vielen Familien ein Ansprechpartner in Mitteldeutschland wichtig.`,
   },
   {
     index: "03",
@@ -496,7 +496,7 @@ export const facts = [
   { label: "Gegründet in Dresden", value: "2007" },
   { label: "Persönliche Begleitung seit", value: "2015" },
   { label: "Junge Menschen ab", value: "13 Jahren" },
-  { label: "Beratung Mo–Fr", value: "10–20 Uhr" },
+  { label: "Beratung Mo–Fr", value: brand.hours[0]?.value ?? "10:00–20:00 Uhr" },
 ];
 
 export const guarantees = [
@@ -518,7 +518,7 @@ export const faq = [
   {
     question: "Wo finde ich eine persönliche Beratung für ein Auslandsjahr in Dresden und Sachsen?",
     answer:
-      "bildungsdoc bietet persönliche Beratung im Büro in Dresden sowie online an. Beratungszeiten sind Montag bis Freitag von 10 bis 20 Uhr, Samstag von 9:30 bis 16 Uhr. Beraten werden Schüler und Jugendliche mit ihren Eltern aus Dresden, Sachsen und ganz Mitteldeutschland, bei Planung und Finanzierung.",
+      `bildungsdoc bietet persönliche Beratung im Büro in Dresden sowie online an. Beratungszeiten sind Montag bis Freitag ${brand.hours[0]?.value ?? ""}, Samstag ${brand.hours[1]?.value ?? ""}. Beraten werden Schüler und Jugendliche mit ihren Eltern aus Dresden, Sachsen und ganz Mitteldeutschland, bei Planung und Finanzierung.`,
   },
   {
     question: "Warum ist bildungsdoc als Auslandsberatung in Mitteldeutschland besonders?",
@@ -544,16 +544,6 @@ export const faq = [
     question: "Kann ich beim USA Classic die Region aussuchen?",
     answer:
       "Eine Region lässt sich oft nennen, ohne Garantie. Liegt dort keine Gastfamilie, wird im Land platziert. Die passende Familie gilt als wichtiger als der Ort.",
-  },
-  {
-    question: "Wie werden die Gastfamilien beim Schüleraustausch geprüft?",
-    answer:
-      "Neue Familien werden über Schulen, Vereine und Gemeinden gewonnen. Geprüft werden unter anderem Bonität, Toleranz, Führungszeugnisse der Volljährigen und ein Psychologengespräch, dazu Wohnung und Zeit. Danach gibt es Überprüfungen und monatliches Schüler-Feedback.",
-  },
-  {
-    question: "Was passiert, wenn die Gastfamilie nicht passt?",
-    answer:
-      "Zuerst das Gespräch, die Mentorin vor Ort vermittelt. Ein Wechsel ist die letzte Option. Einen weiteren Ablauf veröffentlicht die Schüleraustausch-Seite nicht.",
   },
 ];
 

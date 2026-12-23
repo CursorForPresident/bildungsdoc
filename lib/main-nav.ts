@@ -93,7 +93,7 @@ export const mainNav: NavItem[] = [
     ]),
   },
   {
-    label: "BLOG",
+    label: "Blog",
     href: "/blog",
     children: uniqueSorted([{ label: "FAQ", href: "/faq" }]),
   },

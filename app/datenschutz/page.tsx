@@ -2,11 +2,13 @@ import type { Metadata } from "next";
 import { EditableText } from "@/components/cms/editable-text";
 import { PageFrame } from "@/components/page-frame";
 import { privacyPolicy, privacyPreface, privacyUpdated } from "@/lib/legal-text";
+import { publicPageMetadata } from "@/lib/page-meta";
 
-export const metadata: Metadata = {
-  title: "Datenschutz",
-  description: "Datenschutzhinweise der bildungsdoc academy.",
-};
+export const metadata: Metadata = publicPageMetadata(
+  "Datenschutz",
+  "Datenschutzhinweise der bildungsdoc academy.",
+  "/datenschutz",
+);
 
 export default function DatenschutzPage() {
   return (
@@ -14,7 +16,7 @@ export default function DatenschutzPage() {
       <article className="section-wrap max-w-3xl py-12 md:py-16">
         <EditableText cmsKey="datenschutz.title" value="Datenschutz" label="Datenschutz Titel" as="h1" className="font-display text-[clamp(2.4rem,6vw,4rem)] tracking-[-0.03em]" />
         <EditableText cmsKey="datenschutz.preface" value={privacyPreface} label="Datenschutz Vorbemerkung" as="p" multiline className="mt-6 leading-relaxed" />
-        <EditableText cmsKey="datenschutz.updated" value={`Letzte Aktualisierung laut Quellseite: ${privacyUpdated}`} label="Datenschutz Stand" as="p" className="mt-4 text-sm text-muted-foreground" />
+        <EditableText cmsKey="datenschutz.updated" value={`Stand: ${privacyUpdated}`} label="Datenschutz Stand" as="p" className="mt-4 text-sm text-muted-foreground" />
         <EditableText cmsKey="datenschutz.body" value={privacyPolicy} label="Datenschutz Text" as="div" multiline className="mt-8 space-y-4 whitespace-pre-wrap text-base leading-relaxed text-foreground/85" />
       </article>
     </PageFrame>

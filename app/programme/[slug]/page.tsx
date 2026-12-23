@@ -16,6 +16,8 @@ import { programBySlug, programs } from "@/lib/site-content";
 
 type Params = { slug: string };
 
+export const dynamic = "force-dynamic";
+
 const arrow =
   "size-4 transition-transform duration-200 ease-out group-hover:translate-x-1 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0";
 
@@ -40,7 +42,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
   const { slug } = await params;
   const program = programBySlug(slug);
-  if (!program) return { title: "Programm" };
+  if (!program) return { title: "Seite nicht gefunden", robots: { index: false, follow: false } };
   return {
     title: program.title,
     description: program.summary,

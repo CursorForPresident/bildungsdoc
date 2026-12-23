@@ -2,11 +2,13 @@ import type { Metadata } from "next";
 import { EditableText } from "@/components/cms/editable-text";
 import { PageFrame } from "@/components/page-frame";
 import { VideosBoard } from "@/components/videos-board";
+import { publicPageMetadata } from "@/lib/page-meta";
 
-export const metadata: Metadata = {
-  title: "Videos",
-  description: "Videos vom bildungsdoc-Kanal zu High School, Work & Travel, Sprachreisen, Kurzprogrammen und Orientierung.",
-};
+export const metadata: Metadata = publicPageMetadata(
+  "Videos",
+  "Videos vom bildungsdoc-Kanal zu High School, Work & Travel, Sprachreisen, Kurzprogrammen und Orientierung.",
+  "/videos",
+);
 
 export default function VideosPage() {
   return (

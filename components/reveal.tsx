@@ -2,7 +2,7 @@
 
 import { useLayoutEffect, useRef, type ReactNode } from "react";
 
-const delays = [0, 40, 75, 110, 145, 180, 210, 240];
+const delays = [0, 50, 90, 130, 170, 210, 250, 280];
 
 export function RevealGroup({ className, children }: { className?: string; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -16,9 +16,19 @@ export function RevealGroup({ className, children }: { className?: string; child
       return;
     }
 
-    const show = () => node.setAttribute("data-visible", "true");
+    const show = () => {
+      node.setAttribute("data-visible", "true");
+      node.removeAttribute("data-pending");
+    };
+
     const rect = node.getBoundingClientRect();
-    const inView = rect.top < window.innerHeight * 0.96 && rect.bottom > 0;
+    const collapsed = rect.width === 0 && rect.height === 0;
+    if (collapsed) {
+      show();
+      return;
+    }
+
+    const inView = rect.top < window.innerHeight * 1.08 && rect.bottom > -48;
     if (inView) {
       show();
       return;
@@ -31,10 +41,29 @@ export function RevealGroup({ className, children }: { className?: string; child
         show();
         observer.disconnect();
       },
-      { threshold: 0.01, rootMargin: "0px 0px -4% 0px" },
+      { threshold: 0, rootMargin: "96px 0px 96px 0px" },
     );
     observer.observe(node);
-    return () => observer.disconnect();
+
+    const maybeShow = () => {
+      const later = node.getBoundingClientRect();
+      if (later.width === 0 && later.height === 0) return;
+      if (later.top < window.innerHeight * 1.02 && later.bottom > -24) {
+        show();
+        observer.disconnect();
+      }
+    };
+
+    window.addEventListener("scroll", maybeShow, { passive: true });
+    window.addEventListener("resize", maybeShow);
+    const fallback = window.setTimeout(maybeShow, 900);
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", maybeShow);
+      window.removeEventListener("resize", maybeShow);
+      window.clearTimeout(fallback);
+    };
   }, []);
 
   return (

@@ -1,19 +1,4 @@
 /** @type {import('next').NextConfig} */
-const contentSecurityPolicy = [
-  "default-src 'self'",
-  "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
-  "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob: https://images.pexels.com https://www.bildungsdoc.de https://*.public.blob.vercel-storage.com https://*.blob.vercel-storage.com",
-  "font-src 'self'",
-  "connect-src 'self'",
-  "frame-src https://www.youtube-nocookie.com https://www.youtube.com https://www.openstreetmap.org",
-  "media-src 'self'",
-  "object-src 'none'",
-  "base-uri 'self'",
-  "form-action 'self'",
-  "frame-ancestors 'self'",
-].join("; ");
-
 const legacy = [
   ["/schuelersprachreisen", "/programme/schuelersprachreisen"],
   ["/schueleraustausch", "/programme/schueleraustausch"],
@@ -54,15 +39,16 @@ const legacy = [
 ];
 
 const nextConfig = {
+  distDir: process.env.NEXT_DIST_DIR || ".next",
+  poweredByHeader: false,
   experimental: {
     proxyClientMaxBodySize: "8mb",
   },
   images: {
     formats: ["image/avif", "image/webp"],
-    deviceSizes: [640, 1080, 1920],
+    deviceSizes: [390, 768, 1024, 1366, 1920],
     imageSizes: [256, 384],
     remotePatterns: [
-      { protocol: "https", hostname: "www.bildungsdoc.de" },
       { protocol: "https", hostname: "images.pexels.com" },
       { protocol: "https", hostname: "**.vercel-storage.com" },
     ],
@@ -91,7 +77,6 @@ const nextConfig = {
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
           { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
           { key: "X-DNS-Prefetch-Control", value: "off" },
-          { key: "Content-Security-Policy", value: contentSecurityPolicy },
         ],
       },
     ];

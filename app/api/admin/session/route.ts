@@ -6,25 +6,34 @@ import {
   adminConfigError,
   createCsrfToken,
   isAdminAuthenticated,
+  readAdminRole,
   secureCookieOptions,
 } from "@/lib/cms/auth";
 
-export async function GET() {
+export async function GET(request: Request) {
   const configError = adminConfigError();
+  if (configError) console.error("admin-config", configError);
   const ok = configError ? false : await isAdminAuthenticated();
-  const response = NextResponse.json({
-    ok,
-    configured: !configError,
-    error: configError || undefined,
-  });
+  const role = ok ? await readAdminRole() : null;
+  const response = NextResponse.json({ ok, role });
 
-  const jar = await cookies();
-  const existing = jar.get(CSRF_COOKIE)?.value;
-  const token = existing && existing.length >= 32 ? existing : createCsrfToken();
-  response.cookies.set(CSRF_COOKIE, token, {
-    ...secureCookieOptions(ADMIN_SESSION_MAX_AGE),
-    httpOnly: false,
-  });
+  const referer = request.headers.get("referer") ?? "";
+  let fromAdmin = false;
+  try {
+    fromAdmin = Boolean(referer && new URL(referer).pathname.startsWith("/admin"));
+  } catch {
+    fromAdmin = false;
+  }
+
+  if (ok || fromAdmin) {
+    const jar = await cookies();
+    const existing = jar.get(CSRF_COOKIE)?.value;
+    const token = existing && existing.length >= 32 ? existing : createCsrfToken();
+    response.cookies.set(CSRF_COOKIE, token, {
+      ...secureCookieOptions(ADMIN_SESSION_MAX_AGE),
+      httpOnly: false,
+    });
+  }
 
   return response;
 }

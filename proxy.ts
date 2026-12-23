@@ -7,8 +7,50 @@ function isMutating(method: string) {
   return method === "POST" || method === "PUT" || method === "PATCH" || method === "DELETE";
 }
 
-export function proxy(request: NextRequest) {
+function contentSecurityPolicy(nonce: string) {
+  return [
+    "default-src 'self'",
+    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'`,
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: blob: https://images.pexels.com https://*.public.blob.vercel-storage.com https://*.blob.vercel-storage.com",
+    "font-src 'self'",
+    "connect-src 'self'",
+    "frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com https://www.openstreetmap.org",
+    "media-src 'self'",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "frame-ancestors 'self'",
+  ].join("; ");
+}
+
+async function cmsRedirect(pathname: string) {
+  if (pathname.startsWith("/admin") || pathname.startsWith("/api") || pathname.startsWith("/_next")) return null;
+  try {
+    const { readFile } = await import("node:fs/promises");
+    const { join } = await import("node:path");
+    const raw = await readFile(join(process.cwd(), "data", "private", "cms-redirects.json"), "utf8");
+    const parsed = JSON.parse(raw) as { redirects?: Array<{ from?: string; to?: string; code?: number }> };
+    const path = pathname.replace(/\/+$/, "") || "/";
+    const rule = (parsed.redirects ?? []).find((item) => item.from === path);
+    if (!rule?.to || (rule.code !== 301 && rule.code !== 308)) return null;
+    if (!rule.to.startsWith("/") || rule.to.startsWith("//")) return null;
+    return { to: rule.to, code: rule.code as 301 | 308 };
+  } catch {
+    return null;
+  }
+}
+
+export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  const redirectRule = await cmsRedirect(pathname);
+  if (redirectRule) {
+    return NextResponse.redirect(new URL(redirectRule.to, request.url), redirectRule.code);
+  }
+  const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
+  const requestHeaders = new Headers(request.headers);
+  requestHeaders.set("x-nonce", nonce);
+  requestHeaders.set("x-pathname", pathname);
 
   if (pathname.startsWith(ADMIN_API) && isMutating(request.method)) {
     const origin = request.headers.get("origin");
@@ -34,18 +76,19 @@ export function proxy(request: NextRequest) {
     }
   }
 
+  const response = NextResponse.next({ request: { headers: requestHeaders } });
+  response.headers.set("Content-Security-Policy", contentSecurityPolicy(nonce));
+
   if (pathname.startsWith("/admin") || pathname.startsWith(ADMIN_API)) {
-    const response = NextResponse.next();
     response.headers.set("Cache-Control", "no-store");
     response.headers.set("X-Robots-Tag", "noindex, nofollow");
     response.headers.set("Referrer-Policy", "same-origin");
     response.headers.set("X-Content-Type-Options", "nosniff");
-    return response;
   }
 
-  return NextResponse.next();
+  return response;
 }
 
 export const config = {
-  matcher: ["/admin/:path*", "/api/admin/:path*"],
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|.*\\.(?:png|jpg|jpeg|gif|webp|svg|ico)$).*)"],
 };

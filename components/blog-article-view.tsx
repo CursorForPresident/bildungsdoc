@@ -1,12 +1,15 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { BlogArticleCta, BlogRichText, cleanBlogText, splitBlogContent } from "@/components/blog-rich-text";
 import { BlogShare } from "@/components/blog-share";
 import { EditableText } from "@/components/cms/editable-text";
-import { FieldShell } from "@/components/cms/field-shell";
 import { useCmsOptional } from "@/components/cms/content-provider";
+
+const FieldShell = dynamic(() => import("@/components/cms/field-shell").then((mod) => mod.FieldShell), { ssr: false });
 import type { BlogPost } from "@/lib/blog";
 import { formatBlogDate } from "@/lib/blog-format";
+import { readingTimeMinutes, tocFromHeadings } from "@/lib/cms/reading";
 
 function youtubeId(href: string) {
   try {
@@ -24,34 +27,55 @@ export function BlogArticleView({ post }: { post: BlogPost }) {
   const prefix = `blog.${post.slug}`;
   const title = cms?.text(`${prefix}.title`, post.title) ?? post.title;
   const image = cms?.image(`${prefix}.image`, post.image) ?? post.image;
+  const headings = post.blocks.filter((block) => block.kind === "heading").map((block) => block.text);
+  const toc = tocFromHeadings(headings);
+  const minutes = readingTimeMinutes([post.title, post.summary, ...post.paragraphs, ...post.blocks.map((block) => ("text" in block ? block.text : ""))].join(" "));
 
   return (
     <article className="section-wrap py-16 sm:py-24">
       <p className="text-xs tracking-[0.14em] text-muted-foreground">
         {formatBlogDate(post.date)} ·{" "}
         <EditableText cmsKey={`${prefix}.category`} value={post.category} label="Blog Rubrik" as="span" />
+        {" · "}
+        {minutes} Min. Lesezeit
       </p>
+      {toc.length > 1 ? (
+        <nav className="mt-6 max-w-2xl rounded-3xl border border-border p-4" aria-label="Inhalt">
+          <p className="text-sm font-medium">Inhalt</p>
+          <ol className="mt-2 grid gap-1 text-sm">
+            {toc.map((item) => (
+              <li key={item.id}>
+                <a href={`#${item.id}`} className="underline">
+                  {item.text}
+                </a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      ) : null}
       <EditableText cmsKey={`${prefix}.title`} value={post.title} label="Blog Titel" as="h1" multiline className="mt-4 max-w-3xl font-display text-4xl font-medium tracking-[-0.03em] sm:text-5xl" />
       {post.summary ? (
         <EditableText cmsKey={`${prefix}.summary`} value={post.summary} label="Blog Vorspann" as="p" multiline className="mt-6 max-w-2xl text-lg leading-relaxed text-muted-foreground" />
       ) : null}
       {image ? (
-        <img src={image} alt="" width={1200} height={675} fetchPriority="high" decoding="async" className="mt-10 max-h-[28rem] w-full max-w-3xl rounded-3xl object-cover object-top" />
+        <img src={image} alt={post.title} width={1200} height={675} fetchPriority="high" decoding="async" className="mt-10 max-h-[28rem] w-full max-w-3xl rounded-3xl object-cover object-top" />
       ) : null}
       <div className="mt-10 max-w-2xl space-y-6">
         {post.blocks.map((block, index) => {
           if (block.kind === "heading") {
             const heading = cleanBlogText(block.text);
             if (!heading) return null;
+            const tocId = toc.find((item) => item.text === heading)?.id;
             return (
-              <EditableText
-                key={`${heading}-${index}`}
-                cmsKey={`${prefix}.block.${index}`}
-                value={heading}
-                label={`Zwischenüberschrift ${index + 1}`}
-                as="h2"
-                className="pt-4 font-display text-2xl font-medium tracking-[-0.03em]"
-              />
+              <div key={`${heading}-${index}`} id={tocId}>
+                <EditableText
+                  cmsKey={`${prefix}.block.${index}`}
+                  value={heading}
+                  label={`Zwischenüberschrift ${index + 1}`}
+                  as="h2"
+                  className="pt-4 font-display text-2xl font-medium tracking-[-0.03em]"
+                />
+              </div>
             );
           }
           if (block.kind === "image") {

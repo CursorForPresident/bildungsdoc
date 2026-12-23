@@ -2,8 +2,10 @@
 
 import { useMemo, useState } from "react";
 import { useCmsOptional } from "@/components/cms/content-provider";
+import { MediaPicker } from "@/components/cms/media-picker";
 import { uploadImageFile } from "@/components/cms/upload-file";
 import { EDITABLE_PAGES } from "@/lib/cms/editable-pages";
+import { hrefFromPageId } from "@/lib/cms/edit-path";
 import { emptyPageBlock, newBlockId, PAGE_BLOCK_TYPES, type PageBlock, type PageBlockType } from "@/lib/cms/page-blocks";
 import type { CmsOverrides } from "@/lib/cms/overrides";
 
@@ -74,6 +76,13 @@ export function BlocksAdmin({
           ))}
         </select>
       </label>
+      <button
+        type="button"
+        className="inline-flex min-h-11 w-fit items-center rounded-full border border-border px-4 text-sm"
+        onClick={() => cms?.startWebsiteEdit(hrefFromPageId(pageId))}
+      >
+        Diese Seite auf der Website bearbeiten
+      </button>
       {blocks.length === 0 ? <p className="text-sm text-muted-foreground">Noch kein Extra-Abschnitt auf dieser Seite.</p> : null}
       <div className="grid gap-4">
         {blocks.map((block, index) => (
@@ -87,7 +96,22 @@ export function BlocksAdmin({
                 <button type="button" className="rounded-full border border-border px-3 py-1" onClick={() => move(index, 1)} disabled={index === blocks.length - 1}>
                   Runter
                 </button>
-                <button type="button" className="rounded-full border border-border px-3 py-1" onClick={() => setBlocks(blocks.filter((item) => item.id !== block.id))}>
+                <button
+                  type="button"
+                  className="rounded-full border border-border px-3 py-1"
+                  onClick={() => {
+                    const copy = { ...block, id: newBlockId() };
+                    const next = [...blocks];
+                    next.splice(index + 1, 0, copy);
+                    setBlocks(next);
+                  }}
+                >
+                  Duplizieren
+                </button>
+                <button type="button" className="rounded-full border border-border px-3 py-1" onClick={() => patch(block.id, { hidden: !block.hidden })}>
+                  {block.hidden ? "Einblenden" : "Ausblenden"}
+                </button>
+                <button type="button" className="rounded-full border border-border px-3 py-1" onClick={() => { if ((block.heading || block.text || block.question) && !window.confirm("Diesen Abschnitt löschen?")) return; setBlocks(blocks.filter((item) => item.id !== block.id)); cms?.setToast("Abschnitt gelöscht."); }}>
                   Löschen
                 </button>
               </span>
@@ -117,6 +141,7 @@ export function BlocksAdmin({
                     }}
                   />
                 </label>
+                <MediaPicker onPick={(url) => patch(block.id, { image: url })} />
                 {busyId === block.id ? <p className="text-sm text-muted-foreground">Bild wird übernommen …</p> : null}
                 {block.image ? <img src={block.image} alt={block.imageAlt} className="max-h-40 w-full max-w-sm rounded-2xl object-cover object-top" /> : null}
               </>

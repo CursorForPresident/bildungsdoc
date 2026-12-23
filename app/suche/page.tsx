@@ -2,16 +2,23 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { EditableText } from "@/components/cms/editable-text";
 import { PageFrame } from "@/components/page-frame";
-import { readPostList } from "@/lib/blog";
+import { readPublicPostList } from "@/lib/blog";
 import { readOverrides } from "@/lib/cms/store";
 import { editorialPages } from "@/lib/editorial-pages";
 import { readPublicFaqs } from "@/lib/faq-store";
 import { programs } from "@/lib/site-content";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "Suche",
   description: "Programme, Fragen und Blogbeiträge von bildungsdoc durchsuchen.",
   alternates: { canonical: "/suche" },
+  openGraph: {
+    title: "Suche",
+    description: "Programme, Fragen und Blogbeiträge von bildungsdoc durchsuchen.",
+    url: "/suche",
+  },
 };
 
 function matches(query: string, ...parts: string[]) {
@@ -22,7 +29,7 @@ function matches(query: string, ...parts: string[]) {
 export default async function SuchePage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const params = await searchParams;
   const query = (params.q ?? "").trim().toLowerCase();
-  const [faqs, posts, overrides] = await Promise.all([readPublicFaqs(), readPostList(), readOverrides()]);
+  const [faqs, posts, overrides] = await Promise.all([readPublicFaqs(), readPublicPostList(), readOverrides()]);
 
   const programHits = query
     ? programs.filter((program) => matches(query, program.title, program.summary, program.nav)).slice(0, 8)
@@ -31,13 +38,13 @@ export default async function SuchePage({ searchParams }: { searchParams: Promis
     ? [
         ...editorialPages.filter((page) => matches(query, page.title, page.lead, page.description)),
         ...overrides.sitePages
-          .filter((page) => page.published && matches(query, page.title, page.lead))
+          .filter((page) => page.published && !page.noindex && matches(query, page.title, page.lead))
           .map((page) => ({ href: `/${page.slug}`, title: page.title, lead: page.lead })),
       ].slice(0, 8)
     : [];
   const faqHits = query ? faqs.filter((item) => matches(query, item.question, item.answer)).slice(0, 8) : [];
   const blogHits = query
-    ? posts.filter((post) => post.published && matches(query, post.title, post.summary, post.category)).slice(0, 8)
+    ? posts.filter((post) => matches(query, post.title, post.summary, post.category)).slice(0, 8)
     : [];
 
   return (

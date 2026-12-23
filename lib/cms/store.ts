@@ -1,10 +1,13 @@
 import { ADMIN_OVERRIDE_MAX_KEYS, ADMIN_OVERRIDE_MAX_VALUE } from "@/lib/cms/constants";
 import { emptyOverrides, type CmsOverrides } from "@/lib/cms/overrides";
-import { sanitizePageBlocks } from "@/lib/cms/page-blocks";
+import { sanitizeBlockList, sanitizePageBlocks } from "@/lib/cms/page-blocks";
 import { sanitizeSitePages } from "@/lib/cms/site-pages";
 import { isAllowedStoredImage, publicImageSrc, publicText } from "@/lib/cms/public-safe";
-import { readStoredJson, writeStoredJson } from "@/lib/durable-json";
+import { readCmsJson, writeCmsJson } from "@/lib/durable-json";
 import { sanitizeStyle, type CmsStyle } from "@/lib/cms/styles";
+import { emptyStudio, sanitizeStudio } from "@/lib/cms/studio";
+import { expandVariables } from "@/lib/cms/variables";
+import { firstMappedStyle, firstMappedValue, mirrorImageAliases } from "@/lib/cms/image-aliases";
 
 export type { CmsOverrides };
 export { emptyOverrides, normalizeOverrides } from "@/lib/cms/overrides";
@@ -56,31 +59,61 @@ function sanitizeStyles(input: unknown): Record<string, CmsStyle> {
   return out;
 }
 
-export function sanitizeOverrides(input: unknown): CmsOverrides {
-  const body = input && typeof input === "object" ? (input as CmsOverrides) : empty;
-  return {
-    texts: sanitizeMap(body.texts, "text"),
-    images: sanitizeMap(body.images, "image"),
-    styles: sanitizeStyles(body.styles),
-    pages: sanitizePageBlocks(body.pages),
-    sitePages: sanitizeSitePages(body.sitePages),
-  };
-}
-
-export async function readOverrides(): Promise<CmsOverrides> {
-  const parsed = await readStoredJson<CmsOverrides>("overrides.json");
+function hydrate(parsed: Partial<CmsOverrides> | null | undefined): CmsOverrides {
   if (!parsed) return emptyOverrides();
-  return {
+  return mirrorImageAliases({
     updatedAt: typeof parsed.updatedAt === "string" ? parsed.updatedAt : undefined,
     texts: sanitizeMap(parsed.texts, "text"),
     images: sanitizeMap(parsed.images, "image"),
     styles: sanitizeStyles(parsed.styles),
     pages: sanitizePageBlocks(parsed.pages),
     sitePages: sanitizeSitePages(parsed.sitePages),
-  };
+    studio: sanitizeStudio(parsed.studio, sanitizeBlockList),
+  });
 }
 
-export async function writeOverrides(next: CmsOverrides) {
+export function sanitizeOverrides(input: unknown): CmsOverrides {
+  const body = input && typeof input === "object" && !Array.isArray(input) ? (input as CmsOverrides) : empty;
+  return mirrorImageAliases({
+    texts: sanitizeMap(body.texts, "text"),
+    images: sanitizeMap(body.images, "image"),
+    styles: sanitizeStyles(body.styles),
+    pages: sanitizePageBlocks(body.pages),
+    sitePages: sanitizeSitePages(body.sitePages),
+    studio: sanitizeStudio(body.studio ?? emptyStudio(), sanitizeBlockList),
+  });
+}
+
+export async function readOverrides(): Promise<CmsOverrides> {
+  const parsed = await readCmsJson<CmsOverrides>("overrides.json");
+  return hydrate(parsed);
+}
+
+export async function readPreviousOverrides(): Promise<CmsOverrides | null> {
+  const parsed = await readCmsJson<CmsOverrides>("overrides-prev.json");
+  if (!parsed) return null;
+  return hydrate(parsed);
+}
+
+export async function readDraftOverrides(): Promise<CmsOverrides | null> {
+  const parsed = await readCmsJson<CmsOverrides>("overrides-draft.json");
+  if (!parsed) return null;
+  return hydrate(parsed);
+}
+
+export async function readEditLock() {
+  const parsed = await readCmsJson<{ holder?: string; label?: string; until?: string }>("cms-lock.json");
+  if (!parsed?.holder || !parsed.until) return null;
+  if (Date.parse(parsed.until) <= Date.now()) return null;
+  return { holder: parsed.holder.slice(0, 80), label: (parsed.label || "Bearbeitung").slice(0, 40), until: parsed.until };
+}
+
+export async function writeEditLock(lock: { holder: string; label: string; until: string } | null) {
+  await writeCmsJson("cms-lock.json", lock ?? {});
+  return lock;
+}
+
+export async function writeDraftOverrides(next: CmsOverrides) {
   const clean = sanitizeOverrides(next);
   const payload: CmsOverrides = {
     updatedAt: new Date().toISOString(),
@@ -89,19 +122,42 @@ export async function writeOverrides(next: CmsOverrides) {
     styles: clean.styles,
     pages: clean.pages,
     sitePages: clean.sitePages,
+    studio: clean.studio,
   };
-  await writeStoredJson("overrides.json", payload);
+  await writeCmsJson("overrides-draft.json", payload);
+  return payload;
+}
+
+export async function writeOverrides(next: CmsOverrides) {
+  const current = await readOverrides();
+  const clean = sanitizeOverrides(next);
+  const payload: CmsOverrides = {
+    updatedAt: new Date().toISOString(),
+    texts: clean.texts,
+    images: clean.images,
+    styles: clean.styles,
+    pages: clean.pages,
+    sitePages: clean.sitePages,
+    studio: clean.studio,
+  };
+  if (current.updatedAt) {
+    await writeCmsJson("overrides-prev.json", current);
+  }
+  await writeCmsJson("overrides.json", payload);
+  await writeCmsJson("cms-redirects.json", { redirects: payload.studio.redirects });
   return payload;
 }
 
 export function applyText(overrides: CmsOverrides, key: string, fallback: string) {
-  return publicText(overrides.texts[key], fallback);
+  return expandVariables(publicText(firstMappedValue(overrides.texts, key), fallback), overrides.studio?.variables);
 }
 
 export function applyImage(overrides: CmsOverrides, key: string, fallback: string) {
-  return publicImageSrc(overrides.images[key], fallback);
+  const stored = firstMappedValue(overrides.images, key);
+  const mapped = overrides.studio?.mediaMap?.[stored || fallback];
+  return publicImageSrc(mapped || stored, fallback);
 }
 
 export function applyStyle(overrides: CmsOverrides, key: string): CmsStyle | undefined {
-  return overrides.styles[key];
+  return firstMappedStyle(overrides.styles, key);
 }

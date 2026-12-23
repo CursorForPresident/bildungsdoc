@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { assertSameOrigin, checkIpRateLimit, clientIp } from "@/lib/cms/auth";
+import { assertSameOrigin, clientIp } from "@/lib/cms/auth";
 import { parseContactInquiry, saveContactInquiry } from "@/lib/contact-inbox";
 import { sendContactMail } from "@/lib/contact-mail";
 import { rememberHit } from "@/lib/durable-json";
@@ -24,14 +24,13 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false, error: "Ungültige Herkunft." }, { status: 403 });
   }
   const ip = clientIp(request);
-  const rate = checkIpRateLimit(`contact:${ip}`);
   let allowed = false;
   try {
     allowed = await rememberHit(`contact:${ip}`, 5, 10 * 60 * 1000);
   } catch {
     return NextResponse.json({ ok: false, error: "Schutz ist vorübergehend nicht erreichbar." }, { status: 503 });
   }
-  if (rate.blocked || tooMany(ip) || !allowed) {
+  if (tooMany(ip) || !allowed) {
     return NextResponse.json({ ok: false, error: "Bitte kurz warten und erneut senden." }, { status: 429 });
   }
 
@@ -39,8 +38,11 @@ export async function POST(request: Request) {
   const error = await verifyChallenge(body ?? {});
   if (error) return NextResponse.json({ ok: false, error }, { status: 400 });
 
-  if (!body || body.kind !== "contact") {
+  if (!body || (body.kind !== "contact" && body.kind !== "catalog")) {
     return NextResponse.json({ ok: true });
+  }
+  if (body.privacy !== true && body.privacy !== "true" && body.privacy !== "on") {
+    return NextResponse.json({ ok: false, error: "Bitte die Datenschutzhinweise bestätigen." }, { status: 400 });
   }
 
   const inquiry = parseContactInquiry(body);

@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
+import Link from "next/link";
 import { FormGuardFields, useFormGuard } from "@/components/form-guard";
 import { brand } from "@/lib/site-content";
 
@@ -47,6 +48,7 @@ export function ContactForm({
           mode: data.get("mode"),
           topic: data.get("topic"),
           message: data.get("message"),
+          privacy: data.get("privacy") === "on",
         }),
       });
       const body = (await response.json().catch(() => ({}))) as { ok?: boolean; error?: string; mailed?: boolean };
@@ -68,25 +70,25 @@ export function ContactForm({
     <form onSubmit={onSubmit} className="grid gap-4">
       <label className="grid gap-2 text-sm">
         Vorname Name*
-        <input name="name" required autoComplete="name" className="min-h-11 rounded-2xl bg-secondary px-4" />
+        <input name="name" required autoComplete="name" className="form-field" />
       </label>
       <label className="grid gap-2 text-sm">
         PLZ Wohnort*
-        <input name="place" required autoComplete="address-level2" className="min-h-11 rounded-2xl bg-secondary px-4" />
+        <input name="place" required autoComplete="address-level2" className="form-field" />
       </label>
       <label className="grid gap-2 text-sm">
         E-Mail-Adresse*
-        <input name="email" type="email" required autoComplete="email" inputMode="email" className="min-h-11 rounded-2xl bg-secondary px-4" />
+        <input name="email" type="email" required autoComplete="email" inputMode="email" className="form-field" />
       </label>
       <label className="grid gap-2 text-sm">
         Telefonnummer* zur Terminvereinbarung
-        <input name="phone" type="tel" required autoComplete="tel" inputMode="tel" className="min-h-11 rounded-2xl bg-secondary px-4" />
+        <input name="phone" type="tel" required autoComplete="tel" inputMode="tel" className="form-field" />
       </label>
       <fieldset className="grid gap-2">
         <legend className="text-sm">Beratung gewünscht im Büro oder online?*</legend>
         <div className="grid grid-cols-2 gap-2">
           {places.map((place) => (
-            <label key={place} className="flex min-h-11 items-center gap-2 rounded-2xl bg-secondary px-4 text-sm">
+            <label key={place} className="form-choice">
               <input type="radio" name="mode" value={place} required />
               {place}
             </label>
@@ -97,7 +99,7 @@ export function ContactForm({
         <legend className="text-sm">Beratung gewünscht zu:*</legend>
         <div className="grid gap-2">
           {topics.map((topic) => (
-            <label key={topic} className="flex min-h-11 items-center gap-2 rounded-2xl bg-secondary px-4 text-sm">
+            <label key={topic} className="form-choice">
               <input type="radio" name="topic" value={topic} required defaultChecked={defaultTopic === topic} />
               {topic}
             </label>
@@ -105,8 +107,18 @@ export function ContactForm({
         </div>
       </fieldset>
       <label className="grid gap-2 text-sm">
-        Welche Fragen hast du, haben Sie?*
-        <textarea name="message" required rows={5} defaultValue={defaultMessage} className="rounded-2xl bg-secondary px-4 py-3" />
+        Welche Fragen hast du?*
+        <textarea name="message" required rows={5} defaultValue={defaultMessage} className="form-field py-3" />
+      </label>
+      <label className="flex items-start gap-3 text-sm leading-relaxed">
+        <input name="privacy" type="checkbox" required className="form-check mt-1" />
+        <span>
+          Ich habe die{" "}
+          <Link href="/datenschutz" className="underline">
+            Datenschutzhinweise
+          </Link>{" "}
+          gelesen und bin mit der Verarbeitung meiner Angaben zur Bearbeitung der Anfrage einverstanden.
+        </span>
       </label>
       <FormGuardFields challenge={guard.challenge} />
       {guard.error ? <p className="text-sm text-red-700">{guard.error}</p> : null}

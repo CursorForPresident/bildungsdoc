@@ -1,9 +1,11 @@
 "use client";
 
-import { Pencil, Upload, X } from "lucide-react";
+import { Pencil, Trash2, Upload, X } from "lucide-react";
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { useCmsOptional } from "@/components/cms/content-provider";
+import { ImageFrameEditor } from "@/components/cms/image-frame-editor";
+import { SpacingSlider } from "@/components/cms/spacing-slider";
 import { compressionNote, uploadImageFile } from "@/components/cms/upload-file";
 import { isAllowedStoredImage } from "@/lib/cms/public-safe";
 import {
@@ -13,8 +15,11 @@ import {
   MAX_WIDTH_OPTIONS,
   SIZE_OPTIONS,
   WEIGHT_OPTIONS,
+  resolveStyle,
+  writeBreakpointStyle,
   type CmsStyle,
 } from "@/lib/cms/styles";
+import { breakpointFromPreview } from "@/lib/cms/preview-mode";
 
 type Props = {
   label: string;
@@ -70,13 +75,14 @@ export function FieldShell({
   const fileRef = useRef<HTMLInputElement>(null);
   const titleId = useId();
 
-  const selected = cms?.focusMode && cms.selectedKey === fieldKey;
+  const selected = Boolean(cms?.editMode && cms.selectedKey === fieldKey);
+  const hidden = Boolean(cms?.isFieldHidden(fieldKey));
 
   useEffect(() => {
     const openDemo = (event: Event) => {
       if ((event as CustomEvent<string>).detail !== fieldKey) return;
       setDraft(value);
-      setStyleDraft(styleValue ?? {});
+      setStyleDraft(resolveStyle(styleValue, breakpointFromPreview(cms?.preview ?? "off")) ?? {});
       setUploadError("");
       setUploadNote("");
       setOpen(true);
@@ -111,7 +117,7 @@ export function FieldShell({
   function openEditor() {
     selectField();
     setDraft(value);
-    setStyleDraft(styleValue ?? {});
+    setStyleDraft(resolveStyle(styleValue, breakpointFromPreview(cms?.preview ?? "off")) ?? {});
     setUploadError("");
     setUploadNote("");
     setOpen(true);
@@ -122,7 +128,9 @@ export function FieldShell({
     if (kind === "image" && draft.trim() && !next) return;
     onChange(next || fallback);
     if (onStyleChange) {
-      onStyleChange(Object.keys(styleDraft).length > 0 ? styleDraft : undefined);
+      const breakpoint = breakpointFromPreview(cms?.preview ?? "off");
+      const nextStyle = writeBreakpointStyle(styleValue, breakpoint, styleDraft);
+      onStyleChange(Object.keys(nextStyle).length > 0 ? nextStyle : undefined);
     }
     setOpen(false);
   }
@@ -181,9 +189,25 @@ export function FieldShell({
           openEditor();
         }}
         data-tutorial="field-pencil"
-        className={`absolute right-1.5 top-1.5 z-40 inline-flex h-8 w-8 items-center justify-center rounded-full border border-border bg-white text-foreground opacity-100 shadow-md ${pencilClassName ?? ""}`}
+        className={`absolute right-1.5 top-1.5 z-40 inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-white text-foreground opacity-100 shadow-md ${pencilClassName ?? ""}`}
       >
         <Pencil className="h-3.5 w-3.5" strokeWidth={2} />
+      </button>
+      <button
+        type="button"
+        aria-label={hidden ? `${label} wiederherstellen` : `${label} löschen`}
+        onClick={(event) => {
+          event.stopPropagation();
+          if (hidden) {
+            cms?.restoreField(fieldKey);
+            return;
+          }
+          if (!window.confirm("Dieses Feld löschen? Du kannst es über Rückgängig oder den Papierkorb wiederherstellen.")) return;
+          cms?.hideField(fieldKey, label);
+        }}
+        className="absolute right-12 top-1.5 z-40 inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-white text-foreground opacity-100 shadow-md"
+      >
+        <Trash2 className="h-3.5 w-3.5" strokeWidth={2} />
       </button>
       <div
         className={`pointer-events-none absolute inset-0 rounded-[inherit] outline outline-1 outline-dashed transition ${
@@ -262,6 +286,8 @@ export function FieldShell({
                       </label>
                       {draft ? <img src={draft} alt="" className="mt-3 max-h-48 w-full rounded-2xl object-cover" /> : null}
                     </div>
+                    {cms?.simpleMode ? null : <SpacingSlider value={styleDraft} onChange={setStyleDraft} />}
+                    {draft && !cms?.simpleMode ? <ImageFrameEditor src={draft} style={styleDraft} onChange={setStyleDraft} /> : null}
 
                     <div className="rounded-3xl border border-border p-4">
                       <p className="text-xs tracking-[0.14em] text-muted-foreground">AUSRICHTEN & ZUSCHNEIDEN</p>
@@ -400,6 +426,7 @@ export function FieldShell({
                       )}
                     </label>
 
+                    {cms?.simpleMode ? null : (
                     <div className="rounded-3xl border border-border p-4">
                       <p className="text-xs tracking-[0.14em] text-muted-foreground">TYPOGRAFIE</p>
                       <div className="mt-3 grid gap-3 sm:grid-cols-2">
@@ -578,6 +605,25 @@ export function FieldShell({
                         {draft || "Vorschau"}
                       </p>
                     </div>
+                    )}
+                    {cms?.simpleMode ? null : <SpacingSlider value={styleDraft} onChange={setStyleDraft} />}
+                    {cms?.simpleMode ? null : (
+                    <label className="grid gap-1 text-xs">
+                      Design-Farbe
+                      <select
+                        value={styleDraft.color ?? ""}
+                        onChange={(event) => setStyleDraft((prev) => ({ ...prev, color: event.target.value || undefined }))}
+                        className="min-h-10 rounded-xl border border-border bg-secondary px-2 text-sm"
+                      >
+                        <option value="">Standard</option>
+                        {(cms?.studio.tokens.colors ?? []).map((color) => (
+                          <option key={color} value={color}>
+                            {color}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    )}
                   </div>
                 )}
 

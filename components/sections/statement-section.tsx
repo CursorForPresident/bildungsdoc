@@ -18,7 +18,7 @@ export function StatementSection() {
               label="Statement Haupttext"
               as="p"
               multiline
-              className="max-w-4xl font-display text-[clamp(1.7rem,3.4vw,2.7rem)] leading-[1.2] tracking-[-0.03em]"
+              className="max-w-4xl font-display text-[clamp(1.35rem,3.4vw,2.7rem)] leading-[1.2] tracking-[-0.03em]"
             />
             <EditableText
               cmsKey="home.statement.aside"
@@ -26,7 +26,7 @@ export function StatementSection() {
               label="Statement Aside"
               as="p"
               multiline
-              className="mt-5 max-w-2xl text-base leading-relaxed text-muted-foreground md:text-lg"
+              className="mt-3 hidden max-w-2xl text-base leading-relaxed text-muted-foreground md:mt-5 md:block md:text-lg"
             />
             <Fold title="Für die Familie">
               <EditableText
@@ -41,7 +41,7 @@ export function StatementSection() {
           </RevealItem>
         </RevealGroup>
       </div>
-      <div className="relative min-h-[52svh] w-full md:min-h-[64svh]">
+      <div className="relative min-h-[18svh] w-full md:min-h-[64svh]">
         <EditableImage
           cmsKey="home.statement.image"
           photo={statement.image}

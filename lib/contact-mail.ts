@@ -28,7 +28,7 @@ export async function sendContactMail(item: ContactInquiry) {
       from,
       to: [to],
       reply_to: item.email,
-      subject: "Beratungstermin bildungsdoc",
+      subject: item.topic === "Katalog" ? "Katalogbestellung bildungsdoc" : "Beratungstermin bildungsdoc",
       text: inquiryText(item),
     }),
   });

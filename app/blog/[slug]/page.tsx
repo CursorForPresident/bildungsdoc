@@ -2,15 +2,19 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { BlogArticleView } from "@/components/blog-article-view";
 import { PageFrame } from "@/components/page-frame";
-import { readPost } from "@/lib/blog";
+import { isPublicBlogPost, readPost } from "@/lib/blog";
+import { publicPageMetadata } from "@/lib/page-meta";
 
 type Props = { params: Promise<{ slug: string }> };
+
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const post = await readPost(slug);
-  if (!post?.published) return { title: "Blog" };
-  return { title: post.title, description: post.summary };
+  if (!post?.published) return { title: "Seite nicht gefunden", robots: { index: false, follow: false } };
+  const meta = publicPageMetadata(post.title, post.summary, `/blog/${post.slug}`);
+  return post.noindex || !isPublicBlogPost(post) ? { ...meta, robots: { index: false, follow: false } } : meta;
 }
 
 export default async function BlogArticlePage({ params }: Props) {
