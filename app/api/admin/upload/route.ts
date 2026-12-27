@@ -7,6 +7,8 @@ import { CSRF_COOKIE, assertSameOrigin, isAdminAuthenticated, verifyCsrf } from 
 import { STORE_READONLY_MESSAGE } from "@/lib/durable-json";
 
 export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 const MAX_BYTES = 2_500_000;
 
@@ -71,6 +73,7 @@ export async function POST(request: Request) {
         access: "public",
         addRandomSuffix: false,
         allowOverwrite: true,
+        cacheControlMaxAge: 60,
         contentType,
         token: process.env.BLOB_READ_WRITE_TOKEN,
       });

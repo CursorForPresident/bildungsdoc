@@ -16,6 +16,7 @@ import { isPreviewMode, type PreviewMode } from "@/lib/cms/preview-mode";
 import { firstMappedStyle, firstMappedValue, keysWithAlias, writeAliasedStyle, writeAliasedValue } from "@/lib/cms/image-aliases";
 import { newStudioId, trashExpiry } from "@/lib/cms/studio";
 import { pageIdFromPath } from "@/lib/cms/page-blocks";
+import { saveBaseUpdatedAt } from "@/lib/cms/cms-persist";
 
 const EDIT_FLAG = "bd_cms_edit";
 const FOCUS_FLAG = "bd_cms_focus";
@@ -119,6 +120,8 @@ export function ContentProvider({
   const dirtyRef = useRef(false);
   const overridesRef = useRef(overrides);
   const editEpoch = useRef(0);
+  const saveChain = useRef(Promise.resolve());
+  const lastSavedAt = useRef(seeded.updatedAt ?? "");
 
   useEffect(() => {
     overridesRef.current = overrides;
@@ -231,11 +234,14 @@ export function ContentProvider({
         const content = (await contentRes.json().catch(() => ({}))) as { overrides?: CmsOverrides; draft?: CmsOverrides | null };
         const next = normalizeOverrides(content.overrides);
         setDraft(content.draft ? normalizeOverrides(content.draft) : null);
-        if (!dirtyRef.current) {
+        const incomingAt = next.updatedAt ?? "";
+        const stale = Boolean(lastSavedAt.current && incomingAt && incomingAt < lastSavedAt.current);
+        if (!dirtyRef.current && !stale) {
           setOverridesState(next);
           setBaseline(next);
           setPast([]);
           setFuture([]);
+          if (incomingAt) lastSavedAt.current = incomingAt;
         }
       } else {
         setToast("Der gespeicherte Stand konnte nicht geladen werden. Die Stifte bleiben trotzdem aktiv.");
@@ -270,6 +276,16 @@ export function ContentProvider({
     });
     return () => window.cancelAnimationFrame(frame);
   }, [refresh]);
+
+  useEffect(() => {
+    if (!initialOverrides || dirtyRef.current) return;
+    const next = normalizeOverrides(initialOverrides);
+    const incomingAt = next.updatedAt ?? "";
+    if (lastSavedAt.current && incomingAt && incomingAt < lastSavedAt.current) return;
+    setOverridesState(next);
+    setBaseline(next);
+    if (incomingAt) lastSavedAt.current = incomingAt;
+  }, [initialOverrides]);
 
   useEffect(() => {
     if (!pathname || pathname.startsWith("/admin")) return;
@@ -459,38 +475,67 @@ export function ContentProvider({
         commit(() => normalizeOverrides(next));
       },
       save: async (nextOverrides) => {
-        const payload = nextOverrides ?? overrides;
-        try {
-          const response = await fetch("/api/admin/content", {
-            method: "PUT",
-            credentials: "same-origin",
-            headers: adminHeaders(),
-            body: JSON.stringify(payload),
-          });
-          const data = (await response.json().catch(() => ({}))) as {
-            ok?: boolean;
-            error?: string;
-            overrides?: CmsOverrides;
-            gdprEmbeds?: string[];
+        const run = async () => {
+          const source = nextOverrides ?? overridesRef.current;
+          const payload = {
+            ...source,
+            updatedAt: saveBaseUpdatedAt(lastSavedAt.current, source.updatedAt),
           };
-          if (!response.ok || !data.ok) {
-            return { ok: false, error: data.error || "Speichern fehlgeschlagen." };
+          const payloadSnapshot = JSON.stringify({ ...payload, updatedAt: undefined });
+          try {
+            const response = await fetch("/api/admin/content", {
+              method: "PUT",
+              credentials: "same-origin",
+              headers: adminHeaders(),
+              cache: "no-store",
+              body: JSON.stringify(payload),
+            });
+            const data = (await response.json().catch(() => ({}))) as {
+              ok?: boolean;
+              error?: string;
+              overrides?: CmsOverrides;
+              gdprEmbeds?: string[];
+            };
+            if (response.status === 409) {
+              return { ok: false, error: data.error || "Ein neuerer Stand liegt bereits vor. Bitte neu laden." };
+            }
+            if (!response.ok || !data.ok) {
+              return { ok: false, error: data.error || "Speichern fehlgeschlagen." };
+            }
+            const next = normalizeOverrides(data.overrides ?? payload);
+            const local = overridesRef.current;
+            const localSnapshot = JSON.stringify({ ...local, updatedAt: undefined });
+            if (localSnapshot !== payloadSnapshot) {
+              const kept = { ...local, updatedAt: next.updatedAt };
+              overridesRef.current = kept;
+              setOverridesState(kept);
+              setBaseline(next);
+              dirtyRef.current = true;
+            } else {
+              overridesRef.current = next;
+              setOverridesState(next);
+              setBaseline(next);
+              setPast([]);
+              setFuture([]);
+              dirtyRef.current = false;
+            }
+            setDraft(null);
+            if (next.updatedAt) lastSavedAt.current = next.updatedAt;
+            if (data.gdprEmbeds && data.gdprEmbeds.length > 0) {
+              setToast(`DSGVO-Hinweis: nicht freigegebene Einbettung (${data.gdprEmbeds.join(", ")}).`);
+            }
+            router.refresh();
+            return { ok: true };
+          } catch {
+            return { ok: false, error: "Netzwerkfehler beim Speichern." };
           }
-          const next = normalizeOverrides(data.overrides ?? payload);
-          setOverridesState(next);
-          setBaseline(next);
-          setPast([]);
-          setFuture([]);
-          dirtyRef.current = false;
-          setDraft(null);
-          if (data.gdprEmbeds && data.gdprEmbeds.length > 0) {
-            setToast(`DSGVO-Hinweis: nicht freigegebene Einbettung (${data.gdprEmbeds.join(", ")}).`);
-          }
-          router.refresh();
-          return { ok: true };
-        } catch {
-          return { ok: false, error: "Netzwerkfehler beim Speichern." };
-        }
+        };
+        const pending = saveChain.current.then(run, run);
+        saveChain.current = pending.then(
+          () => undefined,
+          () => undefined,
+        );
+        return pending;
       },
       refresh,
       logout: async () => {

@@ -11,6 +11,9 @@ import { UsaClassicFit } from "@/components/usa-classic-fit";
 import { faqs } from "@/lib/faqs100";
 import { photos } from "@/lib/photos";
 
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+
 export const metadata: Metadata = {
   title: "USA Classic – Dein High-School-Jahr in den USA.",
   description:
@@ -355,10 +358,22 @@ export default function UsaClassicPage() {
         <RevealGroup>
           <RevealItem index={0}>
         <ul className="mt-8 grid grid-cols-2 gap-3 lg:grid-cols-4">
-          {facts.map((fact) => (
+          {facts.map((fact, index) => (
             <li key={fact.label} className="rounded-3xl border border-border p-4 shadow-sm">
-              <p className="text-xs tracking-[0.12em] text-muted-foreground">{fact.label}</p>
-              <p className="mt-2 text-sm font-medium leading-snug">{fact.value}</p>
+              <EditableText
+                cmsKey={`classic.fact.${index}.label`}
+                value={fact.label}
+                label={`USA Classic Fakt ${index + 1} Label`}
+                as="p"
+                className="text-xs tracking-[0.12em] text-muted-foreground"
+              />
+              <EditableText
+                cmsKey={`classic.fact.${index}.value`}
+                value={fact.value}
+                label={`USA Classic Fakt ${index + 1} Wert`}
+                as="p"
+                className="mt-2 text-sm font-medium leading-snug"
+              />
             </li>
           ))}
         </ul>

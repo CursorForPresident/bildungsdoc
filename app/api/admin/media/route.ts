@@ -5,6 +5,8 @@ import { isAdminAuthenticated } from "@/lib/cms/auth";
 import { isAllowedStoredImage } from "@/lib/cms/public-safe";
 
 export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 export async function GET() {
   if (!(await isAdminAuthenticated())) {

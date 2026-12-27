@@ -4,6 +4,9 @@ import { readOverrides } from "@/lib/cms/store";
 import { hasBlobStore, readPrivateJson, readSealedJson, readStoredJson } from "@/lib/durable-json";
 import { readContactInbox } from "@/lib/contact-inbox";
 
+
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 async function inboxIsPrivate() {
   const privateItems = await readPrivateJson<unknown>("contact-inbox.json");
   if (Array.isArray(privateItems)) return true;
