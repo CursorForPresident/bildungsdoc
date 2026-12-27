@@ -21,11 +21,11 @@ export function PhilosophySection() {
             />
             <EditableText
               cmsKey="home.audiences.title"
-              value="Ein gutes Gefühl für Jugendliche und Eltern."
+              value="Auslandsaufenthalte: Ein gutes Gefühl für junge Menschen und Eltern."
               label="Zielgruppe Titel"
               as="h2"
               multiline
-              className="mt-3 max-w-[16ch] font-display text-[clamp(1.7rem,5vw,4.25rem)] leading-[1.02] tracking-[-0.03em] md:mt-4"
+              className="mt-3 max-w-5xl text-balance font-display text-[clamp(1.55rem,2.8vw,2.65rem)] leading-[1.08] tracking-[-0.03em] md:mt-4 xl:max-w-6xl xl:text-[clamp(1.85rem,2.2vw,2.85rem)] xl:leading-[1.06]"
             />
           </RevealItem>
           <div className="mt-5 grid gap-3 md:mt-10 md:grid-cols-2 md:gap-4">

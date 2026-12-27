@@ -2,7 +2,7 @@ import { ADMIN_OVERRIDE_MAX_KEYS, ADMIN_OVERRIDE_MAX_VALUE } from "@/lib/cms/con
 import { emptyOverrides, type CmsOverrides } from "@/lib/cms/overrides";
 import { sanitizeBlockList, sanitizePageBlocks } from "@/lib/cms/page-blocks";
 import { sanitizeSitePages } from "@/lib/cms/site-pages";
-import { isAllowedStoredImage, publicImageSrc, publicText } from "@/lib/cms/public-safe";
+import { isAllowedStoredImage, publicImageSrc, publicTextForKey } from "@/lib/cms/public-safe";
 import { readCmsJson, runExclusive, writeCmsJson } from "@/lib/durable-json";
 import { shouldAcceptIncomingSave } from "@/lib/cms/cms-persist";
 import { sanitizeStyle, type CmsStyle } from "@/lib/cms/styles";
@@ -164,7 +164,7 @@ export async function writeOverrides(next: CmsOverrides, baseUpdatedAt?: string)
 }
 
 export function applyText(overrides: CmsOverrides, key: string, fallback: string) {
-  return expandVariables(publicText(firstMappedValue(overrides.texts, key), fallback), overrides.studio?.variables);
+  return expandVariables(publicTextForKey(key, firstMappedValue(overrides.texts, key), fallback), overrides.studio?.variables);
 }
 
 export function applyImage(overrides: CmsOverrides, key: string, fallback: string) {

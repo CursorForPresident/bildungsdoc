@@ -389,7 +389,7 @@ export default function UsaClassicPage() {
               </div>
             </div>
             <div>
-              <EditableText cmsKey="classic.safety.title" value="Sicherheit" label="USA Classic Sicherheit Titel" as="h2" className="font-display text-3xl font-medium leading-tight tracking-[-0.03em]" />
+              <EditableText cmsKey="classic.safety.title" value="Gastfamilie und Sicherheit" label="USA Classic Sicherheit Titel" as="h2" className="font-display text-3xl font-medium leading-tight tracking-[-0.03em]" />
               <EditableText cmsKey="classic.safety.one" value="Gastfamilien werden geprüft. Am Flughafen sind Gastfamilie und Mentorin beschrieben. Die Mentorin bleibt die erste Ansprechperson." label="USA Classic Sicherheit 1" as="p" multiline className="mt-3 text-sm leading-relaxed" />
               <EditableText cmsKey="classic.safety.two" value="Für den Schüleraustausch ist eine Hotline rund um die Uhr genannt, dazu Kranken-, Unfall- und Haftpflichtschutz. Einen eigenen Ablauf für Krankheit oder Unfall veröffentlicht die Seite nicht." label="USA Classic Sicherheit 2" as="p" multiline className="mt-3 text-sm leading-relaxed" />
             </div>

@@ -48,13 +48,49 @@ export function publicImageSrc(override: string | undefined, fallback: string) {
   return fallback;
 }
 
+function decodeBasicEntities(value: string) {
+  let next = value;
+  for (let pass = 0; pass < 3; pass += 1) {
+    const decoded = next
+      .replace(/&amp;/g, "&")
+      .replace(/&lt;/g, "<")
+      .replace(/&gt;/g, ">")
+      .replace(/&#39;/g, "'")
+      .replace(/&quot;/g, '"');
+    if (decoded === next) break;
+    next = decoded;
+  }
+  return next;
+}
+
+const PUBLIC_TEXT_PATCHES: Record<string, (value: string) => string> = {
+  "classic.safety.title": (value) => {
+    const normalized = decodeBasicEntities(value).trim();
+    if (/^Gastfamilie\s*(?:&|und)\s*Sicherheit$/i.test(normalized)) return "Gastfamilie und Sicherheit";
+    if (/Sicherheit\s*[–-]\s*rundum/i.test(normalized)) return "Gastfamilie und Sicherheit";
+    return normalized;
+  },
+  "usaClassic.individual.0": (value) =>
+    decodeBasicEntities(value)
+      .replace(/450\s*€/gi, "350 €")
+      .replace(/450€/gi, "350€"),
+};
+
 export function fixPublicCopy(value: string) {
-  return value.replace(/Peroenlichkeit/g, "Persönlichkeit").replace(/wp-content\/uploads\/[^"'\\\s]*/gi, "");
+  return decodeBasicEntities(value)
+    .replace(/Peroenlichkeit/g, "Persönlichkeit")
+    .replace(/wp-content\/uploads\/[^"'\\\s]*/gi, "");
 }
 
 export function publicText(override: string | undefined, fallback: string) {
   if (typeof override !== "string" || override.length === 0) return fixPublicCopy(fallback);
   return fixPublicCopy(override);
+}
+
+export function publicTextForKey(key: string, override: string | undefined, fallback: string) {
+  const value = publicText(override, fallback);
+  const patch = PUBLIC_TEXT_PATCHES[key];
+  return patch ? patch(value) : value;
 }
 
 export function containsEuroAmount(value: string) {

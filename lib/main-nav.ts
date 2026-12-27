@@ -19,9 +19,17 @@ function uniqueSorted(links: NavLink[]) {
     .sort(byLabel);
 }
 
-const programmeChildren = uniqueSorted([
-  ...programs.map((program) => ({ label: program.nav, href: `/programme/${program.slug}` })),
-  ...editorialPages
+function uniqueByHref(links: NavLink[]) {
+  const seen = new Set<string>();
+  return links.filter((item) => {
+    if (seen.has(item.href)) return false;
+    seen.add(item.href);
+    return true;
+  });
+}
+
+function editorialProgrammeLinks(): NavLink[] {
+  return editorialPages
     .filter((page) => page.parent?.href === "/programme")
     .map((page) => ({
       label:
@@ -33,7 +41,12 @@ const programmeChildren = uniqueSorted([
               ? "Au Pair"
               : page.title,
       href: page.href,
-    })),
+    }));
+}
+
+const programmeChildren = uniqueByHref([
+  ...programs.map((program) => ({ label: program.nav, href: `/programme/${program.slug}` })),
+  ...editorialProgrammeLinks(),
   { label: "Katalog", href: "/katalog" },
 ]);
 

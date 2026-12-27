@@ -4,7 +4,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { adminHeaders } from "@/lib/cms/client";
 import { ADMIN_UI_COOKIE, AUTOSAVE_MS } from "@/lib/cms/constants";
-import { publicImageSrc, publicText } from "@/lib/cms/public-safe";
+import { publicImageSrc, publicTextForKey } from "@/lib/cms/public-safe";
 import type { PageBlock } from "@/lib/cms/page-blocks";
 import type { SitePage } from "@/lib/cms/site-pages";
 import type { CmsStyle } from "@/lib/cms/styles";
@@ -393,7 +393,8 @@ export function ContentProvider({
       setSelectedKey,
       overrides,
       studio: overrides.studio,
-      text: (key, fallback) => expandVariables(publicText(firstMappedValue(overrides.texts, key), fallback), overrides.studio.variables),
+      text: (key, fallback) =>
+        expandVariables(publicTextForKey(key, firstMappedValue(overrides.texts, key), fallback), overrides.studio.variables),
       image: (key, fallback) => {
         const stored = firstMappedValue(overrides.images, key);
         const mapped = overrides.studio.mediaMap[stored || fallback];
