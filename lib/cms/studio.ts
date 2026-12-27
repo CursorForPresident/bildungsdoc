@@ -380,7 +380,7 @@ export function sanitizeStudio(input: unknown, sanitizeBlocks: (value: unknown) 
     approvedEmbeds,
     events: Array.isArray(raw.events) ? sanitizeEvents(raw.events) : defaultEvents(),
     hiddenFields: Array.isArray(raw.hiddenFields)
-      ? [...new Set(raw.hiddenFields.filter((item): item is string => typeof item === "string" && /^[a-zA-Z0-9._-]{1,120}$/.test(item)))].slice(0, 200)
+      ? [...new Set(raw.hiddenFields.filter((item): item is string => typeof item === "string" && /^[a-zA-Z0-9._-]{1,120}$/.test(item)))].slice(0, 2000)
       : [],
   };
 }

@@ -84,7 +84,7 @@ export function PageBlocks({ pageId: forcedId }: { pageId?: string }) {
   const pageId = forcedId || pageIdFromPath(pathname);
   const cms = useCmsOptional();
   const storedBlocks = cms?.pageBlocks(pageId) ?? [];
-  const editing = Boolean(cms?.editMode);
+  const editing = Boolean(cms?.isAdmin && cms.editMode);
   const blocks = editing ? storedBlocks : storedBlocks.filter((block) => !block.hidden && !isPublicTestStub(block));
 
   if (editing) return <PageBlocksEditor pageId={pageId} />;

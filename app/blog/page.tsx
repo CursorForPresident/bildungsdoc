@@ -8,6 +8,7 @@ import { formatBlogDate, readPublicPostList } from "@/lib/blog";
 import { publicPageMetadata } from "@/lib/page-meta";
 
 export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 export const metadata: Metadata = publicPageMetadata(
   "Blog",

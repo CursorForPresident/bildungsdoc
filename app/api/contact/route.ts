@@ -5,6 +5,9 @@ import { sendContactMail } from "@/lib/contact-mail";
 import { rememberHit } from "@/lib/durable-json";
 import { verifyChallenge } from "@/lib/guard";
 
+
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 const hits = new Map<string, number[]>();
 
 function tooMany(ip: string) {

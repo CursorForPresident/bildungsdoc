@@ -3,7 +3,8 @@ import { emptyOverrides, type CmsOverrides } from "@/lib/cms/overrides";
 import { sanitizeBlockList, sanitizePageBlocks } from "@/lib/cms/page-blocks";
 import { sanitizeSitePages } from "@/lib/cms/site-pages";
 import { isAllowedStoredImage, publicImageSrc, publicText } from "@/lib/cms/public-safe";
-import { readCmsJson, writeCmsJson } from "@/lib/durable-json";
+import { readCmsJson, runExclusive, writeCmsJson } from "@/lib/durable-json";
+import { shouldAcceptIncomingSave } from "@/lib/cms/cms-persist";
 import { sanitizeStyle, type CmsStyle } from "@/lib/cms/styles";
 import { emptyStudio, sanitizeStudio } from "@/lib/cms/studio";
 import { expandVariables } from "@/lib/cms/variables";
@@ -128,24 +129,38 @@ export async function writeDraftOverrides(next: CmsOverrides) {
   return payload;
 }
 
-export async function writeOverrides(next: CmsOverrides) {
-  const current = await readOverrides();
-  const clean = sanitizeOverrides(next);
-  const payload: CmsOverrides = {
-    updatedAt: new Date().toISOString(),
-    texts: clean.texts,
-    images: clean.images,
-    styles: clean.styles,
-    pages: clean.pages,
-    sitePages: clean.sitePages,
-    studio: clean.studio,
-  };
-  if (current.updatedAt) {
-    await writeCmsJson("overrides-prev.json", current);
+export class StaleSaveError extends Error {
+  current: CmsOverrides;
+  constructor(current: CmsOverrides) {
+    super("STALE");
+    this.name = "StaleSaveError";
+    this.current = current;
   }
-  await writeCmsJson("overrides.json", payload);
-  await writeCmsJson("cms-redirects.json", { redirects: payload.studio.redirects });
-  return payload;
+}
+
+export async function writeOverrides(next: CmsOverrides, baseUpdatedAt?: string) {
+  return runExclusive("overrides-save", async () => {
+    const current = await readOverrides();
+    if (baseUpdatedAt !== undefined && !shouldAcceptIncomingSave(current.updatedAt, baseUpdatedAt)) {
+      throw new StaleSaveError(current);
+    }
+    const clean = sanitizeOverrides(next);
+    const payload: CmsOverrides = {
+      updatedAt: new Date().toISOString(),
+      texts: clean.texts,
+      images: clean.images,
+      styles: clean.styles,
+      pages: clean.pages,
+      sitePages: clean.sitePages,
+      studio: clean.studio,
+    };
+    if (current.updatedAt) {
+      await writeCmsJson("overrides-prev.json", current);
+    }
+    await writeCmsJson("overrides.json", payload);
+    await writeCmsJson("cms-redirects.json", { redirects: payload.studio.redirects });
+    return payload;
+  });
 }
 
 export function applyText(overrides: CmsOverrides, key: string, fallback: string) {

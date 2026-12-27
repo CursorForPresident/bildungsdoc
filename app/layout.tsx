@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import { permanentRedirect, redirect } from "next/navigation";
 import { Inter, Newsreader } from "next/font/google";
 import "./globals.css";
+import { BackToTop } from "@/components/back-to-top";
 import { BookingFab } from "@/components/booking-fab";
 import { ContentProvider } from "@/components/cms/content-provider";
 import { SiteChrome } from "@/components/cms/site-chrome";
@@ -29,6 +30,7 @@ const newsreader = Newsreader({
 });
 
 export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 export async function generateMetadata(): Promise<Metadata> {
   const base = await siteUrl();
@@ -116,6 +118,7 @@ export default async function RootLayout({
           <ContentProvider initialOverrides={initialOverrides}>
             <ScrollBlur />
             <SiteChrome>{children}</SiteChrome>
+            <BackToTop />
             <BookingFab />
           </ContentProvider>
         </MotionRoot>

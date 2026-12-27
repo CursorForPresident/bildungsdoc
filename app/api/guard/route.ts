@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server";
 import { issueChallenge } from "@/lib/guard";
 
+
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 export function GET() {
   const challenge = issueChallenge();
   if (!challenge.sig) {

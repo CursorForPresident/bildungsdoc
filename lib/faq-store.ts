@@ -1,5 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { containsEuroAmount } from "@/lib/cms/public-safe";
+import { unwrapCmsList } from "@/lib/cms/cms-persist";
 import { readCmsJson, writeCmsJson } from "@/lib/durable-json";
 import { isFaqCategory, isPlaceholderFaq, limitFaqsPerTopic, seedFaqs, type FaqCategoryId, type PublicFaq } from "@/lib/faq-categories";
 
@@ -35,8 +36,7 @@ function uniqueQuestions(items: PublicFaq[]) {
 
 async function readExtra(): Promise<StoredFaq[]> {
   const parsed = await readCmsJson<unknown>("faqs-extra.json");
-  if (!Array.isArray(parsed)) return [];
-  return parsed.map(sanitize).filter((item): item is StoredFaq => Boolean(item));
+  return unwrapCmsList(parsed).map(sanitize).filter((item): item is StoredFaq => Boolean(item));
 }
 
 async function readHidden(): Promise<HiddenFaq> {

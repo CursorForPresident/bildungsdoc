@@ -5,6 +5,8 @@ import { summarizeOverrides, diffJson } from "@/lib/cms/diff";
 import { readOverrides } from "@/lib/cms/store";
 
 export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 export async function GET() {
   const denied = await requireAdminSession();

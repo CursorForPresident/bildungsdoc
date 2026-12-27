@@ -2,6 +2,7 @@ import { del, get, head, put } from "@vercel/blob";
 import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes } from "node:crypto";
 import { promises as fs } from "node:fs";
 import path from "node:path";
+import { blobJsonPutOptions, bustBlobUrl, pickNewestCmsValue, stampCmsValue } from "@/lib/cms/cms-persist";
 
 export class ReadonlyStoreError extends Error {
   constructor() {
@@ -18,18 +19,62 @@ export function hasBlobStore() {
   return blobToken().length > 0;
 }
 
-export async function readStoredJson<T>(name: string): Promise<T | null> {
-  if (blobToken()) {
+function allowLocalFallback() {
+  return !(process.env.VERCEL && blobToken());
+}
+
+const writeChains = new Map<string, Promise<unknown>>();
+
+function enqueueWrite<T>(name: string, task: () => Promise<T>): Promise<T> {
+  const previous = writeChains.get(name) ?? Promise.resolve();
+  const next = previous.then(task, task);
+  writeChains.set(
+    name,
+    next.then(
+      () => undefined,
+      () => undefined,
+    ),
+  );
+  return next;
+}
+
+async function readPublicBlobJson<T>(pathname: string): Promise<T | null> {
+  for (let attempt = 0; attempt < 3; attempt += 1) {
     try {
-      const meta = await head(`bildungsdoc/${name}`, { token: blobToken() });
-      const response = await fetch(meta.url, { cache: "no-store" });
-      if (response.ok) {
-        const raw = await response.text();
-        return parseStoredJson<T>(raw);
+      const result = await get(pathname, {
+        access: "public",
+        token: blobToken(),
+        useCache: false,
+      });
+      if (result?.stream) {
+        const raw = await streamToText(result.stream);
+        const parsed = parseStoredJson<T>(raw);
+        if (parsed) return parsed;
       }
     } catch {
-      // Noch kein Blob, die mitgelieferte Datei gilt.
+      // Öffentlicher Store oder SDK ohne Direktlesen: URL mit Cache-Buster.
     }
+    try {
+      const meta = await head(pathname, { token: blobToken() });
+      const response = await fetch(bustBlobUrl(meta.url), {
+        cache: "no-store",
+        headers: { "Cache-Control": "no-cache", Pragma: "no-cache" },
+      });
+      if (response.ok) {
+        const parsed = parseStoredJson<T>(await response.text());
+        if (parsed) return parsed;
+      }
+    } catch {
+      // Nächster Versuch.
+    }
+  }
+  return null;
+}
+
+export async function readStoredJson<T>(name: string): Promise<T | null> {
+  if (blobToken()) {
+    const stored = await readPublicBlobJson<T>(`bildungsdoc/${name}`);
+    if (stored) return stored;
   }
   try {
     const raw = await fs.readFile(path.join(process.cwd(), "data", name), "utf8");
@@ -129,36 +174,43 @@ async function readSealedBlob(access: "private" | "public", name: string) {
     if (!result?.stream) return null;
     return streamToText(result.stream);
   }
-  const meta = await head(sealedPath(name), { token: blobToken() });
-  const response = await fetch(meta.url, { cache: "no-store" });
-  if (!response.ok) return null;
-  return response.text();
+  const raw = await readPublicBlobJson<unknown>(sealedPath(name));
+  if (raw == null) {
+    try {
+      const meta = await head(sealedPath(name), { token: blobToken() });
+      const response = await fetch(bustBlobUrl(meta.url), {
+        cache: "no-store",
+        headers: { "Cache-Control": "no-cache", Pragma: "no-cache" },
+      });
+      if (!response.ok) return null;
+      return response.text();
+    } catch {
+      return null;
+    }
+  }
+  return typeof raw === "string" ? raw : JSON.stringify(raw);
 }
 
 export async function readSealedJson<T>(name: string): Promise<T | null> {
   if (!blobToken()) return null;
+  const parsed: T[] = [];
   for (const access of ["private", "public"] as const) {
     try {
       const raw = await readSealedBlob(access, name);
       if (!raw) continue;
-      const parsed = unseal<T>(raw);
-      if (parsed) return parsed;
+      const value = unseal<T>(raw);
+      if (value) parsed.push(value);
     } catch {
       // Nächste Ablage versuchen.
     }
   }
-  return null;
+  return pickNewestCmsValue(parsed);
 }
 
 export async function writeSealedJson(name: string, value: unknown) {
   if (!blobToken()) throw new ReadonlyStoreError();
   const body = seal(value);
-  const options = {
-    addRandomSuffix: false,
-    allowOverwrite: true,
-    contentType: "application/json",
-    token: blobToken(),
-  } as const;
+  const options = blobJsonPutOptions(blobToken());
   try {
     await put(sealedPath(name), body, { ...options, access: "private" });
   } catch {
@@ -172,10 +224,7 @@ export async function writePrivateJson(name: string, value: unknown) {
     try {
       await put(`bildungsdoc/private/${name}`, body, {
         access: "private",
-        addRandomSuffix: false,
-        allowOverwrite: true,
-        contentType: "application/json",
-        token: blobToken(),
+        ...blobJsonPutOptions(blobToken()),
       });
       return "blob" as const;
     } catch {
@@ -207,10 +256,18 @@ export async function deletePublicJson(name: string) {
 }
 
 export async function readCmsJson<T>(name: string): Promise<T | null> {
-  const privateValue = await readPrivateJson<T>(name);
-  if (privateValue) return privateValue;
-  const sealedValue = await readSealedJson<T>(name);
-  if (sealedValue) return sealedValue;
+  if (blobToken()) {
+    const [privateValue, sealedValue, publicValue] = await Promise.all([
+      readPrivateJson<T>(name),
+      readSealedJson<T>(name),
+      readPublicBlobJson<T>(`bildungsdoc/${name}`),
+    ]);
+    const picked = pickNewestCmsValue([privateValue, sealedValue, publicValue]);
+    if (picked) return picked;
+    if (!allowLocalFallback()) return null;
+  }
+  const privateLocal = await readPrivateJson<T>(name);
+  if (privateLocal) return privateLocal;
   return readStoredJson<T>(name);
 }
 
@@ -228,23 +285,29 @@ async function privateBlobReadable(name: string) {
   }
 }
 
+export function runExclusive<T>(name: string, task: () => Promise<T>): Promise<T> {
+  return enqueueWrite(name, task);
+}
+
 export async function writeCmsJson(name: string, value: unknown) {
-  const stored = await writePrivateJson(name, value);
-  if (await privateBlobReadable(name)) {
-    await deletePublicJson(name);
-  }
-  return stored;
+  return enqueueWrite(`cms:${name}`, async () => {
+    const stamped = stampCmsValue(value);
+    const stored = await writePrivateJson(name, stamped);
+    if (await privateBlobReadable(name)) {
+      await deletePublicJson(name);
+    }
+    return stored;
+  });
 }
 
 export async function writeStoredJson(name: string, value: unknown) {
   const body = JSON.stringify(value);
   if (blobToken()) {
-    await put(`bildungsdoc/${name}`, body, {
-      access: "public",
-      addRandomSuffix: false,
-      allowOverwrite: true,
-      contentType: "application/json",
-      token: blobToken(),
+    await enqueueWrite(`public:${name}`, async () => {
+      await put(`bildungsdoc/${name}`, body, {
+        access: "public",
+        ...blobJsonPutOptions(blobToken()),
+      });
     });
     return "blob" as const;
   }

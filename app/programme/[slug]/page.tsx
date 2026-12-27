@@ -6,6 +6,7 @@ import { EditableImage } from "@/components/cms/editable-image";
 import { EditableText } from "@/components/cms/editable-text";
 import { PageFrame } from "@/components/page-frame";
 import { ProgramInquiry } from "@/components/program-inquiry";
+import { FreeButtons } from "@/components/free-buttons";
 import { ProgramQuestions } from "@/components/program-questions";
 import { RevealGroup, RevealItem } from "@/components/reveal";
 import { applyDetail, applyProgram } from "@/lib/cms/apply";
@@ -17,6 +18,7 @@ import { programBySlug, programs } from "@/lib/site-content";
 type Params = { slug: string };
 
 export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 const arrow =
   "size-4 transition-transform duration-200 ease-out group-hover:translate-x-1 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0";
@@ -218,8 +220,8 @@ export default async function ProgramPage({ params }: { params: Promise<Params> 
         <RevealGroup className="mt-14">
           <RevealItem index={0}>
             <section className="grid items-center gap-6 lg:grid-cols-2">
-              <div className="group overflow-hidden rounded-3xl border border-border lg:order-2">
-                <div className="aspect-[4/3]">
+              <div className={`group overflow-hidden rounded-3xl border border-border lg:order-2 ${program.slug === "schueleraustausch" ? "program-landscape" : ""}`}>
+                <div className={program.slug === "schueleraustausch" ? "aspect-[16/9] w-full lg:aspect-[4/3]" : "aspect-[4/3]"}>
                   <EditableImage
                     cmsKey={`program.${program.slug}.secondImage`}
                     photo={secondImage}
@@ -228,6 +230,7 @@ export default async function ProgramPage({ params }: { params: Promise<Params> 
                     className="card-media"
                   />
                 </div>
+                <FreeButtons prefix={`detail.${program.slug}.underImage`} />
               </div>
               <div className="lg:order-1">
                 <EditableText

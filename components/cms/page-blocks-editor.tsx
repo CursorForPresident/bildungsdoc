@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { EditableText } from "@/components/cms/editable-text";
 import { useCmsOptional } from "@/components/cms/content-provider";
@@ -18,8 +17,6 @@ import {
   type PageBlockType,
 } from "@/lib/cms/page-blocks";
 import { checkInternalHref } from "@/lib/cms/link-check";
-import { emptySitePage, isValidPageSlug, slugifyPageTitle } from "@/lib/cms/site-pages";
-import { blocksForTemplate, PAGE_TEMPLATES } from "@/lib/cms/templates";
 import { newStudioId, trashExpiry } from "@/lib/cms/studio";
 import { collectUnapprovedEmbeds } from "@/lib/cms/gdpr";
 import { readingTimeMinutes, tocFromHeadings } from "@/lib/cms/reading";
@@ -93,14 +90,9 @@ function BlockView({ block, pageId }: { block: PageBlock; pageId: string }) {
 }
 
 export function PageBlocksEditor({ pageId }: { pageId: string }) {
-  const router = useRouter();
   const cms = useCmsOptional();
   const blocks = cms?.pageBlocks(pageId) ?? [];
   const [busyId, setBusyId] = useState("");
-  const [newTitle, setNewTitle] = useState("");
-  const [newSlug, setNewSlug] = useState("");
-  const [template, setTemplate] = useState("article");
-  const [pageError, setPageError] = useState("");
   const [slashOpen, setSlashOpen] = useState(false);
   const [dragId, setDragId] = useState("");
   const [guide, setGuide] = useState("");
@@ -280,6 +272,9 @@ export function PageBlocksEditor({ pageId }: { pageId: string }) {
                     </button>
                     <button type="button" className="rounded-full border border-border px-3 py-1" onClick={() => move(index, 1)} disabled={index === blocks.length - 1}>
                       Runter
+                    </button>
+                    <button type="button" className="rounded-full border border-border px-3 py-1" onClick={() => duplicate(block)}>
+                      Duplizieren
                     </button>
                     <button type="button" className="rounded-full border border-border px-3 py-1" onClick={() => removeBlock(block)}>
                       Löschen
@@ -597,79 +592,6 @@ export function PageBlocksEditor({ pageId }: { pageId: string }) {
             </div>
           </div>
         ) : null}
-        <div className="grid gap-3 rounded-3xl border border-border p-4">
-          <p className="text-sm font-medium">Neue Seite anlegen</p>
-          <label className="grid gap-1 text-sm">
-            Titel
-            <input
-              value={newTitle}
-              onChange={(event) => {
-                setNewTitle(event.target.value);
-                setNewSlug(slugifyPageTitle(event.target.value));
-              }}
-              className="min-h-11 rounded-2xl border border-border px-3 text-sm"
-            />
-          </label>
-          <label className="grid gap-1 text-sm">
-            Adresse
-            <input value={newSlug} onChange={(event) => setNewSlug(event.target.value)} className="min-h-11 rounded-2xl border border-border px-3 text-sm" />
-          </label>
-          <label className="grid gap-1 text-sm">
-            Vorlage
-            <select value={template} onChange={(event) => setTemplate(event.target.value)} className="min-h-11 rounded-2xl border border-border px-3 text-sm">
-              {PAGE_TEMPLATES.map((item) => (
-                <option key={item.id} value={item.id}>
-                  {item.label} – {item.hint}
-                </option>
-              ))}
-            </select>
-          </label>
-          {pageError ? <p className="text-sm text-red-700">{pageError}</p> : null}
-          <button
-            type="button"
-            className="inline-flex min-h-11 items-center justify-center rounded-full border border-primary bg-primary px-4 text-sm text-white"
-            onClick={() => {
-              const slug = (newSlug || slugifyPageTitle(newTitle)).trim().toLowerCase();
-              if (!newTitle.trim()) {
-                setPageError("Bitte einen Titel eintragen.");
-                return;
-              }
-              if (!isValidPageSlug(slug)) {
-                setPageError("Die Adresse ist ungültig oder schon als Seite vorhanden.");
-                return;
-              }
-              if (cms?.sitePages.some((page) => page.slug === slug)) {
-                setPageError("Diese Adresse gibt es schon.");
-                return;
-              }
-              if (!cms) {
-                setPageError("Admin-Sitzung fehlt.");
-                return;
-              }
-              const nextPages = [emptySitePage(slug, newTitle, template), ...cms.sitePages];
-              const nextBlocks = blocksForTemplate(template);
-              const nextOverrides = {
-                ...cms.overrides,
-                sitePages: nextPages,
-                pages: { ...cms.overrides.pages, [slug]: nextBlocks },
-              };
-              cms.setSitePages(nextPages);
-              cms.setPageBlocks(slug, nextBlocks);
-              setPageError("");
-              setNewTitle("");
-              setNewSlug("");
-              void cms.save(nextOverrides).then((result) => {
-                if (!result.ok) {
-                  setPageError(result.error || "Speichern fehlgeschlagen. Seite bleibt ungespeichert.");
-                  return;
-                }
-                router.push(`/${slug}`);
-              });
-            }}
-          >
-            Seite anlegen und speichern
-          </button>
-        </div>
       </div>
     </section>
   );

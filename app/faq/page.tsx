@@ -9,6 +9,7 @@ import { publicPageMetadata } from "@/lib/page-meta";
 import { faq, faqIntro } from "@/lib/site-content";
 
 export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 export const metadata: Metadata = publicPageMetadata(
   "FAQ",
