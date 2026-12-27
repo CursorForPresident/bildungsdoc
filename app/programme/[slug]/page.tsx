@@ -17,6 +17,7 @@ import { programBySlug, programs } from "@/lib/site-content";
 type Params = { slug: string };
 
 export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 const arrow =
   "size-4 transition-transform duration-200 ease-out group-hover:translate-x-1 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0";

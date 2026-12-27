@@ -4,6 +4,8 @@ import { useState } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { EditableText } from "@/components/cms/editable-text";
+import { useCmsOptional } from "@/components/cms/content-provider";
+import { classicFitSectionHidden } from "@/lib/cms/cms-persist";
 
 type Grade = "8-9" | "10" | "11";
 type Duration = "kurz" | "term" | "semester" | "jahr";
@@ -56,68 +58,78 @@ const focusCopy: Record<Focus, string> = {
 const choice =
   "min-h-11 rounded-2xl border border-border px-3 py-2 text-left text-sm leading-snug transition duration-200 ease-out hover:-translate-y-0.5 hover:shadow-sm active:scale-[0.98] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100";
 
+function FitChoice({
+  cmsKey,
+  label,
+  selected,
+  onSelect,
+}: {
+  cmsKey: string;
+  label: string;
+  selected: boolean;
+  onSelect: () => void;
+}) {
+  const cms = useCmsOptional();
+  const hidden = Boolean(cms?.isFieldHidden(cmsKey));
+  if (hidden && !cms?.editMode) return null;
+  return (
+    <button
+      type="button"
+      role="radio"
+      aria-checked={selected}
+      onClick={onSelect}
+      className={`${choice} ${selected ? "border-primary bg-primary text-white" : "bg-white text-foreground"} ${hidden ? "opacity-40" : ""}`}
+    >
+      <EditableText cmsKey={cmsKey} value={label} label="Auswahl" as="span" />
+    </button>
+  );
+}
+
 export function UsaClassicFit() {
+  const cms = useCmsOptional();
   const [grade, setGrade] = useState<Grade | null>(null);
   const [duration, setDuration] = useState<Duration | null>(null);
   const [focus, setFocus] = useState<Focus | null>(null);
   const ready = grade && duration && focus;
+  const sectionHidden = classicFitSectionHidden(cms?.overrides.studio.hiddenFields) || Boolean(cms?.isFieldHidden("classic.fit.title"));
+
+  if (sectionHidden && !cms?.editMode) return null;
 
   return (
-    <section className="mt-14" aria-label="Drei Schritte">
+    <section className={`mt-14 ${sectionHidden ? "opacity-40" : ""}`} aria-label="Drei Schritte">
       <EditableText cmsKey="classic.fit.title" value="Drei Schritte" label="USA Classic Check Titel" as="h2" className="font-display text-3xl font-medium leading-tight tracking-[-0.03em]" />
       <EditableText cmsKey="classic.fit.lead" value="Klasse, Dauer und Fokus. Das Ergebnis sagt, warum USA Classic passt und wann das Gespräch beginnen sollte." label="USA Classic Check Text" as="p" multiline className="mt-3 max-w-2xl text-sm leading-relaxed" />
 
       <div className="mt-6 space-y-5">
         <fieldset className="min-w-0 border-0 p-0">
-          <legend className="text-sm font-medium">1 · Klassenstufe</legend>
+          <legend className="text-sm font-medium">
+            <EditableText cmsKey="classic.fit.gradeLegend" value="1 · Klassenstufe" label="USA Classic Klassenstufe" as="span" />
+          </legend>
           <div className="mt-2 grid grid-cols-1 gap-2 min-[390px]:grid-cols-3" role="radiogroup">
             {grades.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                role="radio"
-                aria-checked={grade === item.id}
-                onClick={() => setGrade(item.id)}
-                className={`${choice} ${grade === item.id ? "border-primary bg-primary text-white" : "bg-white text-foreground"}`}
-              >
-                <EditableText cmsKey={`classic.fit.${item.id}`} value={item.label} label="Auswahl" as="span" />
-              </button>
+              <FitChoice key={item.id} cmsKey={`classic.fit.${item.id}`} label={item.label} selected={grade === item.id} onSelect={() => setGrade(item.id)} />
             ))}
           </div>
         </fieldset>
 
         <fieldset className="min-w-0 border-0 p-0">
-          <legend className="text-sm font-medium">2 · Dauer</legend>
+          <legend className="text-sm font-medium">
+            <EditableText cmsKey="classic.fit.durationLegend" value="2 · Dauer" label="USA Classic Dauer" as="span" />
+          </legend>
           <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2" role="radiogroup">
             {durations.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                role="radio"
-                aria-checked={duration === item.id}
-                onClick={() => setDuration(item.id)}
-                className={`${choice} ${duration === item.id ? "border-primary bg-primary text-white" : "bg-white text-foreground"}`}
-              >
-                <EditableText cmsKey={`classic.fit.${item.id}`} value={item.label} label="Auswahl" as="span" />
-              </button>
+              <FitChoice key={item.id} cmsKey={`classic.fit.${item.id}`} label={item.label} selected={duration === item.id} onSelect={() => setDuration(item.id)} />
             ))}
           </div>
         </fieldset>
 
         <fieldset className="min-w-0 border-0 p-0">
-          <legend className="text-sm font-medium">3 · Fokus</legend>
+          <legend className="text-sm font-medium">
+            <EditableText cmsKey="classic.fit.focusLegend" value="3 · Fokus" label="USA Classic Fokus" as="span" />
+          </legend>
           <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-3" role="radiogroup">
             {focuses.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                role="radio"
-                aria-checked={focus === item.id}
-                onClick={() => setFocus(item.id)}
-                className={`${choice} ${focus === item.id ? "border-primary bg-primary text-white" : "bg-white text-foreground"}`}
-              >
-                <EditableText cmsKey={`classic.fit.${item.id}`} value={item.label} label="Auswahl" as="span" />
-              </button>
+              <FitChoice key={item.id} cmsKey={`classic.fit.${item.id}`} label={item.label} selected={focus === item.id} onSelect={() => setFocus(item.id)} />
             ))}
           </div>
         </fieldset>
@@ -141,8 +153,14 @@ export function UsaClassicFit() {
               <ArrowRight className="size-4 transition-transform duration-200 ease-out group-hover:translate-x-1 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0" aria-hidden />
             </Link>
           </div>
-        ) : (
-          <p className="text-sm leading-relaxed">Wähle Klassenstufe, Dauer und Fokus. Danach steht hier, warum USA Classic passt und wann du starten solltest.</p>
+        ) : cms?.isFieldHidden("classic.fit.empty") && !cms.editMode ? null : (
+          <EditableText
+            cmsKey="classic.fit.empty"
+            value="Wähle Klassenstufe, Dauer und Fokus. Danach steht hier, warum USA Classic passt und wann du starten solltest."
+            label="USA Classic Check leer"
+            as="p"
+            className="text-sm leading-relaxed"
+          />
         )}
       </div>
     </section>

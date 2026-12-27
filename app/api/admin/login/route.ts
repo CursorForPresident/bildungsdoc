@@ -18,6 +18,9 @@ import {
 } from "@/lib/cms/auth";
 import { rememberHit } from "@/lib/durable-json";
 
+
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 export async function GET() {
   return NextResponse.json({ ok: false, error: "Nicht angemeldet." }, { status: 401 });
 }
