@@ -1,0 +1,88 @@
+[
+  {
+    "name": "overrides.json",
+    "public": {
+      "bytes": 32500,
+      "updatedAt": "2026-12-23T10:52:05.446Z",
+      "texts": 209,
+      "styles": 1,
+      "images": 20,
+      "hidden": null
+    },
+    "private": {
+      "error": "Vercel Blob: Failed to fetch blob: 400 Bad Request"
+    },
+    "sealedTried": false
+  },
+  {
+    "name": "overrides-prev.json",
+    "public": null,
+    "private": {
+      "error": "Vercel Blob: Failed to fetch blob: 400 Bad Request"
+    },
+    "sealedTried": false
+  },
+  {
+    "name": "overrides-draft.json",
+    "public": null,
+    "private": {
+      "error": "Vercel Blob: Failed to fetch blob: 400 Bad Request"
+    },
+    "sealedTried": false
+  },
+  {
+    "name": "faqs-extra.json",
+    "public": {
+      "bytes": 1518,
+      "updatedAt": null,
+      "texts": null,
+      "styles": null,
+      "images": null,
+      "hidden": null
+    },
+    "private": {
+      "error": "Vercel Blob: Failed to fetch blob: 400 Bad Request"
+    },
+    "sealedTried": false
+  },
+  {
+    "name": "faqs-hidden.json",
+    "public": null,
+    "private": {
+      "error": "Vercel Blob: Failed to fetch blob: 400 Bad Request"
+    },
+    "sealedTried": false
+  },
+  {
+    "name": "snapshots.json",
+    "public": null,
+    "private": {
+      "error": "Vercel Blob: Failed to fetch blob: 400 Bad Request"
+    },
+    "sealedTried": false
+  },
+  {
+    "name": "revisions.json",
+    "public": null,
+    "private": {
+      "error": "Vercel Blob: Failed to fetch blob: 400 Bad Request"
+    },
+    "sealedTried": false
+  },
+  {
+    "name": "cms-lock.json",
+    "public": null,
+    "private": {
+      "error": "Vercel Blob: Failed to fetch blob: 400 Bad Request"
+    },
+    "sealedTried": false
+  },
+  {
+    "name": "cms-redirects.json",
+    "public": null,
+    "private": {
+      "error": "Vercel Blob: Failed to fetch blob: 400 Bad Request"
+    },
+    "sealedTried": false
+  }
+]

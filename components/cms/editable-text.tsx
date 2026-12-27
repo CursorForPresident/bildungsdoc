@@ -4,7 +4,6 @@ import dynamic from "next/dynamic";
 import { useCmsOptional } from "@/components/cms/content-provider";
 import { useResolvedCmsStyle } from "@/components/cms/use-resolved-style";
 import { hasSpacing, styleToCss } from "@/lib/cms/styles";
-import { collapseSoftBreaks } from "@/lib/cms/public-safe";
 
 const FieldShell = dynamic(() => import("@/components/cms/field-shell").then((mod) => mod.FieldShell), { ssr: false });
 
@@ -38,7 +37,7 @@ export function EditableText({
   if (!cms?.editMode) {
     return (
       <Tag className={className} style={style} {...spaceAttr}>
-        {collapseSoftBreaks(shown)}
+        {shown}
       </Tag>
     );
   }

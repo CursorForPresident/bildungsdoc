@@ -48,17 +48,8 @@ export function publicImageSrc(override: string | undefined, fallback: string) {
   return fallback;
 }
 
-export function collapseSoftBreaks(value: string) {
-  return value
-    .replace(/\r\n/g, "\n")
-    .replace(/<br\s*\/?>/gi, "\n")
-    .replace(/[^\S\n]+\n/g, "\n")
-    .replace(/\n{3,}/g, "\n\n")
-    .replace(/([^\n])\n(?!\n)/g, "$1 ");
-}
-
 export function fixPublicCopy(value: string) {
-  return collapseSoftBreaks(value.replace(/Peroenlichkeit/g, "Persönlichkeit").replace(/wp-content\/uploads\/[^"'\\\s]*/gi, ""));
+  return value.replace(/Peroenlichkeit/g, "Persönlichkeit").replace(/wp-content\/uploads\/[^"'\\\s]*/gi, "");
 }
 
 export function publicText(override: string | undefined, fallback: string) {

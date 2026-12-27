@@ -1,0 +1,28 @@
+{
+  "createdAt": "2026-12-27T18:14:10.781604+00:00",
+  "purpose": "Emergency backup before rollback on 2026-12-27",
+  "live": {
+    "url": "https://bildungsdoc.vercel.app",
+    "deploymentId": "dpl_6XzaHrCUSYWTPJC5eV4gV1p4Hpsh",
+    "commit": "0ffaadad1f260183682231681dd594d870b59d6b",
+    "readyAtUtc": "2026-12-27T11:22:59.837Z"
+  },
+  "noon": {
+    "deploymentId": "dpl_348C8JUYA7WU4TNBkTgKtqVHwmVR",
+    "commit": "3cca904ca7f44065ffd4505d03602da281848bea",
+    "branch": "cursor/cms-save-persist-cd4e",
+    "readyAtUtc": "2026-12-27T10:49:35.887Z"
+  },
+  "gitTag": "backup/before-rollback-2026-12-27",
+  "repoOverridesUpdatedAt": "2026-12-17T17:40:19.318Z",
+  "publicBlobOverridesUpdatedAt": "2026-12-23T10:52:05.446Z",
+  "servedOverridesUpdatedAt": "2026-12-27T10:29:02.637Z",
+  "notes": [
+    "Saves/ was not present in the workspace or git checkout.",
+    "data/faqs-extra.json was not present in the git checkout; public blob copy was saved.",
+    "Private blob reads returned 400; sealed CMS copies live under bildungsdoc/inbox hashes.",
+    "ADMIN_SESSION_SECRET is a sensitive Vercel env and could not be decrypted, so sealed payloads were stored only as hashes.",
+    "Inbox/contact blobs were hashed and not kept as plaintext backups in git.",
+    "No secrets are stored in this folder."
+  ]
+}

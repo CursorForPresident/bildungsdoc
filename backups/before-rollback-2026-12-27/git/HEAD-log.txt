@@ -1,0 +1,24 @@
+commit 0ffaadad1f260183682231681dd594d870b59d6b
+Author:     CursorForPresident <leonard.kapuschinski.wichtig@proton.me>
+AuthorDate: Sun Dec 27 12:22:16 2026 +0100
+Commit:     GitHub <noreply@github.com>
+CommitDate: Sun Dec 27 12:22:16 2026 +0100
+
+    Horst-Meldungen vom 27.12. beheben (#2)
+    
+    * CMS-Speichern und Loeschen dauerhaft machen.
+    
+    Blob-Reads umgehen den CDN-Cache, der neueste Snapshot gewinnt, Loeschungen bleiben als hiddenFields erhalten und parallele Saves ueberschreiben keinen neueren Stand.
+    
+    Co-authored-by: CursorForPresident <CursorForPresident@users.noreply.github.com>
+    
+    * Horst-Meldungen vom 27.12. im CMS und auf den Programmseiten beheben.
+    
+    Speichern bleibt an Euro-Hinweisen nicht mehr haengen, geloeschte Textbuttons kommen nicht zurueck, und die oeffentliche Seite zeigt nur einen Nach-oben-Pfeil links.
+    
+    Co-authored-by: CursorForPresident <CursorForPresident@users.noreply.github.com>
+    
+    ---------
+    
+    Co-authored-by: Cursor Agent <cursoragent@cursor.com>
+    Co-authored-by: CursorForPresident <CursorForPresident@users.noreply.github.com>
