@@ -1,6 +1,5 @@
 import type { CmsOverrides } from "@/lib/cms/overrides";
 import { collectUnapprovedEmbeds } from "@/lib/cms/gdpr";
-import { containsEuroAmount } from "@/lib/cms/public-safe";
 
 export type PreflightIssue = {
   level: "error" | "warn";
@@ -21,7 +20,6 @@ export function runPreflight(overrides: CmsOverrides, live?: { h1Count?: number;
 
   for (const [key, value] of Object.entries(overrides.texts)) {
     if (!value.trim()) issues.push({ level: "warn", text: `Leeres Textfeld: ${key}` });
-    if (containsEuroAmount(value)) issues.push({ level: "error", text: `Euro-Betrag in ${key} ist nicht erlaubt.` });
     if (issues.length > 24) break;
   }
 
