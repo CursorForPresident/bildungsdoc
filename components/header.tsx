@@ -163,6 +163,8 @@ export function Header({ overlay = false }: { overlay?: boolean }) {
       .map((page) => ({ label: page.title, href: `/${page.slug}` })),
   ];
   const brandName = cms?.text("brand.name", brand.name) ?? brand.name;
+  const logoSrc = cms?.image("brand.logo", brand.logo.src) ?? brand.logo.src;
+  const logoAlt = brand.logo.alt;
   const booking = cms?.text("nav.cta", bookingLabel) ?? bookingLabel;
 
   useEffect(() => {
@@ -191,7 +193,7 @@ export function Header({ overlay = false }: { overlay?: boolean }) {
     >
       <div className="mx-auto flex h-16 max-w-[90rem] items-center justify-between gap-2 px-3 min-[1200px]:gap-2 min-[1200px]:px-3 min-[1440px]:gap-3 min-[1440px]:px-6">
         <Link href="/" className="flex min-h-11 shrink-0 items-center gap-2" onClick={() => setOpen(false)}>
-          <img src={brand.logo.src} alt={brand.logo.alt} width={32} height={32} className="h-8 w-8 rounded-full bg-white object-contain" />
+          <img src={logoSrc} alt={logoAlt} width={32} height={32} className="h-8 w-8 rounded-full bg-white object-contain" />
           <span className="text-[1.02rem] font-medium tracking-tight">{brandName}</span>
         </Link>
 
