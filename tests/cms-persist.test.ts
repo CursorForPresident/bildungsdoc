@@ -48,6 +48,13 @@ describe("CMS newest snapshot selection", () => {
     const picked = pickNewestCmsValue([stale, current]);
     assert.equal(picked?.texts.price, "350 €");
   });
+
+  it("does not let an unstamped older copy hide a stamped newer snapshot", () => {
+    const unstamped = { texts: { title: "alt" } };
+    const stamped = { updatedAt: "2026-12-27T10:42:00.000Z", texts: { title: "mittag" } };
+    const picked = pickNewestCmsValue([unstamped, stamped]);
+    assert.equal(picked?.texts.title, "mittag");
+  });
 });
 
 describe("CMS stale save protection", () => {

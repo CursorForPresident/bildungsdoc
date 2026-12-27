@@ -6,7 +6,10 @@
     "build": "next build",
     "dev": "next dev",
     "lint": "eslint .",
-    "start": "next start"
+    "start": "next start",
+    "test": "npx --yes tsx --test tests/cms-persist.test.ts tests/pre-deploy-backup.test.ts",
+    "backup:cms": "node scripts/pre-deploy-backup.mjs",
+    "predeploy": "node scripts/pre-deploy-backup.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.10.0",

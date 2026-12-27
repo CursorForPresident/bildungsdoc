@@ -44,6 +44,8 @@ AGENTS.md
 # local backups and unpublished CMS test data
 Saves
 Saves/**
+backups
+backups/**
 .next-audit
 .next-verify
 data/blog-index.json

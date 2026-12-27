@@ -37,6 +37,10 @@ export function pickNewestCmsValue<T>(candidates: Array<T | null | undefined>): 
     if (stamp && (!bestStamp || stamp > bestStamp)) {
       best = candidate;
       bestStamp = stamp;
+      continue;
+    }
+    if (!bestStamp && !stamp) {
+      best = candidate;
     }
   }
   return best;

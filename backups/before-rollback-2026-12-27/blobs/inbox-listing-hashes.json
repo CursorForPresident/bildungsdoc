@@ -1,0 +1,52 @@
+[
+  {
+    "file": "bildungsdoc__inbox__8e1c43447e2c145798c541e2f2363042bfcd679d.json",
+    "bytes": 73414,
+    "sha256": "202ccc9ae9284d86931731a46c73fd57923a53c92c3b82f02830472d40b2dde6"
+  },
+  {
+    "file": "bildungsdoc__inbox__4c160fefc14db3a20974d0e1c4c8f3edf0107612.json",
+    "bytes": 5125430,
+    "sha256": "2fb53312a8a6b8825747ca568df3c18d476c7811a3b4ac8fb81d2c77ddd9dc3f"
+  },
+  {
+    "file": "bildungsdoc__inbox__99af5a047afbe859bb0eede94fa92277c97ad82d.json",
+    "bytes": 414,
+    "sha256": "b5439760cc3702c44f3e54d1a85426c5ec4fe4efcee3ccbaa233f3ccf66992f8"
+  },
+  {
+    "file": "bildungsdoc__inbox__7f91a970b784c56ef714ebdaf7135cfabd129819.json",
+    "bytes": 234,
+    "sha256": "da7e184ca090cac4b4eb3c25261bc9c19ec482faf455d8d979c06f8ebc381185"
+  },
+  {
+    "file": "bildungsdoc__inbox__a046b74b3f1e709e7f00576fdcb8aa4e139227d0.json",
+    "bytes": 73418,
+    "sha256": "9d9393baa6934fb5e2a82cebfcfb3e846b68efa4c8222053639950575ecf359a"
+  },
+  {
+    "file": "bildungsdoc__inbox__6079683e4b5e78765c6250880538481176365b4d.json",
+    "bytes": 98,
+    "sha256": "7201dde25501b46dbee0436a7465ea2db05b60e3da9236f9d785b2945bee251c"
+  },
+  {
+    "file": "bildungsdoc__inbox__060b589db507412208adb889ddb93551085fd862.json",
+    "bytes": 73418,
+    "sha256": "5273c5f8085ca16cbeb84c7ea4339fc585f132bd15979f8e51bcf0b1921980fe"
+  },
+  {
+    "file": "bildungsdoc__inbox__bffb4dddbfe14df581c11164361c6fdeaa423e05.json",
+    "bytes": 6722690,
+    "sha256": "f9d92c1ea644986ab474d2900abb26dcd4604a209c42f21fc608774e8647964f"
+  },
+  {
+    "file": "bildungsdoc__inbox__238e4e9f401274e2cf99c3cb8e0633c12b906b46.json",
+    "bytes": 73418,
+    "sha256": "b49d9fffa61405cb8179f15bd2e3275e4e293d35be782ecfc3dfb2976285f9f1"
+  },
+  {
+    "file": "bildungsdoc__inbox__71b2c6c088d99ec758b70494d304434cb67bdf95.json",
+    "bytes": 5150670,
+    "sha256": "c8f59b2262a9c066f5998bf877e785d6be2347520b37109b12c343d27999b273"
+  }
+]

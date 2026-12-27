@@ -43,4 +43,8 @@ next-env.d.ts
 /data/blog-posts/
 /.next-audit/
 /.next-verify/
+/backups/pre-deploy-*/
+/backups/**/html/
+/backups/**/blobs/bildungsdoc__inbox*
+/backups/**/blobs/bildungsdoc__guard-*
 

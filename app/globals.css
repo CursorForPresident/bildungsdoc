@@ -137,7 +137,7 @@
     overflow-x: clip;
     font-size: 1.0625rem;
     line-height: 1.6;
-    text-wrap: wrap;
+    text-wrap: pretty;
   }
 
   @media (max-width: 767px) {
@@ -820,52 +820,6 @@ html[data-scroll-fast="true"] main {
 
 .snap-gallery > * {
   scroll-snap-align: start;
-}
-
-.back-to-top {
-  position: fixed;
-  left: max(0.85rem, env(safe-area-inset-left));
-  bottom: calc(4.4rem + env(safe-area-inset-bottom));
-  z-index: 45;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  border: 1px solid rgba(10, 10, 10, 0.28);
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.96);
-  color: #0a0a0a;
-  box-shadow: 0 10px 28px rgb(0 0 0 / 0.16);
-}
-
-.back-to-top:focus-visible {
-  outline: 2px solid #0a0a0a;
-  outline-offset: 3px;
-}
-
-html[data-admin-bar="true"] .back-to-top {
-  bottom: calc(7.25rem + env(safe-area-inset-bottom));
-}
-
-html[data-mobile-nav="open"] .back-to-top {
-  display: none;
-}
-
-@media (max-width: 1023px) {
-  .program-landscape,
-  .program-landscape [data-cms-key] {
-    aspect-ratio: 16 / 9;
-    width: 100% !important;
-    height: auto !important;
-    max-height: none !important;
-  }
-
-  .program-landscape img {
-    object-fit: cover;
-    width: 100%;
-    height: 100%;
-  }
 }
 
 .booking-fab-safe {
