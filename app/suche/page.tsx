@@ -9,6 +9,7 @@ import { readPublicFaqs } from "@/lib/faq-store";
 import { programs } from "@/lib/site-content";
 
 export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 export const metadata: Metadata = {
   title: "Suche",

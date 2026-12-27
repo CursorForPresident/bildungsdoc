@@ -10,6 +10,9 @@ import { publicPageMetadata } from "@/lib/page-meta";
 import { photos } from "@/lib/photos";
 import { groupLabels, programs, type ProgramGroup } from "@/lib/site-content";
 
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+
 const relatedPhotos: Record<string, (typeof photos)[keyof typeof photos]> = {
   "/au-pair": photos.counseling,
   "/abenteuerreisen": photos.hikers,

@@ -4,6 +4,8 @@ import { eventsToCsv, eventsToIcs, parseEventsCsv, parseEventsIcs, sanitizeEvent
 import { readOverrides } from "@/lib/cms/store";
 
 export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 export async function GET(request: Request) {
   const denied = await requireAdminSession();

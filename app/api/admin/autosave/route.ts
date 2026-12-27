@@ -4,6 +4,9 @@ import { requireAdminMutation, requireAdminSession } from "@/lib/cms/guard";
 import { sanitizeOverrides, writeDraftOverrides } from "@/lib/cms/store";
 import { ReadonlyStoreError, STORE_READONLY_MESSAGE } from "@/lib/durable-json";
 
+
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 export async function GET() {
   const denied = await requireAdminSession();
   if (denied) return denied;

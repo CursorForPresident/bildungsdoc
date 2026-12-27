@@ -1,4 +1,6 @@
 import { revalidatePath } from "next/cache";
+import { revalidateCms } from "@/lib/cms/revalidate-cms";
+import { readOverrides } from "@/lib/cms/store";
 import { NextResponse } from "next/server";
 import { CSRF_COOKIE, assertSameOrigin, isAdminAuthenticated, verifyCsrf } from "@/lib/cms/auth";
 import { ReadonlyStoreError, STORE_READONLY_MESSAGE } from "@/lib/durable-json";
@@ -14,6 +16,8 @@ import {
 } from "@/lib/faq-store";
 
 export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 async function authorized(request: Request) {
   if (!(await isAdminAuthenticated())) {
@@ -34,7 +38,7 @@ export async function GET() {
     return NextResponse.json({ ok: false, error: "Nicht angemeldet." }, { status: 401 });
   }
   const faqs = await readAdminFaqs();
-  return NextResponse.json({ ok: true, faqs });
+  return NextResponse.json({ ok: true, faqs }, { headers: { "Cache-Control": "no-store" } });
 }
 
 export async function POST(request: Request) {
@@ -96,7 +100,8 @@ export async function POST(request: Request) {
       if (!saved) return NextResponse.json({ ok: false, error: "Frage und Antwort sind zu kurz oder die Kategorie fehlt." }, { status: 400 });
     }
     revalidatePath("/faq");
-    return NextResponse.json({ ok: true, faqs: await readAdminFaqs(), deleted });
+    revalidateCms(await readOverrides());
+    return NextResponse.json({ ok: true, faqs: await readAdminFaqs(), deleted }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     if (error instanceof ReadonlyStoreError) {
       return NextResponse.json({ ok: false, error: STORE_READONLY_MESSAGE }, { status: 503 });
