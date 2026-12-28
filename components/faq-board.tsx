@@ -5,6 +5,7 @@ import { Search } from "lucide-react";
 import { EditableText } from "@/components/cms/editable-text";
 import { Fold } from "@/components/fold";
 import { categoryLabel, faqCategories, type FaqCategoryId, type PublicFaq } from "@/lib/faq-categories";
+import { useCmsOptional } from "@/components/cms/content-provider";
 
 const chip = (active: boolean) =>
   `inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-full border px-3 text-sm transition duration-200 ease-out ${
@@ -12,6 +13,7 @@ const chip = (active: boolean) =>
   }`;
 
 export function FaqBoard({ faqs }: { faqs: PublicFaq[] }) {
+  const cms = useCmsOptional();
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<FaqCategoryId | "alle">("alle");
   const searching = query.trim().length > 0;
@@ -19,11 +21,12 @@ export function FaqBoard({ faqs }: { faqs: PublicFaq[] }) {
   const questions = useMemo(() => {
     const needle = query.trim().toLowerCase();
     return faqs.filter((item) => {
+      if (!cms?.editMode && cms?.isFieldHidden(`faq.item.${item.id}.q`)) return false;
       if (!searching && category !== "alle" && item.category !== category) return false;
       if (!needle) return true;
       return `${item.question} ${item.answer} ${categoryLabel(item.category)}`.toLowerCase().includes(needle);
     });
-  }, [category, faqs, query, searching]);
+  }, [category, cms, faqs, query, searching]);
 
   return (
     <div className="mt-8 text-foreground">

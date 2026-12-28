@@ -1,6 +1,7 @@
 import { EditableText } from "@/components/cms/editable-text";
 import { Fold } from "@/components/fold";
 import { readPublicFaqs } from "@/lib/faq-store";
+import { readOverrides } from "@/lib/cms/store";
 import type { FaqCategoryId } from "@/lib/faq-categories";
 
 const categoryBySlug: Record<string, FaqCategoryId> = {
@@ -19,9 +20,11 @@ const categoryBySlug: Record<string, FaqCategoryId> = {
 
 export async function ProgramQuestions({ slug }: { slug: string }) {
   const category = categoryBySlug[slug] ?? "allgemein";
-  const faqs = await readPublicFaqs();
-  const preferred = faqs.filter((item) => item.category === category);
-  const fallback = faqs.filter((item) => item.category === "allgemein" || item.category === "schueleraustausch");
+  const [faqs, overrides] = await Promise.all([readPublicFaqs(), readOverrides()]);
+  const hidden = new Set(overrides.studio.hiddenFields ?? []);
+  const visibleFaqs = faqs.filter((item) => !hidden.has(`faq.item.${item.id}.q`));
+  const preferred = visibleFaqs.filter((item) => item.category === category);
+  const fallback = visibleFaqs.filter((item) => item.category === "allgemein" || item.category === "schueleraustausch");
   const seen = new Set<string>();
   const items = [...preferred, ...fallback]
     .filter((item) => {

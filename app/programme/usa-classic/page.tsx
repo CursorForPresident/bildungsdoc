@@ -7,7 +7,8 @@ import { PageFrame } from "@/components/page-frame";
 import { ProgramInquiry } from "@/components/program-inquiry";
 import { RevealGroup, RevealItem } from "@/components/reveal";
 import { UsaClassicFaq } from "@/components/usa-classic-faq";
-import { UsaClassicFit } from "@/components/usa-classic-fit";
+import { UsaClassicFacts } from "@/components/usa-classic-facts";
+import { UsaClassicFitSection } from "@/components/usa-classic-fit-section";
 import { faqs } from "@/lib/faqs100";
 import { photos } from "@/lib/photos";
 
@@ -39,13 +40,6 @@ const faqLd = {
       acceptedAnswer: { "@type": "Answer", text: `${item.answer} ${item.praxis}` },
     })),
 };
-
-const facts = [
-  { label: "Alter", value: "15–17 Jahre" },
-  { label: "Dauer", value: "Term, Semester oder Schuljahr" },
-  { label: "Ort", value: "Landesweit wählt die Gastfamilie" },
-  { label: "Beratung", value: "Dresden & online, Hotline rund um die Uhr" },
-];
 
 const arrow =
   "size-4 transition-transform duration-200 ease-out group-hover:translate-x-1 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0";
@@ -349,36 +343,9 @@ export default function UsaClassicPage() {
           </RevealItem>
         </RevealGroup>
 
-        <RevealGroup>
-          <RevealItem index={0}>
-            <UsaClassicFit />
-          </RevealItem>
-        </RevealGroup>
+        <UsaClassicFitSection />
 
-        <RevealGroup>
-          <RevealItem index={0}>
-        <ul className="mt-8 grid grid-cols-2 gap-3 lg:grid-cols-4">
-          {facts.map((fact, index) => (
-            <li key={fact.label} className="rounded-3xl border border-border p-4 shadow-sm">
-              <EditableText
-                cmsKey={`classic.fact.${index}.label`}
-                value={fact.label}
-                label={`USA Classic Fakt ${index + 1} Label`}
-                as="p"
-                className="text-xs tracking-[0.12em] text-muted-foreground"
-              />
-              <EditableText
-                cmsKey={`classic.fact.${index}.value`}
-                value={fact.value}
-                label={`USA Classic Fakt ${index + 1} Wert`}
-                as="p"
-                className="mt-2 text-sm font-medium leading-snug"
-              />
-            </li>
-          ))}
-        </ul>
-          </RevealItem>
-        </RevealGroup>
+        <UsaClassicFacts />
 
         <RevealGroup className="mt-14">
           <RevealItem index={0}>

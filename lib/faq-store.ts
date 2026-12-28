@@ -3,9 +3,10 @@ import { containsEuroAmount } from "@/lib/cms/public-safe";
 import { unwrapCmsList } from "@/lib/cms/cms-persist";
 import { readCmsJson, writeCmsJson } from "@/lib/durable-json";
 import { isFaqCategory, isPlaceholderFaq, limitFaqsPerTopic, seedFaqs, type FaqCategoryId, type PublicFaq } from "@/lib/faq-categories";
+import { mergeFaqRecords } from "@/lib/faq-merge";
 
 type StoredFaq = { id: string; category: FaqCategoryId; question: string; answer: string };
-type HiddenFaq = { questions: string[]; praxis: string[] };
+type HiddenFaq = { questions: string[]; praxis: string[]; extra: string[] };
 
 function clean(value: unknown, max: number) {
   if (typeof value !== "string") return "";
@@ -43,22 +44,21 @@ async function readHidden(): Promise<HiddenFaq> {
   const parsed = await readCmsJson<Partial<HiddenFaq>>("faqs-hidden.json");
   const questions = Array.isArray(parsed?.questions) ? parsed.questions.map((item) => clean(item, 40)).filter(Boolean) : [];
   const praxis = Array.isArray(parsed?.praxis) ? parsed.praxis.map((item) => clean(item, 40)).filter(Boolean) : [];
-  return { questions, praxis };
+  const extra = Array.isArray(parsed?.extra) ? parsed.extra.map((item) => clean(item, 40)).filter(Boolean) : [];
+  return { questions, praxis, extra };
 }
 
 async function readFaqPool(): Promise<PublicFaq[]> {
   const [extra, hidden] = await Promise.all([readExtra(), readHidden()]);
-  const hiddenQuestions = new Set(hidden.questions);
-  const hiddenPraxis = new Set(hidden.praxis);
-  const seeded = seedFaqs()
-    .filter((item) => !hiddenQuestions.has(item.id))
-    .map((item) => (hiddenPraxis.has(item.id) ? { ...item, praxis: undefined } : item));
-  return uniqueQuestions([
-    ...seeded,
-    ...extra
-      .filter((item) => !containsEuroAmount(`${item.question} ${item.answer}`))
-      .map((item) => ({ ...item, topic: item.category, source: "ergaenzung" as const })),
-  ]).filter((item) => !/CMS Pruefung FAQ/i.test(item.question) && !isPlaceholderFaq(item.question));
+  return uniqueQuestions(
+    mergeFaqRecords({
+      seeded: seedFaqs(),
+      extra: extra.filter((item) => !containsEuroAmount(`${item.question} ${item.answer}`)),
+      hiddenQuestions: hidden.questions,
+      hiddenPraxis: hidden.praxis,
+      deletedExtraIds: hidden.extra,
+    }),
+  ).filter((item) => !/CMS Pruefung FAQ/i.test(item.question) && !isPlaceholderFaq(item.question));
 }
 
 export async function readPublicFaqs(): Promise<PublicFaq[]> {
@@ -112,6 +112,9 @@ export async function deleteExtraFaq(id: string) {
     "faqs-extra.json",
     extra.filter((item) => item.id !== id),
   );
+  const hidden = await readHidden();
+  if (!hidden.extra.includes(id)) hidden.extra.push(id);
+  await writeCmsJson("faqs-hidden.json", hidden);
   return removed;
 }
 
@@ -120,6 +123,9 @@ export async function restoreExtraFaq(input: { id?: unknown; category?: unknown;
   if (!item) return null;
   if (containsEuroAmount(`${item.question} ${item.answer}`)) return null;
   const extra = await readExtra();
+  const hidden = await readHidden();
+  hidden.extra = hidden.extra.filter((entry) => entry !== item.id);
+  await writeCmsJson("faqs-hidden.json", hidden);
   if (extra.some((entry) => entry.id === item.id)) return item;
   await writeCmsJson("faqs-extra.json", [item, ...extra].slice(0, 200));
   return item;
