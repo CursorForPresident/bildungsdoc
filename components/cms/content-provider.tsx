@@ -16,7 +16,7 @@ import { isPreviewMode, type PreviewMode } from "@/lib/cms/preview-mode";
 import { firstMappedStyle, firstMappedValue, keysWithAlias, writeAliasedStyle, writeAliasedValue } from "@/lib/cms/image-aliases";
 import { newStudioId, trashExpiry } from "@/lib/cms/studio";
 import { pageIdFromPath } from "@/lib/cms/page-blocks";
-import { saveBaseUpdatedAt } from "@/lib/cms/cms-persist";
+import { saveBaseUpdatedAt, shouldApplyIncomingOverrides } from "@/lib/cms/cms-persist";
 
 const EDIT_FLAG = "bd_cms_edit";
 const FOCUS_FLAG = "bd_cms_focus";
@@ -235,8 +235,7 @@ export function ContentProvider({
         const next = normalizeOverrides(content.overrides);
         setDraft(content.draft ? normalizeOverrides(content.draft) : null);
         const incomingAt = next.updatedAt ?? "";
-        const stale = Boolean(lastSavedAt.current && incomingAt && incomingAt < lastSavedAt.current);
-        if (!dirtyRef.current && !stale) {
+        if (!dirtyRef.current && shouldApplyIncomingOverrides(lastSavedAt.current, incomingAt)) {
           setOverridesState(next);
           setBaseline(next);
           setPast([]);
@@ -281,7 +280,7 @@ export function ContentProvider({
     if (!initialOverrides || dirtyRef.current) return;
     const next = normalizeOverrides(initialOverrides);
     const incomingAt = next.updatedAt ?? "";
-    if (lastSavedAt.current && incomingAt && incomingAt < lastSavedAt.current) return;
+    if (!shouldApplyIncomingOverrides(lastSavedAt.current, incomingAt)) return;
     setOverridesState(next);
     setBaseline(next);
     if (incomingAt) lastSavedAt.current = incomingAt;

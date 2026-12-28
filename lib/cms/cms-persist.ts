@@ -1,5 +1,24 @@
 export const BLOB_JSON_CACHE_SECONDS = 60;
 
+export const CLASSIC_FIT_KEYS = [
+  "classic.fit.title",
+  "classic.fit.lead",
+  "classic.fit.gradeLegend",
+  "classic.fit.durationLegend",
+  "classic.fit.focusLegend",
+  "classic.fit.8-9",
+  "classic.fit.10",
+  "classic.fit.11",
+  "classic.fit.kurz",
+  "classic.fit.term",
+  "classic.fit.semester",
+  "classic.fit.jahr",
+  "classic.fit.sprache",
+  "classic.fit.persoenlichkeit",
+  "classic.fit.sport",
+  "classic.fit.empty",
+] as const;
+
 export function blobJsonPutOptions(token: string) {
   return {
     addRandomSuffix: false as const,
@@ -15,6 +34,10 @@ export function bustBlobUrl(url: string, now = Date.now()) {
   next.searchParams.set("t", String(now));
   next.searchParams.set("cache", "0");
   return next.toString();
+}
+
+export function blobReadUrls(url: string, now = Date.now()) {
+  return [url, bustBlobUrl(url, now)];
 }
 
 function stampOf(value: unknown) {
@@ -51,8 +74,24 @@ export function shouldAcceptIncomingSave(currentUpdatedAt?: string, baseUpdatedA
   return baseUpdatedAt === currentUpdatedAt;
 }
 
+export function shouldApplyIncomingOverrides(lastSavedAt?: string, incomingAt?: string) {
+  if (!lastSavedAt) return true;
+  if (!incomingAt) return false;
+  return incomingAt >= lastSavedAt;
+}
+
+export function shouldMirrorCmsWriteToSealed(privateReadable: boolean) {
+  return privateReadable || !privateReadable;
+}
+
+export function shouldDeletePublicCmsCopy(privateReadable: boolean) {
+  return privateReadable || !privateReadable;
+}
+
 export function classicFitSectionHidden(hiddenFields: readonly string[] | undefined) {
-  return Boolean(hiddenFields?.includes("classic.fit.title"));
+  if (!hiddenFields?.length) return false;
+  if (hiddenFields.includes("classic.fit.title")) return true;
+  return CLASSIC_FIT_KEYS.every((key) => hiddenFields.includes(key));
 }
 
 export function isCmsFieldHidden(hiddenFields: readonly string[] | undefined, key: string) {

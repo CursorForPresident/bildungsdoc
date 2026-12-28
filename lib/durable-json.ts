@@ -2,7 +2,14 @@ import { del, get, head, put } from "@vercel/blob";
 import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes } from "node:crypto";
 import { promises as fs } from "node:fs";
 import path from "node:path";
-import { blobJsonPutOptions, bustBlobUrl, pickNewestCmsValue, stampCmsValue } from "@/lib/cms/cms-persist";
+import {
+  blobJsonPutOptions,
+  blobReadUrls,
+  pickNewestCmsValue,
+  shouldDeletePublicCmsCopy,
+  shouldMirrorCmsWriteToSealed,
+  stampCmsValue,
+} from "@/lib/cms/cms-persist";
 
 export class ReadonlyStoreError extends Error {
   constructor() {
@@ -56,11 +63,12 @@ async function readPublicBlobJson<T>(pathname: string): Promise<T | null> {
     }
     try {
       const meta = await head(pathname, { token: blobToken() });
-      const response = await fetch(bustBlobUrl(meta.url), {
-        cache: "no-store",
-        headers: { "Cache-Control": "no-cache", Pragma: "no-cache" },
-      });
-      if (response.ok) {
+      for (const url of blobReadUrls(meta.url)) {
+        const response = await fetch(url, {
+          cache: "no-store",
+          headers: { "Cache-Control": "no-cache", Pragma: "no-cache" },
+        });
+        if (!response.ok) continue;
         const parsed = parseStoredJson<T>(await response.text());
         if (parsed) return parsed;
       }
@@ -178,12 +186,14 @@ async function readSealedBlob(access: "private" | "public", name: string) {
   if (raw == null) {
     try {
       const meta = await head(sealedPath(name), { token: blobToken() });
-      const response = await fetch(bustBlobUrl(meta.url), {
-        cache: "no-store",
-        headers: { "Cache-Control": "no-cache", Pragma: "no-cache" },
-      });
-      if (!response.ok) return null;
-      return response.text();
+      for (const url of blobReadUrls(meta.url)) {
+        const response = await fetch(url, {
+          cache: "no-store",
+          headers: { "Cache-Control": "no-cache", Pragma: "no-cache" },
+        });
+        if (response.ok) return response.text();
+      }
+      return null;
     } catch {
       return null;
     }
@@ -293,7 +303,15 @@ export async function writeCmsJson(name: string, value: unknown) {
   return enqueueWrite(`cms:${name}`, async () => {
     const stamped = stampCmsValue(value);
     const stored = await writePrivateJson(name, stamped);
-    if (await privateBlobReadable(name)) {
+    const privateReadable = await privateBlobReadable(name);
+    if (blobToken() && shouldMirrorCmsWriteToSealed(privateReadable)) {
+      try {
+        await writeSealedJson(name, stamped);
+      } catch (error) {
+        if (!privateReadable) throw error;
+      }
+    }
+    if (shouldDeletePublicCmsCopy(privateReadable)) {
       await deletePublicJson(name);
     }
     return stored;

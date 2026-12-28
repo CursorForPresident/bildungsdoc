@@ -22,7 +22,8 @@ export function UsaClassicFaq() {
         question: cms?.text(`faq.item.seed-${item.n}.q`, item.question) ?? item.question,
         answer: cms?.text(`faq.item.seed-${item.n}.a`, item.answer) ?? item.answer,
       }))
-      .filter((item) => cms?.editMode || !isPlaceholderFaq(item.question));
+      .filter((item) => cms?.editMode || !isPlaceholderFaq(item.question))
+      .filter((item) => cms?.editMode || !cms?.isFieldHidden(`faq.item.seed-${item.n}.q`));
     return cms?.editMode ? items : items.slice(0, FAQ_PER_TOPIC);
   }, [cms]);
   const visible = useMemo(() => {

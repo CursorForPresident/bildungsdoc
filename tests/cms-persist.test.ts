@@ -7,13 +7,18 @@ import {
   BLOB_JSON_CACHE_SECONDS,
   blobJsonPutOptions,
   bustBlobUrl,
+  blobReadUrls,
   classicFitSectionHidden,
   pickNewestCmsValue,
   saveBaseUpdatedAt,
   shouldAcceptIncomingSave,
+  shouldApplyIncomingOverrides,
+  shouldDeletePublicCmsCopy,
+  shouldMirrorCmsWriteToSealed,
   stampCmsValue,
   unwrapCmsList,
 } from "../lib/cms/cms-persist";
+import { mergeFaqRecords } from "../lib/faq-merge";
 import { sanitizeStudio } from "../lib/cms/studio";
 import { sanitizeBlockList } from "../lib/cms/page-blocks";
 
@@ -31,6 +36,12 @@ describe("CMS blob cache contract", () => {
     const url = bustBlobUrl("https://example.public.blob.vercel-storage.com/bildungsdoc/overrides.json", 1700000000000);
     assert.match(url, /[?&]t=1700000000000/);
     assert.match(url, /[?&]cache=0/);
+  });
+
+  it("reads the plain blob URL before a cache-busting URL because query strings can 400", () => {
+    const urls = blobReadUrls("https://example.public.blob.vercel-storage.com/bildungsdoc/overrides.json", 1700000000000);
+    assert.equal(urls[0], "https://example.public.blob.vercel-storage.com/bildungsdoc/overrides.json");
+    assert.match(urls[1] ?? "", /[?&]t=1700000000000/);
   });
 });
 
@@ -84,6 +95,89 @@ describe("CMS delete tombstones", () => {
     assert.equal(classicFitSectionHidden(["classic.fit.title"]), true);
     assert.equal(classicFitSectionHidden(["classic.fit.8-9"]), false);
     assert.equal(classicFitSectionHidden([]), false);
+  });
+
+  it("hides the Drei Schritte section when every fit field was deleted", () => {
+    assert.equal(
+      classicFitSectionHidden([
+        "classic.fit.title",
+        "classic.fit.lead",
+        "classic.fit.gradeLegend",
+        "classic.fit.durationLegend",
+        "classic.fit.focusLegend",
+        "classic.fit.8-9",
+        "classic.fit.10",
+        "classic.fit.11",
+        "classic.fit.kurz",
+        "classic.fit.term",
+        "classic.fit.semester",
+        "classic.fit.jahr",
+        "classic.fit.sprache",
+        "classic.fit.persoenlichkeit",
+        "classic.fit.sport",
+        "classic.fit.empty",
+      ]),
+      true,
+    );
+  });
+});
+
+describe("CMS client stale overwrite protection", () => {
+  it("rejects a refresh payload that is older than the last successful save", () => {
+    assert.equal(shouldApplyIncomingOverrides("2026-12-28T10:00:01.000Z", "2026-12-28T10:00:00.000Z"), false);
+  });
+
+  it("rejects an unstamped refresh payload after a successful save", () => {
+    assert.equal(shouldApplyIncomingOverrides("2026-12-28T10:00:01.000Z", ""), false);
+  });
+
+  it("accepts the snapshot that was just saved", () => {
+    assert.equal(shouldApplyIncomingOverrides("2026-12-28T10:00:01.000Z", "2026-12-28T10:00:01.000Z"), true);
+  });
+});
+
+describe("CMS durable write mirroring", () => {
+  it("mirrors writes to the sealed copy when private blob reads fail", () => {
+    assert.equal(shouldMirrorCmsWriteToSealed(false), true);
+    assert.equal(shouldMirrorCmsWriteToSealed(true), true);
+  });
+
+  it("deletes the public fallback copy after a durable CMS write", () => {
+    assert.equal(shouldDeletePublicCmsCopy(true), true);
+    assert.equal(shouldDeletePublicCmsCopy(false), true);
+  });
+});
+
+describe("FAQ delete tombstones", () => {
+  it("keeps a deleted extra FAQ gone even if a stale extras list still contains it", () => {
+    const merged = mergeFaqRecords({
+      seeded: [{ id: "seed-1", question: "Seed Frage eins?", answer: "Antwort lang genug.", category: "allgemein", topic: "organisation", source: "redaktion" }],
+      extra: [{ id: "faq-aaaaaaaaaaaa", question: "Zusatzfrage zum Programm?", answer: "Antwort lang genug.", category: "allgemein" }],
+      hiddenQuestions: [],
+      hiddenPraxis: [],
+      deletedExtraIds: ["faq-aaaaaaaaaaaa"],
+    });
+    assert.deepEqual(
+      merged.map((item) => item.id),
+      ["seed-1"],
+    );
+  });
+
+  it("keeps a hidden seed FAQ gone after merge", () => {
+    const merged = mergeFaqRecords({
+      seeded: [
+        { id: "seed-1", question: "Seed Frage eins?", answer: "Antwort lang genug.", category: "allgemein", topic: "organisation", source: "redaktion" },
+        { id: "seed-2", question: "Seed Frage zwei?", answer: "Antwort lang genug.", category: "allgemein", topic: "organisation", source: "redaktion" },
+      ],
+      extra: [],
+      hiddenQuestions: ["seed-1"],
+      hiddenPraxis: [],
+      deletedExtraIds: [],
+    });
+    assert.deepEqual(
+      merged.map((item) => item.id),
+      ["seed-2"],
+    );
   });
 });
 
