@@ -157,8 +157,10 @@ export async function writeOverrides(next: CmsOverrides, baseUpdatedAt?: string)
     if (current.updatedAt) {
       await writeCmsJson("overrides-prev.json", current);
     }
-    await writeCmsJson("overrides.json", payload);
-    await writeCmsJson("cms-redirects.json", { redirects: payload.studio.redirects });
+    await Promise.all([
+      writeCmsJson("overrides.json", payload),
+      writeCmsJson("cms-redirects.json", { redirects: payload.studio.redirects }),
+    ]);
     return payload;
   });
 }

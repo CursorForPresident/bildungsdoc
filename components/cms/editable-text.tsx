@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import { useCmsOptional } from "@/components/cms/content-provider";
 import { useResolvedCmsStyle } from "@/components/cms/use-resolved-style";
+import { displayCmsText } from "@/lib/cms/public-safe";
 import { hasSpacing, styleToCss } from "@/lib/cms/styles";
 
 const FieldShell = dynamic(() => import("@/components/cms/field-shell").then((mod) => mod.FieldShell), { ssr: false });
@@ -25,18 +26,22 @@ export function EditableText({
   label,
 }: Props) {
   const cms = useCmsOptional();
-  const shown = cms?.text(cmsKey, value) ?? value;
+  const rawShown = cms?.text(cmsKey, value) ?? value;
+  const heading = Tag === "h1" || Tag === "h2" || Tag === "h3";
+  const keepBreaks = Boolean(multiline) && !heading && !cmsKey.startsWith("faq.");
+  const shown = displayCmsText(cmsKey, rawShown, { multiline, heading });
   const styleValue = useResolvedCmsStyle(cmsKey);
   const style = styleToCss(styleValue);
   const title = label || cmsKey.split(".").slice(-1)[0] || "Text";
   const spaceAttr = hasSpacing(styleValue) ? { "data-cms-space": "true" } : {};
+  const wrapClass = keepBreaks ? "whitespace-pre-line" : "";
 
   const hidden = Boolean(cms?.isFieldHidden(cmsKey));
   if (hidden && !cms?.editMode) return null;
 
   if (!cms?.editMode) {
     return (
-      <Tag className={className} style={style} {...spaceAttr}>
+      <Tag className={`${className ?? ""} ${wrapClass}`.trim()} style={style} {...spaceAttr}>
         {shown}
       </Tag>
     );
@@ -58,7 +63,7 @@ export function EditableText({
       className={`${block ? "relative z-10 block w-full" : "relative z-10 inline-block max-w-full align-top"} ${hidden ? "opacity-40" : ""}`}
     >
       <Tag
-        className={className}
+        className={`${className ?? ""} ${wrapClass}`.trim()}
         style={style}
         {...spaceAttr}
         contentEditable
@@ -66,8 +71,10 @@ export function EditableText({
         role="textbox"
         aria-label={title}
         onBlur={(event) => {
-          const next = (event.currentTarget.textContent || "").replace(/<[^>]*>/g, "").trim();
-          if (next !== shown) cms.setText(cmsKey, next || value);
+          const node = event.currentTarget;
+          const raw = keepBreaks ? node.innerText || "" : node.textContent || "";
+          const next = raw.replace(/<[^>]*>/g, "").replace(/\u00a0/g, " ").replace(/[ \t]+\n/g, "\n").trim();
+          if (next !== rawShown) cms.setText(cmsKey, next || value);
         }}
         onKeyDown={(event) => {
           if (!multiline && event.key === "Enter") {

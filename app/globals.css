@@ -137,7 +137,7 @@
     overflow-x: clip;
     font-size: 1.0625rem;
     line-height: 1.6;
-    text-wrap: pretty;
+    text-wrap: wrap;
   }
 
   @media (max-width: 767px) {
@@ -254,6 +254,7 @@ html[data-scroll-fast="true"] main {
   main h2.font-display {
     font-size: clamp(1.45rem, 6.4vw, 1.9rem);
     line-height: 1.12;
+    text-wrap: balance;
   }
 
   main h3 {

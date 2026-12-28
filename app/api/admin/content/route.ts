@@ -3,7 +3,7 @@ import { ADMIN_PAYLOAD_MAX_BYTES } from "@/lib/cms/constants";
 import { requireAdminMutation, requireAdminSession } from "@/lib/cms/guard";
 import { ReadonlyStoreError, STORE_READONLY_MESSAGE } from "@/lib/durable-json";
 import { readDraftOverrides, readOverrides, sanitizeOverrides, StaleSaveError, writeDraftOverrides, writeOverrides } from "@/lib/cms/store";
-import { appendRevision } from "@/lib/cms/revisions-store";
+import { appendRevisions } from "@/lib/cms/revisions-store";
 import { appendSnapshot } from "@/lib/cms/snapshots-store";
 import { revalidateCms } from "@/lib/cms/revalidate-cms";
 import { collectUnapprovedEmbeds } from "@/lib/cms/gdpr";
@@ -66,9 +66,13 @@ export async function PUT(request: Request) {
     const previous = await readOverrides();
     await appendSnapshot(previous, "Snapshot vor Speicherung");
     const overrides = await writeOverrides(body, baseUpdatedAt ?? previous.updatedAt);
-    await writeDraftOverrides(overrides);
-    await appendRevision(previous, "Stand vor Speicherung");
-    await appendRevision(overrides, "Speicherung");
+    await Promise.all([
+      writeDraftOverrides(overrides),
+      appendRevisions([
+        { snapshot: previous, label: "Stand vor Speicherung" },
+        { snapshot: overrides, label: "Speicherung" },
+      ]),
+    ]);
     revalidateCms(overrides, previous);
     return NextResponse.json({ ok: true, overrides, gdprEmbeds: embeds }, { headers: NO_STORE });
   } catch (error) {

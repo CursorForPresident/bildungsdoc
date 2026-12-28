@@ -33,16 +33,22 @@ export async function readRevisions(): Promise<CmsRevision[]> {
 }
 
 export async function appendRevision(snapshot: CmsOverrides, label = "Speicherung") {
+  const [next] = await appendRevisions([{ snapshot, label }]);
+  return next;
+}
+
+export async function appendRevisions(entries: Array<{ snapshot: CmsOverrides; label?: string }>) {
+  if (entries.length === 0) return [];
   const items = await readRevisions();
-  const next: CmsRevision = {
+  const created = entries.map(({ snapshot, label }) => ({
     id: newRevisionId(),
     savedAt: snapshot.updatedAt || new Date().toISOString(),
-    label,
+    label: label || "Speicherung",
     summary: summarizeOverrides(snapshot),
     snapshot: sanitizeOverrides(snapshot),
-  };
-  await writeCmsJson("revisions.json", { items: [next, ...items].slice(0, ADMIN_REVISION_LIMIT) });
-  return next;
+  }));
+  await writeCmsJson("revisions.json", { items: [...created.slice().reverse(), ...items].slice(0, ADMIN_REVISION_LIMIT) });
+  return created;
 }
 
 export async function revisionById(id: string) {
