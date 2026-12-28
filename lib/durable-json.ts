@@ -236,10 +236,10 @@ export async function writePrivateJson(name: string, value: unknown) {
         access: "private",
         ...blobJsonPutOptions(blobToken()),
       });
-      return "blob" as const;
+      return "private" as const;
     } catch {
       await writeSealedJson(name, value);
-      return "blob" as const;
+      return "sealed" as const;
     }
   }
   const filePath = path.join(process.cwd(), "data", "private", name);
@@ -303,17 +303,20 @@ export async function writeCmsJson(name: string, value: unknown) {
   return enqueueWrite(`cms:${name}`, async () => {
     const stamped = stampCmsValue(value);
     const stored = await writePrivateJson(name, stamped);
-    const privateReadable = await privateBlobReadable(name);
-    if (blobToken() && shouldMirrorCmsWriteToSealed(privateReadable)) {
-      try {
-        await writeSealedJson(name, stamped);
-      } catch (error) {
-        if (!privateReadable) throw error;
-      }
+    if (!blobToken()) return stored;
+    const privateReadable = stored === "private" ? true : await privateBlobReadable(name);
+    const tasks: Promise<unknown>[] = [];
+    if (shouldMirrorCmsWriteToSealed(privateReadable)) {
+      tasks.push(
+        writeSealedJson(name, stamped).catch((error) => {
+          if (!privateReadable) throw error;
+        }),
+      );
     }
     if (shouldDeletePublicCmsCopy(privateReadable)) {
-      await deletePublicJson(name);
+      tasks.push(deletePublicJson(name));
     }
+    if (tasks.length > 0) await Promise.all(tasks);
     return stored;
   });
 }

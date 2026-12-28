@@ -220,7 +220,7 @@ export default async function ProgramPage({ params }: { params: Promise<Params> 
           <RevealItem index={0}>
             <section className="grid items-center gap-6 lg:grid-cols-2">
               <div className="group overflow-hidden rounded-3xl border border-border lg:order-2">
-                <div className="aspect-[4/3]">
+                <div className={program.slug === "schueleraustausch" ? "aspect-[16/9] lg:aspect-[4/3]" : "aspect-[4/3]"}>
                   <EditableImage
                     cmsKey={`program.${program.slug}.secondImage`}
                     photo={secondImage}

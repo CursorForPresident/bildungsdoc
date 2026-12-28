@@ -89,6 +89,9 @@ export function PageBlocks({ pageId: forcedId }: { pageId?: string }) {
 
   if (editing) return <PageBlocksEditor pageId={pageId} />;
   if (blocks.length === 0) return null;
+  if (blocks.every((block) => block.hidden || isPublicTestStub(block) || !(block.heading.trim() || block.text.trim() || block.image || block.question.trim() || block.answer.trim()))) {
+    return null;
+  }
 
   const headings = blocks.map((block) => block.heading || block.question).filter(Boolean);
   const toc = tocFromHeadings(headings);

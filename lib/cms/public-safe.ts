@@ -79,7 +79,21 @@ const PUBLIC_TEXT_PATCHES: Record<string, (value: string) => string> = {
 export function fixPublicCopy(value: string) {
   return decodeBasicEntities(value)
     .replace(/Peroenlichkeit/g, "Persönlichkeit")
+    .replace(/tägöich/g, "täglich")
+    .replace(/täglich!Deine/g, "täglich! Deine")
     .replace(/wp-content\/uploads\/[^"'\\\s]*/gi, "");
+}
+
+export function collapseFlowBreaks(value: string) {
+  return value.replace(/\r\n/g, "\n").replace(/[^\S\n]*\n[^\S\n]*/g, " ").replace(/ {2,}/g, " ");
+}
+
+export function displayCmsText(key: string, value: string, options?: { multiline?: boolean; heading?: boolean }) {
+  const normalized = value.replace(/\r\n/g, "\n");
+  const heading = Boolean(options?.heading) || /(?:^|\.)(title|heading)$/.test(key) || key.endsWith(".q");
+  const faq = key.startsWith("faq.item.") || key.startsWith("faq.");
+  if (heading || faq || !options?.multiline) return collapseFlowBreaks(normalized);
+  return normalized;
 }
 
 export function publicText(override: string | undefined, fallback: string) {

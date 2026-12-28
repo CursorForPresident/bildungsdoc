@@ -82,7 +82,7 @@ export const programMenuGroups = [
     items: [
       { label: "Abenteuerreisen", href: "/abenteuerreisen" },
       { label: "Au Pair", href: "/au-pair" },
-      { label: "Auslandsjahr", href: "/programme/auslandsjahr" },
+      { label: "Auslandsjahr nach dem Abitur", href: "/programme/auslandsjahr" },
       { label: "Auslandspraktikum", href: "/programme/auslandspraktikum" },
       { label: "Freiwilligenarbeit", href: "/programme/freiwilligenarbeit" },
       { label: "Kurzprogramme im Ausland", href: "/kurzprogramme-im-ausland" },
@@ -292,7 +292,7 @@ export const programs: Program[] = [
   {
     slug: "auslandsjahr",
     title: "Auslandsjahr nach dem Abitur",
-    nav: "Auslandsjahr",
+    nav: "Auslandsjahr nach dem Abitur",
     kicker: "Nach der Schulzeit · 1, 3, 6 oder 12 Monate",
     group: "danach",
     summary:
