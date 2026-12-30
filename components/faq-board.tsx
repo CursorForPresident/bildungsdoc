@@ -6,7 +6,6 @@ import { EditableText } from "@/components/cms/editable-text";
 import { useCmsOptional } from "@/components/cms/content-provider";
 import { Fold } from "@/components/fold";
 import { categoryLabel, faqCategories, type FaqCategoryId, type PublicFaq } from "@/lib/faq-categories";
-import { useCmsOptional } from "@/components/cms/content-provider";
 
 const chip = (active: boolean) =>
   `inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-full border px-3 text-sm transition duration-200 ease-out ${
