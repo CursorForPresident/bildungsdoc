@@ -4,17 +4,23 @@ import { Pencil, Trash2, Upload, X } from "lucide-react";
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { useCmsOptional } from "@/components/cms/content-provider";
+import { FieldSpaceHandles } from "@/components/cms/field-space-handles";
+import { GalleryMediaPicker } from "@/components/cms/gallery-media-picker";
 import { ImageFrameEditor } from "@/components/cms/image-frame-editor";
+import { ImageResizeHandles } from "@/components/cms/image-resize-handles";
 import { SpacingSlider } from "@/components/cms/spacing-slider";
 import { compressionNote, uploadImageFile } from "@/components/cms/upload-file";
 import { isAllowedStoredImage } from "@/lib/cms/public-safe";
+import { richTextHtml, sanitizeRichText, wrapSelection } from "@/lib/cms/rich-text";
 import {
   FONT_OPTIONS,
   IMAGE_ALIGN_OPTIONS,
   LETTER_SPACING_OPTIONS,
   MAX_WIDTH_OPTIONS,
+  RADIUS_TOKENS,
   SIZE_OPTIONS,
   WEIGHT_OPTIONS,
+  imageFrameToCss,
   resolveStyle,
   writeBreakpointStyle,
   type CmsStyle,
@@ -37,7 +43,7 @@ type Props = {
 };
 
 function sanitizeText(value: string) {
-  return value.replace(/<[^>]*>/g, "").replace(/\u0000/g, "");
+  return sanitizeRichText(value);
 }
 
 function sanitizeUrl(value: string) {
@@ -63,6 +69,7 @@ export function FieldShell({
   const cms = useCmsOptional();
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState(value);
+  const [editorMode, setEditorMode] = useState<"visual" | "code">("visual");
   const [styleDraft, setStyleDraft] = useState<CmsStyle>(styleValue ?? {});
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState("");
@@ -73,10 +80,22 @@ export function FieldShell({
     () => false,
   );
   const fileRef = useRef<HTMLInputElement>(null);
+  const textRef = useRef<HTMLTextAreaElement | HTMLInputElement>(null);
+  const visualRef = useRef<HTMLDivElement>(null);
+  const shellRef = useRef<HTMLDivElement>(null);
+  const openedImageRef = useRef(value);
+  const [hovered, setHovered] = useState(false);
   const titleId = useId();
 
   const selected = Boolean(cms?.editMode && cms.selectedKey === fieldKey);
   const hidden = Boolean(cms?.isFieldHidden(fieldKey));
+  const chromeVisible = selected || hovered;
+  const resolvedFieldStyle = resolveStyle(styleValue, breakpointFromPreview(cms?.preview ?? "off"));
+  const frameStyle = {
+    ...(kind === "image" ? imageFrameToCss(resolvedFieldStyle) : {}),
+    marginTop: resolvedFieldStyle?.marginTop,
+    marginBottom: resolvedFieldStyle?.marginBottom,
+  };
 
   useEffect(() => {
     const openDemo = (event: Event) => {
@@ -99,7 +118,10 @@ export function FieldShell({
   useEffect(() => {
     if (!open) return;
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
+      if (event.key === "Escape") {
+        if (kind === "image" && value !== openedImageRef.current) onChange(openedImageRef.current);
+        setOpen(false);
+      }
     };
     window.addEventListener("keydown", onKey);
     const previous = document.body.style.overflow;
@@ -108,7 +130,15 @@ export function FieldShell({
       window.removeEventListener("keydown", onKey);
       document.body.style.overflow = previous;
     };
-  }, [open]);
+  }, [kind, onChange, open, value]);
+
+  useEffect(() => {
+    if (!open || kind !== "text" || editorMode !== "visual") return;
+    const node = visualRef.current;
+    if (!node || document.activeElement === node) return;
+    const html = richTextHtml(draft) || draft;
+    if (node.innerHTML !== html) node.innerHTML = html;
+  }, [draft, editorMode, kind, open]);
 
   function selectField() {
     cms?.setSelectedKey(fieldKey);
@@ -116,6 +146,7 @@ export function FieldShell({
 
   function openEditor() {
     selectField();
+    openedImageRef.current = value;
     setDraft(value);
     setStyleDraft(resolveStyle(styleValue, breakpointFromPreview(cms?.preview ?? "off")) ?? {});
     setUploadError("");
@@ -123,10 +154,64 @@ export function FieldShell({
     setOpen(true);
   }
 
+  function applyImageSrc(url: string) {
+    const next = sanitizeUrl(url);
+    if (!next) return false;
+    setDraft(next);
+    onChange(next);
+    return true;
+  }
+
+  function cancelEditor() {
+    if (kind === "image" && value !== openedImageRef.current) onChange(openedImageRef.current);
+    setOpen(false);
+  }
+
+  function currentDraft() {
+    if (kind === "text" && editorMode === "visual" && visualRef.current) {
+      return sanitizeText(visualRef.current.innerHTML || "") || draft;
+    }
+    return draft;
+  }
+
+  function applyMarkup(before: string, after: string) {
+    if (editorMode === "visual") {
+      const node = visualRef.current;
+      const selection = window.getSelection();
+      if (!node || !selection || selection.rangeCount === 0 || selection.isCollapsed || !node.contains(selection.anchorNode)) {
+        cms?.setToast("Bitte zuerst Text markieren.");
+        return;
+      }
+      const range = selection.getRangeAt(0);
+      const wrapper = document.createElement(before.startsWith("<a ") ? "a" : "strong");
+      if (wrapper instanceof HTMLAnchorElement) {
+        const href = before.match(/href="([^"]+)"/)?.[1] || "";
+        wrapper.href = href;
+        if (href.startsWith("https:")) wrapper.rel = "noopener noreferrer";
+      }
+      wrapper.appendChild(range.extractContents());
+      range.insertNode(wrapper);
+      const next = sanitizeText(node.innerHTML || "");
+      node.innerHTML = richTextHtml(next);
+      setDraft(next);
+      return;
+    }
+    const field = textRef.current;
+    if (!field) return;
+    const start = field.selectionStart ?? 0;
+    const end = field.selectionEnd ?? 0;
+    if (start === end) {
+      cms?.setToast("Bitte zuerst Text markieren.");
+      return;
+    }
+    setDraft(wrapSelection(draft, start, end, before, after));
+  }
+
   function apply() {
-    const next = kind === "image" ? sanitizeUrl(draft) : sanitizeText(draft);
-    if (kind === "image" && draft.trim() && !next) return;
-    onChange(next || fallback);
+    const source = currentDraft();
+    const next = kind === "image" ? sanitizeUrl(source) : sanitizeText(source);
+    if (kind === "image" && source.trim() && !next) return;
+    onChange(kind === "image" ? next || fallback : next);
     if (onStyleChange) {
       const breakpoint = breakpointFromPreview(cms?.preview ?? "off");
       const nextStyle = writeBreakpointStyle(styleValue, breakpoint, styleDraft);
@@ -149,7 +234,10 @@ export function FieldShell({
     setUploadNote("");
     try {
       const uploaded = await uploadImageFile(file);
-      setDraft(uploaded.url);
+      if (!applyImageSrc(uploaded.url)) {
+        setUploadError("Dieses Bild kann nicht gespeichert werden.");
+        return;
+      }
       setUploadNote(`${compressionNote(uploaded)} Bild ist übernommen.`);
     } catch (error) {
       setUploadError(error instanceof Error ? error.message : "Upload fehlgeschlagen.");
@@ -164,39 +252,62 @@ export function FieldShell({
 
   return (
     <div
+      ref={shellRef}
       className={`group/field relative ${className ?? ""} ${
-        selected ? "z-30 rounded-[inherit] ring-2 ring-sky-400/80 shadow-[0_0_0_6px_rgba(56,189,248,0.28)]" : ""
+        selected ? "z-30 rounded-[inherit] ring-2 ring-foreground/40 shadow-[0_0_0_4px_rgba(10,10,10,0.08)]" : ""
       }`}
       data-cms-key={fieldKey}
+      data-cms-kind={kind}
+      style={frameStyle}
+      onPointerEnter={() => setHovered(true)}
+      onPointerLeave={() => setHovered(false)}
+      onFocusCapture={() => setHovered(true)}
+      onBlurCapture={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setHovered(false);
+      }}
       onClick={(event) => {
-        if (!cms?.editMode) return;
+        if (!cms?.editMode || cms.commentMode) return;
         event.stopPropagation();
         selectField();
       }}
       onDoubleClick={(event) => {
-        if (!cms?.editMode) return;
+        if (!cms?.editMode || cms.commentMode) return;
         event.preventDefault();
         event.stopPropagation();
         openEditor();
       }}
     >
       {children}
-      <button
-        type="button"
+      <span
+        role="button"
+        tabIndex={0}
         aria-label={`${label} bearbeiten`}
         onClick={(event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          openEditor();
+        }}
+        onKeyDown={(event) => {
+          if (event.key !== "Enter" && event.key !== " ") return;
+          event.preventDefault();
           event.stopPropagation();
           openEditor();
         }}
         data-tutorial="field-pencil"
-        className={`absolute right-1.5 top-1.5 z-40 inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-white text-foreground opacity-100 shadow-md ${pencilClassName ?? ""}`}
+        data-cms-pencil
+        data-cms-selected={selected ? "true" : undefined}
+        className={`absolute right-1.5 top-1.5 z-40 inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-white text-foreground shadow-md transition-opacity ${
+          chromeVisible ? "opacity-100" : "pointer-events-none opacity-0"
+        } ${pencilClassName ?? ""}`}
       >
         <Pencil className="h-3.5 w-3.5" strokeWidth={2} />
-      </button>
-      <button
-        type="button"
+      </span>
+      <span
+        role="button"
+        tabIndex={0}
         aria-label={hidden ? `${label} wiederherstellen` : `${label} löschen`}
         onClick={(event) => {
+          event.preventDefault();
           event.stopPropagation();
           if (hidden) {
             cms?.restoreField(fieldKey);
@@ -205,20 +316,60 @@ export function FieldShell({
           if (!window.confirm("Dieses Feld löschen? Du kannst es über Rückgängig oder den Papierkorb wiederherstellen.")) return;
           cms?.hideField(fieldKey, label);
         }}
-        className="absolute right-12 top-1.5 z-40 inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-white text-foreground opacity-100 shadow-md"
+        onKeyDown={(event) => {
+          if (event.key !== "Enter" && event.key !== " ") return;
+          event.preventDefault();
+          event.stopPropagation();
+          if (hidden) {
+            cms?.restoreField(fieldKey);
+            return;
+          }
+          if (!window.confirm("Dieses Feld löschen? Du kannst es über Rückgängig oder den Papierkorb wiederherstellen.")) return;
+          cms?.hideField(fieldKey, label);
+        }}
+        data-cms-pencil
+        data-cms-selected={selected ? "true" : undefined}
+        className={`absolute right-12 top-1.5 z-40 inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-white text-foreground shadow-md transition-opacity ${
+          chromeVisible ? "opacity-100" : "pointer-events-none opacity-0"
+        }`}
       >
         <Trash2 className="h-3.5 w-3.5" strokeWidth={2} />
-      </button>
+      </span>
       <div
         className={`pointer-events-none absolute inset-0 rounded-[inherit] outline outline-1 outline-dashed transition ${
-          selected ? "outline-sky-400/80" : "outline-primary/40"
+          selected ? "outline-foreground/50" : chromeVisible ? "outline-foreground/25" : "outline-transparent"
         }`}
+      />
+      {kind === "image" ? (
+        <ImageResizeHandles
+          visible={selected}
+          style={styleValue}
+          onLive={(next) => {
+            const node = shellRef.current;
+            if (!node) return;
+            node.style.width = next.width;
+            node.style.height = next.height;
+            node.style.maxWidth = "100%";
+          }}
+          onCommit={(next) => {
+            const breakpoint = breakpointFromPreview(cms?.preview ?? "off");
+            onStyleChange?.(writeBreakpointStyle(styleValue, breakpoint, next));
+          }}
+        />
+      ) : null}
+      <FieldSpaceHandles
+        visible={selected}
+        style={styleValue}
+        onCommit={(next) => {
+          const breakpoint = breakpointFromPreview(cms?.preview ?? "off");
+          onStyleChange?.(writeBreakpointStyle(styleValue, breakpoint, next));
+        }}
       />
 
       {mounted && open
         ? createPortal(
             <div className="fixed inset-0 z-[160] flex items-end justify-center bg-black/40 p-3 sm:items-center" role="presentation">
-              <button type="button" className="absolute inset-0 cursor-default" aria-label="Schließen" onClick={() => setOpen(false)} />
+              <button type="button" className="absolute inset-0 cursor-default" aria-label="Schließen" onClick={cancelEditor} />
               <div
                 role="dialog"
                 aria-modal="true"
@@ -236,7 +387,7 @@ export function FieldShell({
                   </div>
                   <button
                     type="button"
-                    onClick={() => setOpen(false)}
+                    onClick={cancelEditor}
                     className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border"
                     aria-label="Dialog schließen"
                   >
@@ -273,6 +424,17 @@ export function FieldShell({
                       <p className="mt-2 text-xs text-muted-foreground">
                         JPG, PNG oder WebP hier ablegen oder auswählen. Das Bild wird auf höchstens 1600 Pixel verkleinert.
                       </p>
+                      <div className="mt-3">
+                        <GalleryMediaPicker
+                          onPick={(item) => {
+                            if (!applyImageSrc(item.url)) {
+                              setUploadError("Dieses Bild kann nicht gespeichert werden.");
+                              return;
+                            }
+                            if (item.alt) cms?.setText(`${fieldKey}.alt`, item.alt);
+                          }}
+                        />
+                      </div>
                       {uploadNote ? <p className="mt-2 text-sm">{uploadNote}</p> : null}
                       {uploadError ? <p className="mt-2 text-sm text-red-700">{uploadError}</p> : null}
                       <label className="mt-4 grid gap-1 text-xs">
@@ -406,10 +568,78 @@ export function FieldShell({
                   </div>
                 ) : (
                   <div className="mt-5 grid gap-4">
-                    <label className="grid gap-2 text-sm">
-                      Text
-                      {multiline ? (
+                    <div className="grid gap-2 text-sm">
+                      <span>Text</span>
+                      <div className="flex flex-wrap gap-2">
+                        <button
+                          type="button"
+                          className={`rounded-full border px-3 py-1 text-sm ${editorMode === "visual" ? "border-primary bg-primary text-white" : "border-border"}`}
+                          onClick={() => {
+                            setDraft(currentDraft());
+                            setEditorMode("visual");
+                          }}
+                        >
+                          Visual
+                        </button>
+                        <button
+                          type="button"
+                          className={`rounded-full border px-3 py-1 text-sm ${editorMode === "code" ? "border-primary bg-primary text-white" : "border-border"}`}
+                          onClick={() => {
+                            setDraft(currentDraft());
+                            setEditorMode("code");
+                          }}
+                        >
+                          Code
+                        </button>
+                        <button
+                          type="button"
+                          className="rounded-full border border-border px-3 py-1 text-sm"
+                          onMouseDown={(event) => event.preventDefault()}
+                          onClick={() => applyMarkup("<strong>", "</strong>")}
+                        >
+                          Fett
+                        </button>
+                        <button
+                          type="button"
+                          className="rounded-full border border-border px-3 py-1 text-sm"
+                          onMouseDown={(event) => event.preventDefault()}
+                          onClick={() => {
+                            const selection = window.getSelection();
+                            const saved = selection && selection.rangeCount > 0 ? selection.getRangeAt(0).cloneRange() : null;
+                            const href = window.prompt("Linkziel, intern mit / oder extern mit https://", "/kontakt");
+                            if (!href) return;
+                            const safe = sanitizeRichText(`<a href="${href}">x</a>`);
+                            const match = safe.match(/href="([^"]+)"/);
+                            if (!match?.[1]) {
+                              cms?.setToast("Dieses Linkziel ist nicht erlaubt.");
+                              return;
+                            }
+                            if (saved && selection) {
+                              selection.removeAllRanges();
+                              selection.addRange(saved);
+                            }
+                            applyMarkup(`<a href="${match[1]}">`, "</a>");
+                          }}
+                        >
+                          Link einfügen
+                        </button>
+                      </div>
+                      {editorMode === "visual" ? (
+                        <div
+                          ref={visualRef}
+                          className="min-h-28 cursor-text select-text rounded-2xl border border-border bg-secondary px-3 py-2 text-sm leading-relaxed whitespace-pre-wrap outline-none focus:ring-2 focus:ring-foreground"
+                          contentEditable
+                          suppressContentEditableWarning
+                          role="textbox"
+                          aria-label="Visual"
+                          aria-multiline="true"
+                          tabIndex={0}
+                          onInput={(event) => setDraft(event.currentTarget.innerHTML || "")}
+                          onBlur={(event) => setDraft(sanitizeRichText(event.currentTarget.innerHTML || "") || draft)}
+                        />
+                      ) : multiline ? (
                         <textarea
+                          ref={textRef as React.RefObject<HTMLTextAreaElement>}
                           autoFocus
                           rows={7}
                           value={draft}
@@ -418,12 +648,31 @@ export function FieldShell({
                         />
                       ) : (
                         <input
+                          ref={textRef as React.RefObject<HTMLInputElement>}
                           autoFocus
                           value={draft}
                           onChange={(event) => setDraft(event.target.value)}
                           className="min-h-11 rounded-2xl border border-border bg-secondary px-3 text-sm"
                         />
                       )}
+                    </div>
+                    <label className="grid gap-1 text-xs">
+                      Sichtbare Zeilen
+                      <select
+                        value={styleDraft.lineClamp ?? ""}
+                        onChange={(event) =>
+                          setStyleDraft((prev) => ({ ...prev, lineClamp: event.target.value || undefined }))
+                        }
+                        className="min-h-10 rounded-xl border border-border bg-secondary px-2 text-sm"
+                      >
+                        <option value="">Standard der Karte</option>
+                        <option value="2">2 Zeilen</option>
+                        <option value="3">3 Zeilen</option>
+                        <option value="4">4 Zeilen</option>
+                        <option value="5">5 Zeilen</option>
+                        <option value="6">6 Zeilen</option>
+                        <option value="none">Alle Zeilen</option>
+                      </select>
                     </label>
 
                     {cms?.simpleMode ? null : (
@@ -494,6 +743,7 @@ export function FieldShell({
                             <option value="left">Links</option>
                             <option value="center">Mitte</option>
                             <option value="right">Rechts</option>
+                            <option value="justify">Zeile füllen</option>
                           </select>
                         </label>
                         <label className="grid gap-1 text-xs">
@@ -504,6 +754,23 @@ export function FieldShell({
                             onChange={(event) => setStyleDraft((prev) => ({ ...prev, color: event.target.value }))}
                             className="h-10 w-full rounded-xl border border-border bg-secondary px-2"
                           />
+                        </label>
+                        <label className="grid gap-1 text-xs">
+                          Eckenradius
+                          <select
+                            value={styleDraft.borderRadius ?? ""}
+                            onChange={(event) =>
+                              setStyleDraft((prev) => ({ ...prev, borderRadius: event.target.value || undefined }))
+                            }
+                            className="min-h-10 rounded-xl border border-border bg-secondary px-2 text-sm"
+                          >
+                            <option value="">Standard</option>
+                            {RADIUS_TOKENS.map((radius) => (
+                              <option key={radius} value={radius}>
+                                {radius}
+                              </option>
+                            ))}
+                          </select>
                         </label>
                         <label className="grid gap-1 text-xs">
                           Zeilenhöhe
@@ -638,7 +905,7 @@ export function FieldShell({
                   <button type="button" onClick={reset} className="rounded-full border border-border px-4 py-2 text-sm">
                     Zurücksetzen
                   </button>
-                  <button type="button" onClick={() => setOpen(false)} className="rounded-full border border-border px-4 py-2 text-sm">
+                  <button type="button" onClick={cancelEditor} className="rounded-full border border-border px-4 py-2 text-sm">
                     Abbrechen
                   </button>
                 </div>

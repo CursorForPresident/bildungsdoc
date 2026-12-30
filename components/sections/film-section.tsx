@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
+import { EditableCta } from "@/components/cms/editable-cta";
 import { EditableText } from "@/components/cms/editable-text";
 import { RevealGroup, RevealItem } from "@/components/reveal";
 import { brand, film } from "@/lib/site-content";
@@ -77,9 +78,9 @@ export function FilmSection() {
   );
 
   return (
-    <section className="border-y border-border bg-secondary/30">
+    <section className="border-y border-border bg-secondary/30" data-cms-section="film">
       <div className="section-wrap section-space">
-        <RevealGroup className="grid gap-4 md:gap-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-center">
+        <RevealGroup>
           <RevealItem index={0}>
             <EditableText
               cmsKey="home.film.eyebrow"
@@ -93,27 +94,11 @@ export function FilmSection() {
               value={film.title}
               label="Film Titel"
               as="h2"
-              className="mt-4 font-display text-[clamp(1.9rem,4vw,3rem)] leading-[1.08] tracking-[-0.03em]"
+              className="mt-3 w-full font-display text-[clamp(1.9rem,4vw,3rem)] leading-[1.08] tracking-[-0.03em] md:mt-4"
             />
-            <EditableText
-              cmsKey="home.film.lead"
-              value={film.lead}
-              label="Film Lead"
-              as="p"
-              multiline
-              className="mt-3 hidden max-w-xl text-base leading-relaxed text-muted-foreground md:mt-4 md:block md:text-lg"
-            />
-            <a
-              href={brand.filmUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-6 inline-flex min-h-11 items-center underline"
-            >
-              Auf YouTube öffnen
-            </a>
           </RevealItem>
           <RevealItem index={1}>
-            <div ref={frameRef} className="relative aspect-video overflow-hidden rounded-3xl bg-black">
+            <div ref={frameRef} className="relative mt-4 aspect-video overflow-hidden rounded-3xl bg-neutral-900 md:mt-8">
               {active ? null : (
                 <button
                   type="button"
@@ -121,13 +106,29 @@ export function FilmSection() {
                   className="absolute inset-0 flex min-h-11 flex-col items-center justify-center gap-3 bg-gradient-to-t from-black/70 via-black/35 to-black/20 text-white"
                   aria-label="Film abspielen"
                 >
-                  <span className="film-play inline-flex h-[4.5rem] w-[4.5rem] items-center justify-center rounded-full border border-white/70 bg-white/20 text-3xl">
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-0 bg-cover bg-center"
+                    style={{ backgroundImage: `url(https://i.ytimg.com/vi/${film.youtubeId}/hqdefault.jpg)` }}
+                  />
+                  <span className="film-play relative z-10 inline-flex h-[4.5rem] w-[4.5rem] items-center justify-center rounded-full border border-white/70 bg-white/20 text-3xl">
                     ▶
                   </span>
-                  <span className="text-base font-medium tracking-wide">Film abspielen</span>
+                  <EditableText cmsKey="home.film.play" value="Film abspielen" label="Film abspielen" as="span" className="relative z-10 text-base font-medium tracking-wide" />
                 </button>
               )}
             </div>
+          </RevealItem>
+          <RevealItem index={0}>
+            <EditableText
+              cmsKey="home.film.lead"
+              value={film.lead}
+              label="Film Lead"
+              as="p"
+              multiline
+              className="mt-4 w-full text-sm leading-relaxed text-muted-foreground md:mt-6 md:text-base"
+            />
+            <EditableCta cmsKey="home.film.youtube" href={brand.filmUrl} label="Auf YouTube öffnen" external className="mt-4 inline-flex min-h-11 items-center underline" />
           </RevealItem>
         </RevealGroup>
       </div>
@@ -162,7 +163,7 @@ export function FilmSection() {
                   onClick={closeFilm}
                   className="absolute right-4 top-[calc(1rem+env(safe-area-inset-top))] z-10 inline-flex min-h-11 items-center rounded-full border border-white/40 bg-black/55 px-4 text-sm text-white"
                 >
-                  Schließen
+                  <EditableText cmsKey="home.film.close" value="Schließen" label="Film schließen" as="span" />
                 </button>
               </div>
             </>,

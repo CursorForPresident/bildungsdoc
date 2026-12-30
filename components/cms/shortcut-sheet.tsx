@@ -18,6 +18,12 @@ export function ShortcutSheet({ open, onClose }: { open: boolean; onClose: () =>
           <li>Esc schließt Dialoge und hebt die Auswahl auf</li>
           <li>Pfeiltasten verschieben Fokus oder Auswahl fein</li>
           <li>/ öffnet die Einfüge-Palette</li>
+          <li>Strg/Cmd + C kopiert den gewählten Block</li>
+          <li>Strg/Cmd + V fügt den kopierten Block ein</li>
+          <li>Strg/Cmd + D dupliziert den gewählten Block</li>
+          <li>Strg/Cmd + K öffnet die Befehlspalette</li>
+          <li>Strg/Cmd + Umschalt + C öffnet die Code-Ansicht</li>
+          <li>Entf löscht den gewählten Block</li>
           <li>? zeigt diese Übersicht</li>
         </ul>
       </div>

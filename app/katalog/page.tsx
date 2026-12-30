@@ -1,23 +1,21 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { CatalogOrderForm } from "@/components/catalog-order-form";
+import { EditableCta } from "@/components/cms/editable-cta";
 import { EditableImage } from "@/components/cms/editable-image";
 import { EditableText } from "@/components/cms/editable-text";
+import { InfoExtras } from "@/components/info-extras";
 import { PageFrame } from "@/components/page-frame";
-import { FlowButton } from "@/components/ui/flow-button";
 import { editorialMenu } from "@/lib/editorial-pages";
 import { brand, catalog } from "@/lib/site-content";
 
-export const metadata: Metadata = {
-  title: "Katalog",
-  description: "Gratis bildungsdoc® Katalog zu Ausland, Persönlichkeit und Zukunft bestellen oder online lesen.",
-  alternates: { canonical: "/katalog" },
-  openGraph: {
-    title: "Katalog",
-    description: "Gratis bildungsdoc® Katalog zu Ausland, Persönlichkeit und Zukunft bestellen oder online lesen.",
-    url: "/katalog",
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { resolvePageMetadata } = await import("@/lib/page-meta");
+  return resolvePageMetadata(
+    "/katalog",
+    "Katalog",
+    "Gratis bildungsdoc® Katalog zu Ausland, Persönlichkeit und Zukunft bestellen oder online lesen.",
+  );
+}
 
 const nextSteps = [
   {
@@ -46,17 +44,8 @@ export default function KatalogPage() {
             <EditableImage cmsKey="katalog.image" photo={catalog.image} label="Katalog Cover" sizes="(max-width: 1024px) 100vw, 50vw" className="absolute inset-0" />
           </div>
           <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-            <a
-              href={catalog.epaperUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn border border-border"
-            >
-              Als ePaper lesen
-            </a>
-            <Link href="/beratung" className="btn border border-primary bg-primary text-white">
-              {brand.ctaShort}
-            </Link>
+            <EditableCta cmsKey="katalog.epaper" href={catalog.epaperUrl} label="Als ePaper lesen" external className="btn border border-border" />
+            <EditableCta cmsKey="katalog.cta" href="/beratung" label={brand.ctaShort} className="btn border border-primary bg-primary text-white" />
           </div>
         </div>
 
@@ -73,11 +62,9 @@ export default function KatalogPage() {
         <div className="section-wrap section-space">
           <EditableText cmsKey="katalog.chapters" value="Im Katalog" label="Katalog Kapitel Titel" as="h2" className="font-display text-[clamp(1.8rem,4vw,2.8rem)] tracking-[-0.03em]" />
           <ul className="mt-8 grid gap-4 sm:grid-cols-2">
-            {editorialMenu("katalog").map((item) => (
+            {editorialMenu("katalog").map((item, index) => (
               <li key={item.href}>
-                <Link href={item.href} className="flex min-h-24 items-end rounded-3xl border border-border p-5 text-lg">
-                  {item.label}
-                </Link>
+                <EditableCta cmsKey={`katalog.chapter.${index}`} href={item.href} label={item.label} className="flex min-h-24 items-end rounded-3xl border border-border p-5 text-lg" />
               </li>
             ))}
           </ul>
@@ -89,13 +76,14 @@ export default function KatalogPage() {
           <ol className="mt-10 grid gap-8 md:grid-cols-3">
             {nextSteps.map((step, index) => (
               <li key={step.title}>
-                <p className="text-xs tracking-[0.14em] text-muted-foreground">0{index + 1}</p>
+                <EditableText cmsKey={`katalog.step.${index}.num`} value={`0${index + 1}`} label={`Katalog Schritt ${index + 1} Nummer`} as="p" className="text-xs tracking-[0.14em] text-muted-foreground" />
                 <EditableText cmsKey={`katalog.step.${index}.title`} value={step.title} label={`Katalog Schritt ${index + 1} Titel`} as="h3" className="mt-3 text-lg font-medium" />
                 <EditableText cmsKey={`katalog.step.${index}.text`} value={step.text} label={`Katalog Schritt ${index + 1} Text`} as="p" multiline className="mt-2 text-base leading-relaxed text-muted-foreground" />
               </li>
             ))}
           </ol>
-          <FlowButton href="/beratung" text={brand.ctaShort} className="mt-10 w-full sm:w-auto" />
+          <InfoExtras prefix="katalog" />
+          <EditableCta cmsKey="katalog.ctaBottom" href="/beratung" label={brand.ctaShort} className="btn btn-solid mt-10 inline-flex w-full sm:w-auto" />
         </div>
       </section>
     </PageFrame>

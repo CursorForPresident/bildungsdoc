@@ -1,15 +1,12 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { EditableText } from "@/components/cms/editable-text";
 import { PageFrame } from "@/components/page-frame";
-import { publicPageMetadata } from "@/lib/page-meta";
+import { resolvePageMetadata } from "@/lib/page-meta";
 import { impressum } from "@/lib/site-content";
 
-export const metadata: Metadata = publicPageMetadata(
-  "Impressum",
-  "Impressum der bildungsdoc academy Dresden.",
-  "/impressum",
-);
+export async function generateMetadata(): Promise<Metadata> {
+  return resolvePageMetadata("/impressum", "Impressum", "Impressum der bildungsdoc academy Dresden.");
+}
 
 export default function ImpressumPage() {
   return (
@@ -32,13 +29,14 @@ export default function ImpressumPage() {
             ))}
           </section>
         ))}
-        <p className="mt-8 text-sm text-muted-foreground">
-          Rechtliche Angaben für bildungsdoc® academy Dresden. Die aktuelle Seite ist{" "}
-          <Link href="/impressum" className="underline">
-            /impressum
-          </Link>
-          .
-        </p>
+        <EditableText
+          cmsKey="impressum.note"
+          value="Rechtliche Angaben für bildungsdoc® academy Dresden. Die aktuelle Seite ist /impressum."
+          label="Impressum Hinweis"
+          as="p"
+          multiline
+          className="mt-8 text-sm text-muted-foreground"
+        />
       </article>
     </PageFrame>
   );

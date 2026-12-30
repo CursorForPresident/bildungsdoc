@@ -15,6 +15,7 @@ import {
   withPageStatus,
   type SitePage,
 } from "@/lib/cms/site-pages";
+import { mainNav } from "@/lib/main-nav";
 import { blocksForTemplate, PAGE_TEMPLATES } from "@/lib/cms/templates";
 import { newStudioId, trashExpiry, type PageStatus } from "@/lib/cms/studio";
 
@@ -183,7 +184,7 @@ export function PagesAdmin({
       <div>
         <h2 className="font-display text-3xl font-medium tracking-[-0.03em]">Neue Seiten</h2>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-          Lege eine eigene Seite mit Titel, Text und Bild an. Öffnen speichert zuerst, damit die öffentliche Adresse lädt.
+          Neue Seite wie ein Dokument: Titel und Adresse festlegen, als Entwurf schreiben, dann veröffentlichen.
         </p>
       </div>
       <div className="grid max-w-xl gap-3 rounded-3xl border border-border p-4">
@@ -402,6 +403,36 @@ export function PagesAdmin({
               <input type="checkbox" checked={page.inNav} onChange={(event) => patch(page.slug, { inNav: event.target.checked })} />
               In der Navigation zeigen
             </label>
+            {page.inNav ? (
+              <div className="grid gap-3 sm:grid-cols-2">
+                <label className="grid gap-2 text-sm">
+                  Unterkategorie
+                  <select
+                    value={page.navParent ?? ""}
+                    onChange={(event) => patch(page.slug, { navParent: event.target.value })}
+                    className="min-h-11 rounded-2xl border border-border px-3 text-sm"
+                  >
+                    <option value="">Hauptnavigation</option>
+                    {mainNav.map((item) => (
+                      <option key={item.href} value={item.href}>
+                        {item.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="grid gap-2 text-sm">
+                  Reihenfolge
+                  <input
+                    type="number"
+                    min={0}
+                    max={999}
+                    value={page.navOrder ?? 100}
+                    onChange={(event) => patch(page.slug, { navOrder: Number(event.target.value) })}
+                    className="min-h-11 rounded-2xl border border-border px-3 text-sm"
+                  />
+                </label>
+              </div>
+            ) : null}
           </article>
         ))}
       </div>

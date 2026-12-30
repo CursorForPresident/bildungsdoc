@@ -1,13 +1,15 @@
 "use client";
 
 import Link from "next/link";
+import { CardShell } from "@/components/cms/card-shell";
 import { EditableImage } from "@/components/cms/editable-image";
 import { EditableText } from "@/components/cms/editable-text";
+import { HideableLink } from "@/components/cms/hideable-link";
 import { cardLines, type Program } from "@/lib/site-content";
 
 export function ProgramCard({ program, wide = false }: { program: Program; wide?: boolean }) {
   return (
-    <article className="flex h-full flex-col overflow-hidden rounded-3xl bg-secondary">
+    <CardShell cardKey={`card.program.${program.slug}`} className="flex h-full flex-col overflow-hidden rounded-3xl bg-secondary">
       <Link
         href={`/programme/${program.slug}`}
         className={`card-link group flex h-full min-w-0 flex-1 overflow-hidden ${
@@ -27,7 +29,7 @@ export function ProgramCard({ program, wide = false }: { program: Program; wide?
             sizes={wide ? "(max-width: 768px) 100vw, 28vw" : "(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 25vw"}
           />
         </div>
-        <div className="flex min-w-0 flex-1 flex-col justify-center gap-1 p-3 md:gap-2 md:p-5" data-fab-clear>
+        <div className="flex min-w-0 flex-1 flex-col justify-center gap-1 p-3 pb-4 md:gap-2 md:p-5">
           <EditableText
             cmsKey={`program.${program.slug}.kicker`}
             value={program.kicker}
@@ -48,7 +50,7 @@ export function ProgramCard({ program, wide = false }: { program: Program; wide?
             label={`${program.nav} Karte`}
             as="p"
             multiline
-            className="line-clamp-2 text-sm leading-relaxed text-foreground/75"
+            className="text-sm leading-relaxed text-foreground/75"
           />
           {program.slug === "usa-classic" ? (
             <EditableText
@@ -56,18 +58,23 @@ export function ProgramCard({ program, wide = false }: { program: Program; wide?
               value="Empfohlener Weg im Schüleraustausch"
               label="USA Classic Badge"
               as="p"
-              className="hidden text-sm font-medium md:block"
+              className="text-sm font-medium"
             />
           ) : null}
         </div>
       </Link>
       {program.slug === "schueleraustausch" || program.slug === "auslandsjahr" ? (
-        <div className="hidden px-5 pb-2 md:block">
-          <Link href="/programme/usa-classic" className="nav-link inline-flex min-h-11 items-center text-sm font-medium">
+        <div className="px-5 pb-2">
+          <HideableLink
+            cmsKey={`program.${program.slug}.classicCta`}
+            href="/programme/usa-classic"
+            label={program.slug === "auslandsjahr" ? "Während der Schulzeit: USA Classic" : "Empfohlen: USA Classic"}
+            className="nav-link inline-flex min-h-11 items-center text-sm font-medium"
+          >
             {program.slug === "auslandsjahr" ? "Während der Schulzeit: USA Classic" : "Empfohlen: USA Classic"}
-          </Link>
+          </HideableLink>
         </div>
       ) : null}
-    </article>
+    </CardShell>
   );
 }

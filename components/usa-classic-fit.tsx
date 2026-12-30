@@ -1,11 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { EditableCta } from "@/components/cms/editable-cta";
 import { EditableText } from "@/components/cms/editable-text";
 import { useCmsOptional } from "@/components/cms/content-provider";
-import { classicFitSectionHidden } from "@/lib/cms/cms-persist";
 
 type Grade = "8-9" | "10" | "11";
 type Duration = "kurz" | "term" | "semester" | "jahr";
@@ -91,14 +89,17 @@ export function UsaClassicFit() {
   const [duration, setDuration] = useState<Duration | null>(null);
   const [focus, setFocus] = useState<Focus | null>(null);
   const ready = grade && duration && focus;
-  const sectionHidden = classicFitSectionHidden(cms?.overrides.studio.hiddenFields) || Boolean(cms?.isFieldHidden("classic.fit.title"));
-
-  if (sectionHidden && !cms?.editMode) return null;
+  const gone = Boolean(
+    cms?.isFieldHidden("classic.fit.title") ||
+      cms?.isFieldHidden("classic.fit.lead") ||
+      cms?.isFieldHidden("classic.fit"),
+  );
+  if (gone && !cms?.editMode) return null;
 
   return (
-    <section className={`mt-14 ${sectionHidden ? "opacity-40" : ""}`} aria-label="Drei Schritte">
+    <section className="mt-14" aria-label="Drei Schritte">
       <EditableText cmsKey="classic.fit.title" value="Drei Schritte" label="USA Classic Check Titel" as="h2" className="font-display text-3xl font-medium leading-tight tracking-[-0.03em]" />
-      <EditableText cmsKey="classic.fit.lead" value="Klasse, Dauer und Fokus. Das Ergebnis sagt, warum USA Classic passt und wann das Gespräch beginnen sollte." label="USA Classic Check Text" as="p" multiline className="mt-3 max-w-2xl text-sm leading-relaxed" />
+      <EditableText cmsKey="classic.fit.lead" value="Klasse, Dauer und Fokus. Das Ergebnis sagt, warum USA Classic passt und wann das Gespräch beginnen sollte." label="USA Classic Check Text" as="p" multiline className="mt-3 w-full text-sm leading-relaxed" />
 
       <div className="mt-6 space-y-5">
         <fieldset className="min-w-0 border-0 p-0">
@@ -141,26 +142,12 @@ export function UsaClassicFit() {
             <EditableText cmsKey={`classic.fit.copy.grade.${grade}`} value={gradeCopy[grade]} label="Passung Klasse" as="p" multiline />
             <EditableText cmsKey={`classic.fit.copy.duration.${duration}`} value={durationCopy[duration]} label="Passung Dauer" as="p" multiline />
             <EditableText cmsKey={`classic.fit.copy.focus.${focus}`} value={focusCopy[focus]} label="Passung Fokus" as="p" multiline />
-            <p>
-              USA Classic bleibt High School und eine Gastfamilie, die ohne Bezahlung aufnimmt, solange die Schule läuft. Die Familie zählt mehr als der Ort.
-            </p>
-            <p>Starte mit dem Gespräch, empfohlen 12 bis 18 Monate vorher, und sprich vorher mit der Schule.</p>
-            <Link
-              href="#beratung"
-              className="group mt-2 inline-flex min-h-11 items-center gap-2 rounded-full border border-primary bg-primary px-5 text-sm font-medium text-white shadow-sm transition duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md active:scale-[0.98] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100"
-            >
-              Erstgespräch
-              <ArrowRight className="size-4 transition-transform duration-200 ease-out group-hover:translate-x-1 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0" aria-hidden />
-            </Link>
+            <EditableText cmsKey="classic.fit.resultStay" value="USA Classic bleibt High School und eine Gastfamilie, die ohne Bezahlung aufnimmt, solange die Schule läuft. Die Familie zählt mehr als der Ort." label="USA Classic Ergebnis Aufenthalt" as="p" multiline />
+            <EditableText cmsKey="classic.fit.resultStart" value="Starte mit dem Gespräch, empfohlen 12 bis 18 Monate vorher, und sprich vorher mit der Schule." label="USA Classic Ergebnis Start" as="p" multiline />
+            <EditableCta cmsKey="classic.fit.cta" href="/kontakt" label="Erstgespräch" className="mt-2 inline-flex min-h-11 items-center gap-2 rounded-full border border-primary bg-primary px-5 text-sm font-medium text-white shadow-sm" />
           </div>
-        ) : cms?.isFieldHidden("classic.fit.empty") && !cms.editMode ? null : (
-          <EditableText
-            cmsKey="classic.fit.empty"
-            value="Wähle Klassenstufe, Dauer und Fokus. Danach steht hier, warum USA Classic passt und wann du starten solltest."
-            label="USA Classic Check leer"
-            as="p"
-            className="text-sm leading-relaxed"
-          />
+        ) : (
+          <EditableText cmsKey="classic.fit.empty" value="Wähle Klassenstufe, Dauer und Fokus. Danach steht hier, warum USA Classic passt und wann du starten solltest." label="USA Classic Check leer" as="p" className="text-sm leading-relaxed" />
         )}
       </div>
     </section>

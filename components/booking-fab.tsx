@@ -3,10 +3,12 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { EditableText } from "@/components/cms/editable-text";
 import { useCmsOptional } from "@/components/cms/content-provider";
+import { cleanPublicHref } from "@/lib/cms/page-blocks";
 import { brand, bookingLabel } from "@/lib/site-content";
 
-const CLEAR_SELECTOR = "form, footer, [data-fab-clear]";
+const CLEAR_SELECTOR = "form, footer, button, a.card-link, main h2, main h3, [data-fab-clear]";
 
 function fabProbe() {
   const admin = document.documentElement.dataset.adminBar === "true";
@@ -28,6 +30,7 @@ function overlapsPrimary() {
   for (const node of document.querySelectorAll(CLEAR_SELECTOR)) {
     const rect = node.getBoundingClientRect();
     if (rect.width < 4 || rect.height < 4) continue;
+    if (node instanceof HTMLElement && node.closest(".booking-fab, .back-to-top")) continue;
     const hit = !(rect.right < probe.left || rect.left > probe.right || rect.bottom < probe.top || rect.top > probe.bottom);
     if (hit) return true;
   }
@@ -43,6 +46,7 @@ export function BookingFab() {
   const [blocked, setBlocked] = useState(false);
   const cmsLabel = cms?.text("nav.cta", bookingLabel) ?? bookingLabel;
   const label = cmsLabel.replace(/\s*->\s*$/, "").trim() || brand.ctaShort;
+  const href = cleanPublicHref(cms?.text("nav.cta.href", "/kontakt") ?? "/kontakt") || "/kontakt";
 
   useEffect(() => {
     const sync = () => setNavOpen(document.documentElement.dataset.mobileNav === "open");
@@ -107,9 +111,16 @@ export function BookingFab() {
   return (
     <>
       <div className="booking-fab-safe" aria-hidden />
-      <Link href="/kontakt" className="booking-fab" aria-label={label}>
-        {label}
-      </Link>
+      {cms?.editMode ? (
+        <span className="booking-fab flex-col gap-1">
+          <EditableText cmsKey="nav.cta" value={bookingLabel} label="Buchungsbutton" as="span" />
+          <EditableText cmsKey="nav.cta.href" value="/kontakt" label="Buchungsbutton Ziel" as="span" className="text-[10px] text-muted-foreground" />
+        </span>
+      ) : (
+        <Link href={href} className="booking-fab" aria-label={label}>
+          {label}
+        </Link>
+      )}
     </>
   );
 }

@@ -15,6 +15,14 @@ const TYPE_LABEL: Record<PageBlockType, string> = {
   quote: "Zitat / Hinweis",
   imageText: "Bild + Text",
   faqLink: "FAQ- / Link-Zeile",
+  list: "Liste",
+  cover: "Cover",
+  separator: "Trenner",
+  spacer: "Abstand",
+  group: "Gruppe",
+  gallery: "Galerie",
+  table: "Tabelle",
+  embed: "Einbettung",
 };
 
 export function BlocksAdmin({
@@ -116,10 +124,10 @@ export function BlocksAdmin({
                 </button>
               </span>
             </div>
-            {block.type === "headingText" || block.type === "imageText" ? (
+            {block.type === "headingText" || block.type === "imageText" || block.type === "list" ? (
               <input value={block.heading} onChange={(event) => patch(block.id, { heading: event.target.value })} className="min-h-11 rounded-2xl border border-border px-3 text-sm" placeholder="Überschrift" />
             ) : null}
-            {block.type === "text" || block.type === "headingText" || block.type === "quote" || block.type === "imageText" ? (
+            {block.type === "text" || block.type === "headingText" || block.type === "quote" || block.type === "imageText" || block.type === "list" ? (
               <textarea value={block.text} onChange={(event) => patch(block.id, { text: event.target.value })} rows={4} className="rounded-2xl border border-border px-3 py-2 text-sm" placeholder="Text" />
             ) : null}
             {block.type === "imageText" ? (

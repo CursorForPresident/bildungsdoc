@@ -1,5 +1,6 @@
 import type { CmsOverrides } from "@/lib/cms/overrides";
 import { collectUnapprovedEmbeds } from "@/lib/cms/gdpr";
+import { collectBlockEmbedValues } from "@/lib/cms/page-blocks";
 
 export type PreflightIssue = {
   level: "error" | "warn";
@@ -27,7 +28,7 @@ export function runPreflight(overrides: CmsOverrides, live?: { h1Count?: number;
     [
       ...Object.values(overrides.texts),
       ...overrides.sitePages.flatMap((page) => [page.lead, page.title]),
-      ...Object.values(overrides.pages).flatMap((blocks) => blocks.flatMap((block) => [block.text, block.href, block.answer])),
+      ...Object.values(overrides.pages).flatMap((blocks) => collectBlockEmbedValues(blocks)),
     ],
     overrides.studio.approvedEmbeds,
   );

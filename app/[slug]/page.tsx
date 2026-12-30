@@ -29,15 +29,8 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const { slug } = await params;
   const page = editorialByHref(`/${slug}`);
   if (page) {
-    const overrides = await readOverrides();
-    const meta = overrides.studio.pageMeta[slug];
-    return {
-      title: page.title,
-      description: page.description,
-      alternates: { canonical: page.href },
-      openGraph: { title: page.title, description: page.description, url: page.href },
-      robots: meta?.noindex ? { index: false, follow: false } : undefined,
-    };
+    const { resolvePageMetadata } = await import("@/lib/page-meta");
+    return resolvePageMetadata(page.href, page.title, page.description);
   }
   const overrides = await readOverrides();
   const custom = sitePageBySlug(overrides.sitePages, slug);
@@ -47,12 +40,11 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   }
   const title = expandVariables(custom.seoTitle || custom.title, overrides.studio.variables);
   const description = expandVariables(custom.seoDescription || custom.lead || custom.title, overrides.studio.variables);
+  const { resolvePageMetadata } = await import("@/lib/page-meta");
+  const meta = await resolvePageMetadata(`/${custom.slug}`, title, description);
   return {
-    title,
-    description,
-    alternates: { canonical: `/${custom.slug}` },
-    openGraph: { title, description, url: `/${custom.slug}` },
-    robots: !sitePageIsLive(custom) || custom.noindex ? { index: false, follow: false } : undefined,
+    ...meta,
+    robots: !sitePageIsLive(custom) || custom.noindex ? { index: false, follow: false } : meta.robots,
   };
 }
 

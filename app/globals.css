@@ -6,6 +6,7 @@
 :root {
   --background: #FFFFFF;
   --foreground: #0A0A0A;
+  --brand: #2787cb;
   --card: #FFFFFF;
   --card-foreground: #0A0A0A;
   --popover: #FFFFFF;
@@ -127,9 +128,10 @@
   html {
     -webkit-tap-highlight-color: transparent;
     -webkit-text-size-adjust: 100%;
+    overflow-x: clip;
     scroll-behavior: smooth;
-    scroll-padding-top: calc(4.75rem + env(safe-area-inset-top));
-    scroll-padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+    scroll-padding-top: calc(5.75rem + env(safe-area-inset-top));
+    scroll-padding-bottom: calc(8.75rem + env(safe-area-inset-bottom));
   }
 
   body {
@@ -227,15 +229,27 @@
   padding-block: 1.35rem;
 }
 
+.section-space-tight {
+  padding-block: 0.7rem;
+}
+
 @media (min-width: 768px) {
   .section-space {
     padding-block: 3rem;
+  }
+
+  .section-space-tight {
+    padding-block: 2.6rem;
   }
 }
 
 @media (min-width: 1024px) {
   .section-space {
     padding-block: 3.5rem;
+  }
+
+  .section-space-tight {
+    padding-block: 3.2rem;
   }
 }
 
@@ -249,12 +263,23 @@ html[data-scroll-fast="true"] main {
   }
 }
 
+main h1.programme-title.font-display {
+  font-size: clamp(2.2rem, 7vw, 4.5rem);
+  white-space: normal;
+}
+
 @media (max-width: 767px) {
   main h1.font-display,
   main h2.font-display {
     font-size: clamp(1.45rem, 6.4vw, 1.9rem);
     line-height: 1.12;
     text-wrap: balance;
+  }
+
+  main h1.programme-title.font-display {
+    font-size: clamp(1.45rem, 6.4vw, 1.9rem);
+    line-height: 1.12;
+    white-space: normal;
   }
 
   main h3 {
@@ -357,6 +382,7 @@ html[data-scroll-fast="true"] main {
 .btn-light {
   background: #fff;
   color: #0a0a0a;
+  border-radius: 999px;
 }
 
 .btn-ghost {
@@ -823,6 +849,54 @@ html[data-scroll-fast="true"] main {
   scroll-snap-align: start;
 }
 
+@media (max-width: 1023px) {
+  .program-landscape,
+  .program-landscape [data-cms-key] {
+    width: 100% !important;
+    height: auto !important;
+    max-height: none !important;
+    aspect-ratio: 16 / 9;
+  }
+
+  .program-landscape img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+.back-to-top {
+  position: fixed;
+  left: max(0.85rem, env(safe-area-inset-left));
+  bottom: calc(5.15rem + env(safe-area-inset-bottom));
+  z-index: 45;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border: 1px solid rgba(10, 10, 10, 0.28);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.96);
+  color: #0a0a0a;
+  font-size: 1.25rem;
+  line-height: 1;
+  box-shadow: 0 10px 28px rgb(0 0 0 / 0.16);
+}
+
+.back-to-top:focus-visible {
+  outline: 2px solid #0a0a0a;
+  outline-offset: 3px;
+}
+
+html[data-admin-bar="true"] .back-to-top {
+  bottom: calc(7.25rem + env(safe-area-inset-bottom));
+}
+
+html[data-mobile-nav="open"] .back-to-top {
+  display: none;
+}
+
 .booking-fab-safe {
   display: none;
 }
@@ -871,18 +945,18 @@ html[data-scroll-fast="true"] main {
   }
 
   .booking-fab {
-    max-width: 12.5rem;
-    padding: 0.6rem 0.95rem;
-    font-size: 0.82rem;
+    max-width: 11.25rem;
+    padding: 0.55rem 0.85rem;
+    font-size: 0.78rem;
   }
 }
 
 html[data-admin-bar="true"] .booking-fab-safe {
-  bottom: calc(5.35rem + env(safe-area-inset-bottom));
+  bottom: calc(6.25rem + env(safe-area-inset-bottom));
 }
 
 html[data-admin-bar="true"] .booking-fab {
-  bottom: calc(6.35rem + env(safe-area-inset-bottom));
+  bottom: calc(7.25rem + env(safe-area-inset-bottom));
 }
 
 html[data-mobile-nav="open"] .booking-fab,
@@ -892,11 +966,44 @@ html[data-mobile-nav="open"] [data-tutorial="focus"] {
 }
 
 main#inhalt {
-  padding-bottom: calc(6.25rem + env(safe-area-inset-bottom));
+  padding-bottom: calc(7.5rem + env(safe-area-inset-bottom));
+}
+
+main#inhalt :is(h1, h2, h3, label, legend, input, textarea, select, button, a) {
+  scroll-margin-top: calc(5.75rem + env(safe-area-inset-top));
+  scroll-margin-bottom: calc(8.75rem + env(safe-area-inset-bottom));
+}
+
+@media (max-width: 767px) {
+  main#inhalt {
+    padding-bottom: calc(8.75rem + env(safe-area-inset-bottom));
+  }
+}
+
+html[data-admin-bar="true"] {
+  scroll-padding-bottom: calc(8.5rem + env(safe-area-inset-bottom));
 }
 
 html[data-admin-bar="true"] main#inhalt {
   padding-bottom: calc(8.5rem + env(safe-area-inset-bottom));
+}
+
+html[data-admin-bar="true"] main#inhalt h1,
+html[data-admin-bar="true"] main#inhalt h2 {
+  scroll-margin-bottom: calc(8.5rem + env(safe-area-inset-bottom));
+}
+
+html[data-admin-bar="true"][data-cms-selection="true"] {
+  scroll-padding-bottom: calc(12.5rem + env(safe-area-inset-bottom));
+}
+
+html[data-admin-bar="true"][data-cms-selection="true"] main#inhalt {
+  padding-bottom: calc(12.5rem + env(safe-area-inset-bottom));
+}
+
+html[data-admin-bar="true"][data-cms-selection="true"] main#inhalt h1,
+html[data-admin-bar="true"][data-cms-selection="true"] main#inhalt h2 {
+  scroll-margin-bottom: calc(12.5rem + env(safe-area-inset-bottom));
 }
 
 footer {
@@ -904,7 +1011,22 @@ footer {
 }
 
 html[data-admin-bar="true"] footer {
-  padding-bottom: calc(8.25rem + env(safe-area-inset-bottom));
+  padding-bottom: calc(8.5rem + env(safe-area-inset-bottom));
+}
+
+html[data-admin-bar="true"][data-cms-selection="true"] footer {
+  padding-bottom: calc(12.5rem + env(safe-area-inset-bottom));
+}
+
+[data-cms-gap-after="true"],
+[data-cms-gap-after="true"] .section-space {
+  padding-bottom: 0 !important;
+}
+
+[data-cms-gap-before="true"],
+[data-cms-gap-before="true"] .section-space {
+  padding-top: var(--cms-gap, 0px) !important;
+  margin-top: 0 !important;
 }
 
 .world-map-dots {
@@ -975,7 +1097,7 @@ html[data-admin-bar="true"] footer {
 
 @media (min-width: 1200px) {
   html[data-admin-bar="true"] .booking-fab {
-    bottom: calc(6.75rem + env(safe-area-inset-bottom));
+    bottom: calc(7.5rem + env(safe-area-inset-bottom));
   }
 
   html[data-admin-bar="true"] main#inhalt {
@@ -983,7 +1105,15 @@ html[data-admin-bar="true"] footer {
   }
 
   html[data-admin-bar="true"] footer {
-    padding-bottom: calc(11rem + env(safe-area-inset-bottom));
+    padding-bottom: calc(8.75rem + env(safe-area-inset-bottom));
+  }
+
+  html[data-admin-bar="true"][data-cms-selection="true"] main#inhalt {
+    padding-bottom: calc(12.75rem + env(safe-area-inset-bottom));
+  }
+
+  html[data-admin-bar="true"][data-cms-selection="true"] footer {
+    padding-bottom: calc(12.75rem + env(safe-area-inset-bottom));
   }
 }
 
@@ -1019,10 +1149,116 @@ html[data-cms-preview="desktop"] body {
   max-width: none;
 }
 
-html[data-admin-bar-collapsed="true"] div[data-admin-bar] {
-  transform: translateY(120%);
-  opacity: 0;
-  pointer-events: none;
+div[data-admin-bar] {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 90;
+  transform: none;
+}
+
+html[data-admin-bar="true"] [data-cms-pencil],
+html[data-admin-bar="true"] [data-cms-handle] {
+  transition: opacity 120ms ease;
+}
+
+html[data-cms-focus="true"] [data-cms-pencil]:not([data-cms-selected="true"]),
+html[data-cms-focus="true"] [data-cms-handle] {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+html[data-comment-mode="true"] [data-cms-pencil],
+html[data-comment-mode="true"] [data-cms-handle],
+html[data-comment-mode="true"] [contenteditable="true"] {
+  pointer-events: none !important;
+}
+
+html[data-comment-mode="true"] body {
+  cursor: crosshair;
+}
+
+html[data-comment-mode="true"] .booking-fab,
+html[data-comment-mode="true"] .booking-fab-safe,
+html[data-comments-open="true"] .booking-fab,
+html[data-comments-open="true"] .booking-fab-safe {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  html[data-comments-open="true"] main#inhalt,
+  html[data-comments-open="true"] header,
+  html[data-comments-open="true"] footer {
+    padding-right: min(23.5rem, 38vw);
+  }
+}
+
+[data-comment-chrome] {
+  isolation: isolate;
+}
+
+html[data-cms-editor="true"] [data-cms-section="page-blocks"] {
+  background: #fff;
+}
+
+html[data-admin-bar="true"] [data-cms-editable] {
+  padding-inline-end: 0.25rem;
+}
+
+html[data-fill-lines="true"] body,
+html[data-fill-lines="true"] main :is(h1, h2, h3, h4, p, li, dd, span, div) {
+  text-wrap: wrap;
+}
+
+html[data-fill-lines="true"] main :is(h1, h2, h3, h4, p, li, dd) {
+  width: 100%;
+  max-width: 100%;
+}
+
+html[data-fill-lines="true"] main :is(p, li, dd):not(.text-center):not(.uppercase):not([class*="tracking-"]):not(.text-start) {
+  text-align: justify;
+  text-align-last: start;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+  hyphenate-limit-chars: 6 3 3;
+}
+
+@media (max-width: 767px) {
+  html[data-fill-lines="true"] main :is(p, li, dd):not(.text-center):not(.uppercase):not([class*="tracking-"]):not(.text-start) {
+    text-align: start;
+    text-align-last: start;
+    hyphens: auto;
+    -webkit-hyphens: auto;
+    hyphenate-limit-chars: 6 3 3;
+    overflow-wrap: break-word;
+  }
+
+  html[data-fill-lines="true"] main :is(h1, h2, h3, h4) {
+    text-wrap: wrap;
+    overflow-wrap: break-word;
+    hyphens: manual;
+  }
+}
+
+html[data-fill-lines="true"] main .text-center :is(p, li, h1, h2, h3) {
+  text-align: center;
+  hyphens: manual;
+}
+
+html[data-fill-lines="true"] main :is([data-cms-key], [data-cms-editable]) {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+html[data-fill-lines="true"] main :is(p, li, h1, h2, h3) :is([data-cms-key], [data-cms-editable]),
+html[data-fill-lines="true"] main p[data-cms-key],
+html[data-fill-lines="true"] main li [data-cms-key] {
+  width: 100%;
+}
+
+html[data-cms-focus="true"] [data-cms-section="page-blocks"] aside {
+  display: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

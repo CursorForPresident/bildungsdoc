@@ -1,20 +1,40 @@
 "use client";
 
-import Link from "next/link";
+import { EditableCta } from "@/components/cms/editable-cta";
 import { EditableText } from "@/components/cms/editable-text";
+import { useCmsOptional } from "@/components/cms/content-provider";
 import { ProgramCard } from "@/components/program-card";
 import { RevealGroup, RevealItem } from "@/components/reveal";
-import { isWideProgramGrid, programColumns } from "@/lib/program-grid";
-import { groupLabels, programs } from "@/lib/site-content";
+import { isWideProgramGrid } from "@/lib/program-grid";
+import { sortAuslandPrograms } from "@/lib/program-order";
+import { groupLabels } from "@/lib/site-content";
 
-const featured = programs.filter((program) => program.group !== "orientierung");
+const featured = sortAuslandPrograms();
+const GAP_KEY = "home.programs.gapBefore";
 
 export function ProgramsSection() {
+  const cms = useCmsOptional();
   const wide = isWideProgramGrid(featured.length);
+  const storedGap = Number.parseInt(cms?.style(GAP_KEY)?.gap || "", 10);
+  const gap = Number.isFinite(storedGap) ? storedGap : 12;
 
   return (
-    <section id="programme" className="section-space">
+    <section id="programme" className="pb-3 pt-2 md:pb-8 md:pt-4" data-cms-section="programme" style={{ paddingTop: gap }}>
       <div className="section-wrap">
+        {cms?.editMode ? (
+          <label className="mb-3 flex items-center gap-3 text-sm">
+            <span>Freiraum oben</span>
+            <input
+              type="range"
+              min={0}
+              max={160}
+              value={gap}
+              aria-label="Freiraum über Ausland-Programme"
+              onChange={(event) => cms.setStyle(GAP_KEY, { gap: `${event.target.value}px` })}
+            />
+            <span className="tabular-nums">{gap}px</span>
+          </label>
+        ) : null}
         <RevealGroup>
           <RevealItem index={0}>
             <EditableText
@@ -30,36 +50,51 @@ export function ProgramsSection() {
               label="Programme Titel"
               as="h2"
               multiline
-              className="mt-3 max-w-[16ch] font-display text-[clamp(1.7rem,5vw,4.25rem)] leading-[1.02] tracking-[-0.03em] md:mt-4"
+              className="mt-3 w-full font-display text-[clamp(1.45rem,3.4vw,2.35rem)] leading-[1.12] tracking-[-0.03em] md:mt-4"
             />
             <EditableText
               cmsKey="home.programs.lead"
-              value="Gemeinsam finden wir heraus, welches Programm zu Zielen, Lebenssituation und Zukunftsplänen passt."
+              value="Stärke deine Persönlichkeit. Entfalte dein Potenzial. Entwickle die 10 Zukunftskompetenzen, die dir neue Perspektiven eröffnen."
               label="Programme Lead"
               as="p"
               multiline
-              className="mt-3 hidden max-w-2xl text-base leading-relaxed text-muted-foreground md:mt-4 md:block md:text-lg"
+              className="mt-3 w-full text-base leading-relaxed text-muted-foreground md:mt-4 md:text-lg"
             />
           </RevealItem>
-          <div className={`mt-5 grid gap-3 md:mt-10 ${programColumns(featured.length)}`}>
-            {featured.map((program, index) => (
-              <RevealItem key={program.slug} index={index + 1} className={`h-full ${index >= 4 ? "max-md:hidden" : ""}`}>
-                <ProgramCard program={program} wide={wide} />
-              </RevealItem>
-            ))}
+          <div className="mt-3 grid grid-cols-1 gap-4 md:mt-5">
+            {featured.flatMap((program, index) => {
+              const items = [];
+              if (program.slug === "auslandsjahr") {
+                items.push(
+                  <RevealItem key="after-school" index={index + 1} className="col-span-full">
+                    <EditableText
+                      cmsKey="home.programs.afterSchool"
+                      value="Nach der Schulzeit"
+                      label="Nach der Schulzeit"
+                      as="p"
+                      className="text-xs uppercase tracking-[0.18em] text-muted-foreground"
+                    />
+                  </RevealItem>,
+                );
+              }
+              items.push(
+                <RevealItem key={program.slug} index={index + 1} className="h-full w-full">
+                  <ProgramCard program={program} wide={wide} />
+                </RevealItem>,
+              );
+              return items;
+            })}
           </div>
-          <RevealItem index={1} className="mt-5 flex flex-col gap-3 border-t border-border pt-4 sm:mt-10 sm:flex-row sm:items-center sm:justify-between sm:pt-8">
+          <RevealItem index={1} className="mt-5 flex flex-col gap-3 sm:mt-10 sm:flex-row sm:items-center sm:justify-between">
             <EditableText
               cmsKey="home.programs.aside"
               value={`Dazu ${groupLabels.orientierung}: Studium oder Ausbildung, Arbeitswelt von morgen und Auslandsförderung.`}
               label="Programme Aside"
               as="p"
               multiline
-              className="hidden max-w-xl text-sm leading-relaxed text-muted-foreground md:block"
+              className="w-full max-w-none text-sm leading-relaxed text-muted-foreground"
             />
-            <Link href="/programme" className="btn btn-solid w-full sm:w-auto" data-fab-clear>
-              Alle {featured.length} Programme
-            </Link>
+            <EditableCta cmsKey="home.programs.all" href="/programme" label={`Alle ${featured.length} Programme`} className="btn btn-solid w-full sm:w-auto" />
           </RevealItem>
         </RevealGroup>
       </div>

@@ -7,6 +7,7 @@ type Status = {
   error?: string;
   store?: string;
   updatedAt?: string | null;
+  draftUpdatedAt?: string | null;
   texts?: number;
   images?: number;
   styles?: number;
@@ -32,6 +33,7 @@ export function StatusAdmin() {
 
   const store = status.store === "blob" ? "Dauerhafter Speicher auf Vercel" : "Lokale Datei";
   const saved = status.updatedAt ? new Date(status.updatedAt).toLocaleString("de-DE") : "Noch keine Speicherung";
+  const autosaved = status.draftUpdatedAt ? new Date(status.draftUpdatedAt).toLocaleString("de-DE") : "Kein neuer automatischer Stand";
 
   return (
     <dl className="mt-8 grid gap-3 sm:grid-cols-2">
@@ -42,6 +44,10 @@ export function StatusAdmin() {
       <div className="rounded-3xl border border-border p-4">
         <dt className="text-xs tracking-[0.12em] text-muted-foreground">Letzte Speicherung</dt>
         <dd className="mt-2 text-sm">{saved}</dd>
+      </div>
+      <div className="rounded-3xl border border-border p-4">
+        <dt className="text-xs tracking-[0.12em] text-muted-foreground">Automatisch gespeichert</dt>
+        <dd className="mt-2 text-sm">{autosaved}</dd>
       </div>
       <div className="rounded-3xl border border-border p-4">
         <dt className="text-xs tracking-[0.12em] text-muted-foreground">Geänderte Texte</dt>

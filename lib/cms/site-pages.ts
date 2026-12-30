@@ -15,6 +15,8 @@ export type SitePage = {
   scheduledAt: string;
   noindex: boolean;
   template: string;
+  navParent: string;
+  navOrder: number;
 };
 
 const MAX_PAGES = 40;
@@ -104,6 +106,8 @@ export function emptySitePage(slug: string, title: string, template = "article")
     scheduledAt: "",
     noindex: false,
     template: TEMPLATES.has(template) ? template : "article",
+    navParent: "",
+    navOrder: 100,
   };
 }
 
@@ -133,6 +137,8 @@ function sanitizePage(input: unknown): SitePage | null {
     scheduledAt,
     noindex: raw.noindex === true,
     template: typeof raw.template === "string" && TEMPLATES.has(raw.template) ? raw.template : "article",
+    navParent: typeof raw.navParent === "string" && raw.navParent.startsWith("/") && !raw.navParent.startsWith("//") ? raw.navParent.slice(0, 120) : "",
+    navOrder: Number.isFinite(Number(raw.navOrder)) ? Math.min(999, Math.max(0, Math.round(Number(raw.navOrder)))) : 100,
   };
   page.published = page.status === "published" || (page.status === "scheduled" && Boolean(page.scheduledAt) && Date.parse(page.scheduledAt) <= Date.now());
   return page;

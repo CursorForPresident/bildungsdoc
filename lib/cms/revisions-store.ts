@@ -1,4 +1,5 @@
 import { ADMIN_REVISION_LIMIT } from "@/lib/cms/constants";
+import { keepRetained } from "@/lib/cms/retention";
 import { sanitizeOverrides, type CmsOverrides } from "@/lib/cms/store";
 import { readCmsJson, writeCmsJson } from "@/lib/durable-json";
 import { summarizeOverrides } from "@/lib/cms/diff";
@@ -20,10 +21,10 @@ function newRevisionId() {
 export async function readRevisions(): Promise<CmsRevision[]> {
   const parsed = await readCmsJson<RevisionFile>("revisions.json");
   if (!parsed || !Array.isArray(parsed.items)) return [];
-  return parsed.items
-    .filter((item) => item && typeof item.id === "string" && item.snapshot)
-    .slice(0, ADMIN_REVISION_LIMIT)
-    .map((item) => ({
+  return keepRetained(
+    parsed.items.filter((item) => item && typeof item.id === "string" && item.snapshot),
+    ADMIN_REVISION_LIMIT,
+  ).map((item) => ({
       id: item.id.slice(0, 40),
       savedAt: typeof item.savedAt === "string" ? item.savedAt : "",
       label: typeof item.label === "string" ? item.label.slice(0, 80) : "Speicherung",
@@ -37,18 +38,20 @@ export async function appendRevision(snapshot: CmsOverrides, label = "Speicherun
   return next;
 }
 
-export async function appendRevisions(entries: Array<{ snapshot: CmsOverrides; label?: string }>) {
+export async function appendRevisions(entries: { snapshot: CmsOverrides; label?: string }[]) {
   if (entries.length === 0) return [];
   const items = await readRevisions();
-  const created = entries.map(({ snapshot, label }) => ({
+  const nextItems = entries.map((entry) => ({
     id: newRevisionId(),
-    savedAt: snapshot.updatedAt || new Date().toISOString(),
-    label: label || "Speicherung",
-    summary: summarizeOverrides(snapshot),
-    snapshot: sanitizeOverrides(snapshot),
+    savedAt: entry.snapshot.updatedAt || new Date().toISOString(),
+    label: entry.label || "Speicherung",
+    summary: summarizeOverrides(entry.snapshot),
+    snapshot: sanitizeOverrides(entry.snapshot),
   }));
-  await writeCmsJson("revisions.json", { items: [...created.slice().reverse(), ...items].slice(0, ADMIN_REVISION_LIMIT) });
-  return created;
+  await writeCmsJson("revisions.json", {
+    items: keepRetained([...nextItems].reverse().concat(items), ADMIN_REVISION_LIMIT),
+  });
+  return nextItems;
 }
 
 export async function revisionById(id: string) {

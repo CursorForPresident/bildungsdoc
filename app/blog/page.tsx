@@ -1,20 +1,21 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import Image from "next/image";
+import { BlogListCard } from "@/components/blog-list-card";
+import { EditableCta } from "@/components/cms/editable-cta";
 import { EditableText } from "@/components/cms/editable-text";
 import { PageFrame } from "@/components/page-frame";
-import { canOptimizeImage } from "@/components/site-image";
-import { formatBlogDate, readPublicPostList } from "@/lib/blog";
-import { publicPageMetadata } from "@/lib/page-meta";
+import { readPublicPostList } from "@/lib/blog";
+import { resolvePageMetadata } from "@/lib/page-meta";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
-export const metadata: Metadata = publicPageMetadata(
-  "Blog",
-  "Texte von bildungsdoc® zu Ausland, Persönlichkeit und der Arbeitswelt von morgen.",
-  "/blog",
-);
+export async function generateMetadata(): Promise<Metadata> {
+  return resolvePageMetadata(
+    "/blog",
+    "Blog",
+    "Texte von bildungsdoc® zu Ausland, Persönlichkeit und der Arbeitswelt von morgen.",
+  );
+}
 
 const PAGE_SIZE = 12;
 
@@ -29,57 +30,31 @@ export default async function BlogPage({ searchParams }: { searchParams: Promise
     <PageFrame>
       <div className="section-wrap py-16 sm:py-24">
         <EditableText cmsKey="blog.eyebrow" value="Blog" label="Blog Eyebrow" as="p" className="text-xs tracking-[0.14em] text-muted-foreground" />
-        <EditableText cmsKey="blog.title" value="Ausland, Persönlichkeit, Arbeitswelt von morgen" label="Blog Titel" as="h1" multiline className="mt-3 max-w-3xl font-display text-4xl font-medium tracking-[-0.03em] sm:text-5xl" />
+        <EditableText cmsKey="blog.title" value="Ausland, Persönlichkeit, Arbeitswelt von morgen" label="Blog Titel" as="h1" multiline className="mt-3 w-full font-display text-4xl font-medium tracking-[-0.03em] sm:text-5xl" />
         <div className="mt-14 grid gap-12">
           {visible.map((post) => (
-            <article key={post.slug} className="grid gap-6 border-t border-border pt-8 sm:grid-cols-[11rem_1fr] sm:gap-10">
-              {post.image ? (
-                canOptimizeImage(post.image) ? (
-                  <Image src={post.image} alt={post.title} width={320} height={180} sizes="176px" className="h-40 w-full rounded-3xl object-cover object-top sm:h-36" />
-                ) : (
-                  <img src={post.image} alt={post.title} width={320} height={180} loading="lazy" decoding="async" className="h-40 w-full rounded-3xl object-cover object-top sm:h-36" />
-                )
-              ) : (
-                <div />
-              )}
-              <div>
-                <p className="text-sm font-medium tracking-[0.04em] text-foreground/80">
-                  {formatBlogDate(post.date)}
-                  {" · "}
-                  {post.category}
-                </p>
-                <h2 className="mt-3 font-display text-3xl font-medium tracking-[-0.03em]">
-                  <Link href={`/blog/${post.slug}`}>{post.title}</Link>
-                </h2>
-                <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted-foreground">{post.summary}</p>
-                <Link href={`/blog/${post.slug}`} className="btn btn-solid mt-4 inline-flex w-full sm:w-auto">
-                  Artikel lesen
-                </Link>
-              </div>
-            </article>
+            <BlogListCard key={post.slug} post={post} />
           ))}
-          {posts.length === 0 ? <p className="text-sm text-muted-foreground">Noch keine Beiträge.</p> : null}
+          {posts.length === 0 ? (
+            <EditableText cmsKey="blog.empty" value="Noch keine Beiträge." label="Blog leer" as="p" className="text-sm text-muted-foreground" />
+          ) : null}
         </div>
         <div className="mt-12 flex flex-wrap items-center gap-3">
           {current > 1 ? (
-            <Link href={current === 2 ? "/blog" : `/blog?seite=${current - 1}`} className="btn border border-border">
-              Zurück
-            </Link>
+            <EditableCta cmsKey="blog.prev" href={current === 2 ? "/blog" : `/blog?seite=${current - 1}`} label="Zurück" className="btn border border-border" />
           ) : (
             <span className="btn border border-border opacity-40" aria-disabled="true">
-              Zurück
+              <EditableText cmsKey="blog.prev" value="Zurück" label="Blog zurück" as="span" />
             </span>
           )}
           <span className="inline-flex min-h-11 items-center rounded-full bg-secondary px-4 text-sm font-medium">
-            Seite {current} von {pages}
+            <EditableText cmsKey="blog.pageLabel" value="Seite" label="Blog Seite" as="span" /> {current} <EditableText cmsKey="blog.pageOf" value="von" label="Blog von" as="span" /> {pages}
           </span>
           {current < pages ? (
-            <Link href={`/blog?seite=${current + 1}`} className="btn btn-solid">
-              Weiter
-            </Link>
+            <EditableCta cmsKey="blog.next" href={`/blog?seite=${current + 1}`} label="Weiter" className="btn btn-solid" />
           ) : (
             <span className="btn btn-solid opacity-40" aria-disabled="true">
-              Weiter
+              <EditableText cmsKey="blog.next" value="Weiter" label="Blog weiter" as="span" />
             </span>
           )}
         </div>

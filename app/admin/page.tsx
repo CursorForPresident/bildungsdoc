@@ -3,15 +3,18 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { CircleHelp, LogOut, Pencil, Save, Search, Upload } from "lucide-react";
+import { AdminFeatureNotice } from "@/components/cms/admin-feature-notice";
 import { AdminTutorial } from "@/components/cms/admin-tutorial";
 import { BlogAdmin } from "@/components/cms/blog-admin";
 import { BlocksAdmin } from "@/components/cms/blocks-admin";
 import { FaqAdmin } from "@/components/cms/faq-admin";
 import { PagesAdmin } from "@/components/cms/pages-admin";
+import { SeoAdmin } from "@/components/cms/seo-admin";
 import { InboxAdmin } from "@/components/cms/inbox-admin";
 import { MediaAdmin } from "@/components/cms/media-admin";
 import { StatusAdmin } from "@/components/cms/status-admin";
 import { CalendarAdmin } from "@/components/cms/calendar-admin";
+import { CountriesMapAdmin } from "@/components/cms/countries-map-admin";
 import { StudioAdmin } from "@/components/cms/studio-admin";
 import { useCmsOptional } from "@/components/cms/content-provider";
 import { ADMIN_RATE_MS } from "@/lib/cms/constants";
@@ -33,7 +36,9 @@ export default function AdminPage() {
   const [group, setGroup] = useState("Marke");
   const [query, setQuery] = useState("");
   const [tutorialOpen, setTutorialOpen] = useState(false);
-  const [area, setArea] = useState<"seite" | "eigene" | "bloecke" | "blog" | "faq" | "termine" | "anfragen" | "medien" | "studio" | "sicherung" | "status">("seite");
+  const [featureDismissed, setFeatureDismissed] = useState(false);
+  const [autosaveItems, setAutosaveItems] = useState<Array<{ id: string; savedAt: string; label: string }>>([]);
+  const [area, setArea] = useState<"seite" | "eigene" | "bloecke" | "blog" | "faq" | "seo" | "termine" | "anfragen" | "medien" | "karte" | "studio" | "sicherung" | "status">("seite");
   const [adminQuery, setAdminQuery] = useState("");
   const [findText, setFindText] = useState("");
   const [replaceText, setReplaceText] = useState("");
@@ -53,6 +58,26 @@ export default function AdminPage() {
   const groups = useMemo(() => [...new Set(texts.map((item) => item.group))], [texts]);
 
   const dirty = Boolean(cms?.dirty);
+  const featureOpen =
+    authed &&
+    !featureDismissed &&
+    (() => {
+      if (typeof window === "undefined") return false;
+      try {
+        return localStorage.getItem("bd_cms_autosave_feature_v1") !== "1";
+      } catch {
+        return true;
+      }
+    })();
+
+  function closeFeatureNotice() {
+    try {
+      localStorage.setItem("bd_cms_autosave_feature_v1", "1");
+    } catch {
+      // ignore
+    }
+    setFeatureDismissed(true);
+  }
 
   useEffect(() => {
     void (async () => {
@@ -101,6 +126,12 @@ export default function AdminPage() {
         setRevisionLabel(data.previousUpdatedAt ? new Date(data.previousUpdatedAt).toLocaleString("de-DE") : "Noch keine vorherige Speicherung.");
       })
       .catch(() => setRevisionLabel("Vorherige Speicherung nicht lesbar."));
+    void fetch("/api/admin/autosave", { credentials: "same-origin", cache: "no-store" })
+      .then((response) => response.json())
+      .then((data: { items?: Array<{ id: string; savedAt: string; label: string }> }) => {
+        setAutosaveItems(Array.isArray(data.items) ? data.items : []);
+      })
+      .catch(() => setAutosaveItems([]));
   }, [area, authed]);
 
   async function login() {
@@ -245,7 +276,11 @@ export default function AdminPage() {
         <div>
           <h1 className="font-display text-4xl font-medium tracking-[-0.03em]">Übersicht</h1>
           <p className="mt-2 text-sm text-muted-foreground">
-            {dirty ? "Ungespeicherte Änderungen" : "Alles gespeichert"}
+            {dirty
+              ? cms?.autosaveAt
+                ? "Automatisch gespeichert"
+                : "Wird automatisch gespeichert …"
+              : "Alles gespeichert"}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -360,9 +395,11 @@ export default function AdminPage() {
             ["bloecke", "Blöcke"],
             ["blog", "Blog"],
             ["faq", "FAQ"],
+            ["seo", "SEO & GEO"],
             ["termine", "Termine"],
             ["anfragen", "Anfragen"],
             ["medien", "Medien"],
+            ["karte", "Länderkarte"],
             ["studio", "Studio"],
             ["sicherung", "Sicherung"],
             ["status", "Status"],
@@ -438,12 +475,14 @@ export default function AdminPage() {
       ) : null}
 
       {area === "medien" ? <MediaAdmin /> : null}
+      {area === "karte" ? <CountriesMapAdmin /> : null}
       {area === "studio" ? <StudioAdmin overrides={overrides} onChange={setOverrides} /> : null}
       {area === "status" ? <StatusAdmin /> : null}
 
       {area === "eigene" ? <PagesAdmin overrides={overrides} onChange={setOverrides} /> : null}
       {area === "bloecke" ? <BlocksAdmin overrides={overrides} onChange={setOverrides} /> : null}
       {area === "faq" ? <FaqAdmin /> : null}
+      {area === "seo" ? <SeoAdmin overrides={overrides} onChange={setOverrides} /> : null}
       {area === "termine" ? <CalendarAdmin overrides={overrides} onChange={setOverrides} /> : null}
       {area === "anfragen" ? <InboxAdmin /> : null}
       {area === "blog" ? (
@@ -595,7 +634,7 @@ export default function AdminPage() {
       {area === "sicherung" ? (
       <div className="mt-8 text-sm">
         <p className="max-w-2xl leading-relaxed text-muted-foreground">
-          JSON exportieren, falls der Server nichts dauerhaft speichern kann. Import lädt die Datei, Speichern schreibt sie.
+          Änderungen werden automatisch gespeichert. Die automatischen Stände bleiben drei Tage erhalten. JSON exportieren, falls der Server nichts dauerhaft speichern kann. Import lädt die Datei, Speichern schreibt sie.
         </p>
         <div className="mt-3 flex flex-wrap gap-2">
           <button
@@ -672,9 +711,52 @@ export default function AdminPage() {
           </button>
         </div>
         <p className="mt-3 text-muted-foreground">Vorherige Speicherung: {revisionLabel || "wird geladen …"}</p>
+        <div className="mt-6">
+          <p className="font-medium">Automatisch gespeichert, drei Tage</p>
+          {autosaveItems.length === 0 ? (
+            <p className="mt-2 text-muted-foreground">Noch keine automatische Speicherung in den letzten drei Tagen.</p>
+          ) : (
+            <ul className="mt-3 grid gap-2">
+              {autosaveItems.slice(0, 24).map((item) => (
+                <li key={item.id} className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-border px-3 py-2">
+                  <span>
+                    {item.label} · {item.savedAt ? new Date(item.savedAt).toLocaleString("de-DE") : "ohne Zeit"}
+                  </span>
+                  <button
+                    type="button"
+                    className="rounded-full border border-border px-3 py-1"
+                    onClick={() => {
+                      if (!window.confirm("Diesen automatisch gespeicherten Stand laden? Speichern veröffentlicht ihn danach.")) return;
+                      setStatus("Automatischer Stand wird geladen …");
+                      void fetch("/api/admin/autosave", {
+                        method: "PUT",
+                        credentials: "same-origin",
+                        headers: adminHeaders(),
+                        body: JSON.stringify({ restoreId: item.id }),
+                      })
+                        .then((response) => response.json())
+                        .then((data: { ok?: boolean; error?: string; draft?: CmsOverrides }) => {
+                          if (!data.ok || !data.draft) {
+                            setStatus(data.error || "Wiederherstellen fehlgeschlagen.");
+                            return;
+                          }
+                          cms?.replaceOverrides(normalizeOverrides(data.draft));
+                          setStatus("Automatisch gespeicherter Stand ist geladen. Speichern veröffentlicht ihn.");
+                        })
+                        .catch(() => setStatus("Wiederherstellen fehlgeschlagen."));
+                    }}
+                  >
+                    Laden
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
       </div>
       ) : null}
 
+      <AdminFeatureNotice open={featureOpen} onClose={closeFeatureNotice} />
       <AdminTutorial open={tutorialOpen} onClose={() => setTutorialOpen(false)} />
     </main>
   );

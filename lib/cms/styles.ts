@@ -1,6 +1,6 @@
 import type { CmsBreakpoint } from "@/lib/cms/preview-mode";
 
-export type CmsTextAlign = "left" | "center" | "right";
+export type CmsTextAlign = "left" | "center" | "right" | "justify";
 export type CmsObjectFit = "cover" | "contain";
 export type CmsTextTransform = "none" | "uppercase" | "lowercase";
 export type CmsRotate = "0" | "90" | "180" | "270";
@@ -15,6 +15,8 @@ export type CmsStyle = {
   textAlign?: CmsTextAlign;
   textTransform?: CmsTextTransform;
   maxWidth?: string;
+  width?: string;
+  height?: string;
   opacity?: string;
   objectFit?: CmsObjectFit;
   objectPosition?: string;
@@ -28,6 +30,11 @@ export type CmsStyle = {
   cropB?: string;
   aspectLock?: string;
   paragraphGap?: string;
+  gap?: string;
+  lineClamp?: string;
+  borderRadius?: string;
+  minHeight?: string;
+  maxHeight?: string;
   paddingTop?: string;
   paddingBottom?: string;
   marginTop?: string;
@@ -41,7 +48,9 @@ export type CmsStyle = {
 };
 
 export const SPACE_TOKENS = ["0px", "4px", "8px", "12px", "16px", "24px", "32px", "48px", "64px", "96px"] as const;
+export const GAP_TOKENS = ["0px", "8px", "16px", "24px", "32px", "48px", "64px", "96px", "128px", "160px", "192px", "224px"] as const;
 export const PADDING_TOKENS = ["4px", "8px", "12px", "16px", "24px", "32px", "48px", "64px", "96px"] as const;
+export const RADIUS_TOKENS = ["0px", "8px", "16px", "24px", "999px"] as const;
 export const LINE_HEIGHT_TOKENS = ["1.15", "1.25", "1.35", "1.45", "1.55", "1.7", "1.85"] as const;
 export const PARAGRAPH_GAP_TOKENS = ["4px", "8px", "12px", "16px", "24px", "32px"] as const;
 
@@ -96,17 +105,17 @@ export const LETTER_SPACING_OPTIONS = [
 ] as const;
 
 export const MAX_WIDTH_OPTIONS = [
-  { label: "Standard", value: "" },
+  { label: "Voll (Standard)", value: "100%" },
   { label: "Schmal", value: "20ch" },
   { label: "Mittel", value: "40ch" },
   { label: "Breit", value: "60ch" },
-  { label: "Voll", value: "100%" },
+  { label: "Inhalt", value: "" },
 ] as const;
 
 const allowedFonts = new Set<string>(FONT_OPTIONS.map((item) => item.value).filter(Boolean));
 const allowedSizes = new Set<string>(SIZE_OPTIONS.map((item) => item.value).filter(Boolean));
 const allowedWeights = new Set<string>(WEIGHT_OPTIONS.map((item) => item.value).filter(Boolean));
-const allowedAlign = new Set<string>(["left", "center", "right"]);
+const allowedAlign = new Set<string>(["left", "center", "right", "justify"]);
 const allowedFits = new Set<string>(["cover", "contain"]);
 const allowedPositions = new Set<string>(IMAGE_ALIGN_OPTIONS.map((item) => item.value));
 const allowedLetter = new Set<string>(LETTER_SPACING_OPTIONS.map((item) => item.value).filter(Boolean));
@@ -117,6 +126,9 @@ const allowedPadding = new Set<string>(PADDING_TOKENS);
 const allowedRotate = new Set<string>(["0", "90", "180", "270"]);
 const allowedLine = new Set<string>(LINE_HEIGHT_TOKENS);
 const allowedGap = new Set<string>(PARAGRAPH_GAP_TOKENS);
+const allowedSectionGap = new Set<string>(GAP_TOKENS);
+const allowedRadius = new Set<string>(RADIUS_TOKENS);
+const allowedSpacePx = /^(?:[0-9]|[1-9][0-9]|[12][0-9]{2}|3[0-1][0-9]|320)px$/;
 
 function cleanColor(value: string) {
   const v = value.trim();
@@ -158,6 +170,29 @@ function cleanScale(value: string) {
   return String(clamped);
 }
 
+function cleanBoxSize(value: string) {
+  const v = value.trim();
+  const px = v.match(/^(\d{2,4})px$/);
+  if (px) {
+    const n = Number(px[1]);
+    if (n >= 24 && n <= 2400) return `${n}px`;
+  }
+  const pct = v.match(/^(\d{1,3}(?:\.\d+)?)%$/);
+  if (pct) {
+    const n = Number(pct[1]);
+    if (n >= 8 && n <= 100) return `${Math.round(n * 10) / 10}%`;
+  }
+  return "";
+}
+
+function cleanGapPx(value: string) {
+  const match = value.trim().match(/^(\d{1,3})px$/);
+  if (!match) return "";
+  const n = Number(match[1]);
+  if (n < 0 || n > 320) return "";
+  return `${n}px`;
+}
+
 function sanitizeStyleBase(input: unknown, nested: boolean): CmsStyle | null {
   if (!input || typeof input !== "object" || Array.isArray(input)) return null;
   const raw = input as Record<string, unknown>;
@@ -188,6 +223,14 @@ function sanitizeStyleBase(input: unknown, nested: boolean): CmsStyle | null {
   }
   if (typeof raw.maxWidth === "string" && allowedMaxWidth.has(raw.maxWidth)) {
     next.maxWidth = raw.maxWidth;
+  }
+  if (typeof raw.width === "string") {
+    const width = cleanBoxSize(raw.width);
+    if (width) next.width = width;
+  }
+  if (typeof raw.height === "string") {
+    const height = cleanBoxSize(raw.height);
+    if (height) next.height = height;
   }
   if (typeof raw.opacity === "string") {
     const opacity = Number(raw.opacity);
@@ -226,6 +269,24 @@ function sanitizeStyleBase(input: unknown, nested: boolean): CmsStyle | null {
   if (typeof raw.paragraphGap === "string" && allowedGap.has(raw.paragraphGap)) {
     next.paragraphGap = raw.paragraphGap;
   }
+  if (typeof raw.gap === "string") {
+    const gap = allowedSectionGap.has(raw.gap) ? raw.gap : cleanGapPx(raw.gap);
+    if (gap) next.gap = gap;
+  }
+  if (typeof raw.lineClamp === "string" && /^(none|[2-6])$/.test(raw.lineClamp)) {
+    next.lineClamp = raw.lineClamp;
+  }
+  if (typeof raw.borderRadius === "string" && allowedRadius.has(raw.borderRadius)) {
+    next.borderRadius = raw.borderRadius;
+  }
+  for (const key of ["minHeight", "maxHeight"] as const) {
+    const value = raw[key];
+    if (typeof value !== "string") continue;
+    const match = value.trim().match(/^(\d{2,4})px$/);
+    if (!match) continue;
+    const px = Number(match[1]);
+    if (px >= 64 && px <= 1600) next[key] = `${px}px`;
+  }
 
   const spaceKeys = [
     "paddingTop",
@@ -241,8 +302,8 @@ function sanitizeStyleBase(input: unknown, nested: boolean): CmsStyle | null {
     const value = raw[key];
     if (typeof value !== "string") continue;
     const padding = key.toLowerCase().includes("padding");
-    if (padding && allowedPadding.has(value)) next[key] = value;
-    else if (!padding && allowedSpace.has(value)) next[key] = value;
+    if (padding && (allowedPadding.has(value) || allowedSpacePx.test(value))) next[key] = value;
+    else if (!padding && (allowedSpace.has(value) || allowedSpacePx.test(value))) next[key] = value;
   }
 
   if (!nested) {
@@ -266,6 +327,20 @@ export function snapSpace(px: number) {
     if (Math.abs(token - px) < Math.abs(best - px)) best = token;
   }
   return `${best}px`;
+}
+
+export function snapGap(px: number) {
+  const tokens = GAP_TOKENS.map((item) => Number.parseInt(item, 10));
+  let best = tokens[0] ?? 0;
+  for (const token of tokens) {
+    if (Math.abs(token - px) < Math.abs(best - px)) best = token;
+  }
+  return `${best}px`;
+}
+
+export function gapTokenIndex(value: string | undefined, fallback = "48px") {
+  const index = GAP_TOKENS.indexOf((value || fallback) as (typeof GAP_TOKENS)[number]);
+  return index >= 0 ? index : GAP_TOKENS.indexOf("48px");
 }
 
 export function resolveStyle(style: CmsStyle | undefined, breakpoint: CmsBreakpoint): CmsStyle | undefined {
@@ -297,7 +372,10 @@ export function hasSpacing(style: CmsStyle | undefined) {
       style.paddingBottomMobile ||
       style.marginTopMobile ||
       style.marginBottomMobile ||
-      style.paragraphGap,
+      style.paragraphGap ||
+      style.gap ||
+      style.tablet?.gap ||
+      style.mobile?.gap,
   );
 }
 
@@ -313,9 +391,14 @@ export function styleToCss(style: CmsStyle | undefined): Record<string, string |
     textAlign: style.textAlign,
     textTransform: style.textTransform,
     maxWidth: style.maxWidth,
+    width: style.width,
+    height: style.height,
     opacity: style.opacity,
     paddingTop: style.paddingTop,
     paddingBottom: style.paddingBottom,
+    minHeight: style.minHeight,
+    maxHeight: style.maxHeight,
+    borderRadius: style.borderRadius,
     marginTop: style.marginTop,
     marginBottom: style.paragraphGap || style.marginBottom,
     ["--cms-pt" as string]: style.paddingTop,
@@ -353,5 +436,14 @@ export function imageStyleToCss(style: CmsStyle | undefined, fallbackPosition?: 
     transformOrigin: `${x}% ${y}%`,
     clipPath: cropT || cropR || cropB || cropL ? `inset(${cropT}% ${cropR}% ${cropB}% ${cropL}%)` : undefined,
     opacity: style.opacity,
+  };
+}
+
+export function imageFrameToCss(style: CmsStyle | undefined): Record<string, string | undefined> {
+  if (!style?.width && !style?.height) return {};
+  return {
+    width: style.width,
+    height: style.height,
+    maxWidth: "100%",
   };
 }

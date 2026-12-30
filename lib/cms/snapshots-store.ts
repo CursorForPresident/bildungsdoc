@@ -1,4 +1,5 @@
 import { ADMIN_SNAPSHOT_LIMIT } from "@/lib/cms/constants";
+import { keepRetained } from "@/lib/cms/retention";
 import { sanitizeOverrides, type CmsOverrides } from "@/lib/cms/store";
 import { summarizeOverrides } from "@/lib/cms/diff";
 import { readCmsJson, writeCmsJson } from "@/lib/durable-json";
@@ -20,10 +21,10 @@ function newSnapshotId() {
 export async function readSnapshots(): Promise<CmsSnapshot[]> {
   const parsed = await readCmsJson<SnapshotFile>("snapshots.json");
   if (!parsed || !Array.isArray(parsed.items)) return [];
-  return parsed.items
-    .filter((item) => item && typeof item.id === "string" && item.snapshot)
-    .slice(0, ADMIN_SNAPSHOT_LIMIT)
-    .map((item) => ({
+  return keepRetained(
+    parsed.items.filter((item) => item && typeof item.id === "string" && item.snapshot),
+    ADMIN_SNAPSHOT_LIMIT,
+  ).map((item) => ({
       id: item.id.slice(0, 40),
       savedAt: typeof item.savedAt === "string" ? item.savedAt : "",
       label: typeof item.label === "string" ? item.label.slice(0, 80) : "Snapshot",
@@ -44,6 +45,6 @@ export async function appendSnapshot(snapshot: CmsOverrides, label = "Vor Speich
     summary: summarizeOverrides(snapshot),
     snapshot: sanitizeOverrides(snapshot),
   };
-  await writeCmsJson("snapshots.json", { items: [next, ...items].slice(0, ADMIN_SNAPSHOT_LIMIT) });
+  await writeCmsJson("snapshots.json", { items: keepRetained([next, ...items], ADMIN_SNAPSHOT_LIMIT) });
   return next;
 }

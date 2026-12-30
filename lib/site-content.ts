@@ -113,7 +113,7 @@ export const navigation = [
   { label: "Videos", href: "/videos" },
 ] as const;
 
-export const bookingLabel = "Beratungstermin buchen ->";
+export const bookingLabel = "Beratungstermin buchen";
 
 export const hero = {
   eyebrow: "Auslandsberatung Dresden oder online",

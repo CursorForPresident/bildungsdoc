@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { CSRF_COOKIE, assertSameOrigin, isAdminAuthenticated, verifyCsrf } from "@/lib/cms/auth";
-import { deletePost, readPost, readPostList, savePost, type BlogSummary } from "@/lib/blog";
+import { deletePost, readPost, readPostList, savePost, type BlogPost, type BlogSummary } from "@/lib/blog";
+import { mergeBlogPost } from "@/lib/cms/merge-blog";
 import { ReadonlyStoreError, STORE_READONLY_MESSAGE } from "@/lib/durable-json";
 
 export const runtime = "nodejs";
@@ -57,13 +58,24 @@ async function authorized(request: Request) {
 export async function PUT(request: Request) {
   const denied = await authorized(request);
   if (denied) return denied;
-  const body = (await request.json().catch(() => null)) as { post?: unknown; deleteSlug?: string } | null;
+  const body = (await request.json().catch(() => null)) as { post?: unknown; deleteSlug?: string; basePost?: BlogPost } | null;
   try {
     if (body?.deleteSlug) {
       await deletePost(body.deleteSlug);
       return NextResponse.json({ ok: true });
     }
-    const post = await savePost(body?.post);
+    let incoming = body?.post;
+    const slug =
+      incoming && typeof incoming === "object" && "slug" in incoming && typeof (incoming as { slug?: unknown }).slug === "string"
+        ? (incoming as { slug: string }).slug
+        : "";
+    if (slug && body?.basePost) {
+      const current = await readPost(slug);
+      if (current && JSON.stringify(current) !== JSON.stringify(body.basePost)) {
+        incoming = mergeBlogPost(body.basePost, incoming as BlogPost, current);
+      }
+    }
+    const post = await savePost(incoming);
     if (!post) return NextResponse.json({ ok: false, error: "Titel fehlt." }, { status: 400 });
     return NextResponse.json({ ok: true, post });
   } catch (error) {

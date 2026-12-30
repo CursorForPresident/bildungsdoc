@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { isAdminAuthenticated } from "@/lib/cms/auth";
-import { readOverrides } from "@/lib/cms/store";
+import { readDraftOverrides, readOverrides } from "@/lib/cms/store";
 import { hasBlobStore, readPrivateJson, readSealedJson, readStoredJson } from "@/lib/durable-json";
 import { readContactInbox } from "@/lib/contact-inbox";
 
@@ -23,11 +23,13 @@ export async function GET() {
   }
 
   const overrides = await readOverrides();
+  const draft = await readDraftOverrides();
   const inbox = await readContactInbox();
   return NextResponse.json({
     ok: true,
     store: hasBlobStore() ? "blob" : "datei",
     updatedAt: overrides.updatedAt ?? null,
+    draftUpdatedAt: draft?.updatedAt && (!overrides.updatedAt || draft.updatedAt > overrides.updatedAt) ? draft.updatedAt : null,
     texts: Object.keys(overrides.texts).length,
     images: Object.keys(overrides.images).length,
     styles: Object.keys(overrides.styles ?? {}).length,

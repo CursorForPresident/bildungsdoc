@@ -36,6 +36,12 @@ const legacy = [
   ["/work-and-travel-angebote", "/programme/work-and-travel"],
   ["/freiwilligenarbeit-weltweit", "/programme/freiwilligenarbeit"],
   ["/auslandspraktika-angebote", "/programme/auslandspraktikum"],
+  ["/studium", "/programme/studium-oder-ausbildung"],
+  ["/studium-oder-ausbildung", "/programme/studium-oder-ausbildung"],
+  ["/bildungsdoc-philosophie", "/ueber-uns"],
+  ["/auslandsjahr-auszeit", "/programme/auslandsjahr"],
+  ["/elternabend-arbeitsmarkt-von-morgen-dresden", "/veranstaltungen"],
+  ["/podcast-vorbereitung-aufs-leben", "/podcast"],
 ];
 
 const nextConfig = {

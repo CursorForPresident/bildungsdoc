@@ -1,5 +1,7 @@
 import { isBlobImage, isLocalUpload, isPexelsImage } from "@/lib/cms/public-safe";
-import { readStoredJson, writeStoredJson } from "@/lib/durable-json";
+import { promises as fs } from "node:fs";
+import path from "node:path";
+import { readCmsJson, writeCmsJson } from "@/lib/durable-json";
 import { blogPhotoFor } from "@/lib/photos";
 
 export type BlogBlock =
@@ -24,7 +26,22 @@ export type BlogPost = {
 
 export type BlogSummary = Omit<BlogPost, "paragraphs" | "blocks">;
 
-type BlogIndex = { posts: BlogSummary[]; deleted: string[] };
+type BlogIndex = { posts: BlogSummary[]; deleted: string[]; updatedAt?: string };
+
+async function readRepoJson<T>(name: string): Promise<T | null> {
+  try {
+    const raw = await fs.readFile(path.join(process.cwd(), "data", name), "utf8");
+    return JSON.parse(raw) as T;
+  } catch {
+    return null;
+  }
+}
+
+async function readBlogJson<T>(name: string): Promise<T | null> {
+  const stored = await readCmsJson<T>(name);
+  if (stored) return stored;
+  return readRepoJson<T>(name);
+}
 
 let seedCache: BlogPost[] | null = null;
 let summaryCache: BlogSummary[] | null = null;
@@ -200,7 +217,7 @@ function toSummary(post: BlogPost): BlogSummary {
 
 async function readSummarySeed(): Promise<BlogSummary[]> {
   if (summaryCache) return summaryCache;
-  const parsed = await readStoredJson<unknown>("blog-summaries.json");
+  const parsed = await readBlogJson<unknown>("blog-summaries.json");
   if (Array.isArray(parsed)) {
     summaryCache = parsed
       .map((item) => sanitizePublicPost({ ...(item as Record<string, unknown>), blocks: [], paragraphs: [] }))
@@ -215,13 +232,13 @@ async function readSummarySeed(): Promise<BlogSummary[]> {
 
 async function readSeed(): Promise<BlogPost[]> {
   if (seedCache) return seedCache;
-  const parsed = await readStoredJson<unknown>("blog.json");
+  const parsed = await readBlogJson<unknown>("blog.json");
   seedCache = Array.isArray(parsed) ? parsed.map(sanitizePublicPost).filter((post): post is BlogPost => Boolean(post)) : [];
   return seedCache;
 }
 
 async function readIndex(): Promise<BlogIndex> {
-  const parsed = await readStoredJson<{ posts?: unknown; deleted?: unknown }>("blog-index.json");
+  const parsed = await readBlogJson<{ posts?: unknown; deleted?: unknown; updatedAt?: unknown }>("blog-index.json");
   const posts = Array.isArray(parsed?.posts)
     ? parsed.posts
         .filter((item): item is Record<string, unknown> => Boolean(item) && typeof item === "object")
@@ -264,7 +281,7 @@ export async function readPost(slug: string): Promise<BlogPost | null> {
   const index = await readIndex();
   if (index.deleted.includes(safe)) return null;
   if (index.posts.some((item) => item.slug === safe)) {
-    return sanitizePublicPost(await readStoredJson(`blog-posts/${safe}.json`));
+    return sanitizePublicPost(await readBlogJson(`blog-posts/${safe}.json`));
   }
   return (await readSeed()).find((item) => item.slug === safe) ?? null;
 }
@@ -276,9 +293,10 @@ export async function savePost(input: unknown) {
   const next: BlogIndex = {
     posts: [toSummary(post), ...index.posts.filter((item) => item.slug !== post.slug)],
     deleted: index.deleted.filter((item) => item !== post.slug),
+    updatedAt: new Date().toISOString(),
   };
-  await writeStoredJson(`blog-posts/${post.slug}.json`, post);
-  await writeStoredJson("blog-index.json", next);
+  await writeCmsJson(`blog-posts/${post.slug}.json`, { ...post, updatedAt: next.updatedAt });
+  await writeCmsJson("blog-index.json", next);
   return post;
 }
 
@@ -289,6 +307,7 @@ export async function deletePost(slug: string) {
   const next: BlogIndex = {
     posts: index.posts.filter((item) => item.slug !== safe),
     deleted: index.deleted.includes(safe) ? index.deleted : [...index.deleted, safe],
+    updatedAt: new Date().toISOString(),
   };
-  await writeStoredJson("blog-index.json", next);
+  await writeCmsJson("blog-index.json", next);
 }

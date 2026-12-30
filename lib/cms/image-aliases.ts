@@ -22,7 +22,7 @@ export function firstMappedValue(map: Record<string, string> | undefined, key: s
   if (!map) return undefined;
   for (const candidate of keysWithAlias(key)) {
     const value = map[candidate];
-    if (typeof value === "string" && value.length > 0) return value;
+    if (typeof value === "string") return value;
   }
   return undefined;
 }
@@ -38,8 +38,7 @@ export function firstMappedStyle<T>(map: Record<string, T> | undefined, key: str
 export function writeAliasedValue(map: Record<string, string>, key: string, value: string) {
   const next = { ...map };
   for (const candidate of keysWithAlias(key)) {
-    if (value) next[candidate] = value;
-    else delete next[candidate];
+    next[candidate] = value;
   }
   return next;
 }

@@ -1,14 +1,15 @@
 "use client";
 
+import { AudiencePoints } from "@/components/cms/audience-points";
+import { CardShell } from "@/components/cms/card-shell";
 import { EditableImage } from "@/components/cms/editable-image";
 import { EditableText } from "@/components/cms/editable-text";
-import { Fold } from "@/components/fold";
 import { RevealGroup, RevealItem } from "@/components/reveal";
 import { audiences } from "@/lib/site-content";
 
 export function PhilosophySection() {
   return (
-    <section className="section-space">
+    <section className="section-space" data-cms-section="philosophy">
       <div className="section-wrap">
         <RevealGroup>
           <RevealItem index={0}>
@@ -21,17 +22,17 @@ export function PhilosophySection() {
             />
             <EditableText
               cmsKey="home.audiences.title"
-              value="Auslandsaufenthalte: Ein gutes Gefühl für junge Menschen und Eltern."
+              value="Ein gutes Gefühl für Jugendliche und Eltern."
               label="Zielgruppe Titel"
               as="h2"
               multiline
-              className="mt-3 max-w-5xl text-balance font-display text-[clamp(1.55rem,2.8vw,2.65rem)] leading-[1.08] tracking-[-0.03em] md:mt-4 xl:max-w-6xl xl:text-[clamp(1.85rem,2.2vw,2.85rem)] xl:leading-[1.06]"
+              className="mt-3 w-full font-display text-[clamp(1.7rem,5vw,4.25rem)] leading-[1.02] tracking-[-0.03em] md:mt-4"
             />
           </RevealItem>
           <div className="mt-5 grid gap-3 md:mt-10 md:grid-cols-2 md:gap-4">
             {audiences.map((audience, index) => (
               <RevealItem key={audience.title} index={index + 1} className="h-full">
-                <article className="flex h-full flex-col overflow-hidden rounded-3xl bg-secondary">
+                <CardShell cardKey={`card.home.audiences.${index}`} className="flex h-full flex-col overflow-hidden rounded-3xl bg-secondary">
                   <div className="relative aspect-[16/9] overflow-hidden md:aspect-[4/3]">
                     <EditableImage
                       cmsKey={`home.audiences.${index}.image`}
@@ -41,7 +42,7 @@ export function PhilosophySection() {
                       sizes="(max-width: 768px) 100vw, 50vw"
                     />
                   </div>
-                  <div className="flex flex-1 flex-col px-5" data-fab-clear>
+                  <div className="flex flex-1 flex-col px-5 pb-4">
                     <EditableText
                       cmsKey={`home.audiences.${index}.title`}
                       value={audience.title}
@@ -57,22 +58,9 @@ export function PhilosophySection() {
                       multiline
                       className="mt-1 text-sm leading-relaxed text-foreground/80 md:mt-2 md:text-base"
                     />
-                    <Fold title="Weitere Punkte">
-                      <ul className="space-y-3 text-base leading-relaxed text-foreground/80">
-                        {audience.points.map((point, pointIndex) => (
-                          <EditableText
-                            key={`${audience.title}-${pointIndex}`}
-                            cmsKey={`home.audiences.${index}.points.${pointIndex}`}
-                            value={point}
-                            label={`${audience.title} Punkt ${pointIndex + 1}`}
-                            as="li"
-                            multiline
-                          />
-                        ))}
-                      </ul>
-                    </Fold>
+                    <AudiencePoints index={index} title={audience.title} points={audience.points} />
                   </div>
-                </article>
+                </CardShell>
               </RevealItem>
             ))}
           </div>

@@ -7,7 +7,7 @@ import { createPortal } from "react-dom";
 const STEPS = [
   {
     title: "Willkommen",
-    body: "Hier im Admin-Menü pflegst du Texte und Bilder. Auf der Website erscheinen die Änderungen erst, nachdem du speicherst.",
+    body: "Hier im Admin-Menü pflegst du Texte und Bilder. Änderungen werden automatisch gespeichert und drei Tage lang aufbewahrt. Auf der Website erscheinen sie, nachdem du speicherst.",
   },
   {
     title: "Website bearbeiten",
@@ -27,7 +27,7 @@ const STEPS = [
   },
   {
     title: "Speichern",
-    body: "„Speichern“ schreibt Texte und Bilder fest. Neue Seiten mit Bild und Text legst du im Stift-Modus unten auf der Seite oder im Admin unter „Neue Seiten“ an. Neue Blogbeiträge speichert der Bereich Blog separat.",
+    body: "Änderungen werden automatisch gesichert, damit nichts verloren geht. „Speichern“ veröffentlicht Texte und Bilder auf der Website. Neue Seiten mit Bild und Text legst du im Stift-Modus unten auf der Seite oder im Admin unter „Neue Seiten“ an. Neue Blogbeiträge speichert der Bereich Blog separat.",
   },
 ] as const;
 

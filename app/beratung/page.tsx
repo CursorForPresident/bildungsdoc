@@ -1,19 +1,21 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { BeratungDetails } from "@/components/beratung-details";
 import { ContactForm } from "@/components/contact-form";
+import { EditableCta } from "@/components/cms/editable-cta";
 import { EditableImage } from "@/components/cms/editable-image";
 import { EditableText } from "@/components/cms/editable-text";
 import { PageFrame } from "@/components/page-frame";
 import { editorialMenu } from "@/lib/editorial-pages";
-import { publicPageMetadata } from "@/lib/page-meta";
-import { brand } from "@/lib/site-content";
+import { resolvePageMetadata } from "@/lib/page-meta";
 import { photos } from "@/lib/photos";
 
-export const metadata: Metadata = publicPageMetadata(
-  "Beratung",
-  "Kostenfreien Beratungstermin bei bildungsdoc im Büro Dresden oder online anfragen.",
-  "/beratung",
-);
+export async function generateMetadata(): Promise<Metadata> {
+  return resolvePageMetadata(
+    "/beratung",
+    "Beratung",
+    "Kostenfreien Beratungstermin bei bildungsdoc im Büro Dresden oder online anfragen.",
+  );
+}
 
 export default function BeratungPage() {
   return (
@@ -26,38 +28,14 @@ export default function BeratungPage() {
           <div className="relative mt-8 aspect-[4/3] overflow-hidden rounded-3xl">
             <EditableImage cmsKey="beratung.image" photo={photos.counseling} label="Beratung Bild" sizes="(max-width: 1024px) 100vw, 50vw" className="absolute inset-0" />
           </div>
-          <div className="mt-6 space-y-2 text-base leading-relaxed">
-            {brand.address.lines.map((line) => (
-              <p key={line}>{line}</p>
-            ))}
-            <p>
-              <a href={brand.phoneHref} className="inline-flex min-h-11 items-center underline">
-                {brand.phoneDisplay}
-              </a>
-            </p>
-            <p>
-              <a href={`mailto:${brand.email}`} className="inline-flex min-h-11 items-center underline">
-                {brand.email}
-              </a>
-            </p>
-            {brand.hours.map((slot) => (
-              <p key={slot.label}>
-                {slot.label}: {slot.value}
-              </p>
-            ))}
-            <p className="text-sm text-muted-foreground">
-              Sollten Sie innerhalb von zwei Werktagen keinen Rückruf erhalten, melden Sie sich bitte kurz telefonisch.
-            </p>
-          </div>
+          <BeratungDetails />
         </div>
         <nav aria-label="Beratungsthemen" className="mt-2 lg:mt-8">
           <EditableText cmsKey="beratung.topics" value="Themen" label="Beratung Themen" as="p" className="text-xs tracking-[0.14em] text-muted-foreground" />
           <ul className="mt-3 flex flex-wrap gap-2">
-            {editorialMenu("beratung").map((item) => (
+            {editorialMenu("beratung").map((item, index) => (
               <li key={item.href}>
-                <Link href={item.href} className="inline-flex min-h-11 items-center rounded-full border border-border bg-white px-4 text-sm">
-                  {item.label}
-                </Link>
+                <EditableCta cmsKey={`beratung.topic.${index}`} href={item.href} label={item.label} className="inline-flex min-h-11 items-center rounded-full border border-border bg-white px-4 text-sm" />
               </li>
             ))}
           </ul>

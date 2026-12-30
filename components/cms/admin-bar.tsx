@@ -4,10 +4,11 @@ import Link from "next/link";
 import { Focus, LogOut, Pencil, Redo2, RotateCcw, Save } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
+import { NewPageFlow } from "@/components/cms/new-page-flow";
 import { ShortcutSheet } from "@/components/cms/shortcut-sheet";
 import { useCmsOptional } from "@/components/cms/content-provider";
+import { SelectionToolbar } from "@/components/cms/selection-toolbar";
 import { editPageChoices } from "@/lib/cms/edit-path";
-import { livePreflightFromDocument, runPreflight } from "@/lib/cms/preflight";
 import { VIEWPORTS, type PreviewMode } from "@/lib/cms/viewport";
 
 export function AdminBar() {
@@ -22,15 +23,23 @@ export function AdminBar() {
     () => false,
   );
   const [shortcuts, setShortcuts] = useState(false);
+  const [newPageOpen, setNewPageOpen] = useState(false);
   const visible = Boolean(cms?.ready && cms.isAdmin && !pathname?.startsWith("/admin"));
   const canvasParent = Boolean(cms?.preview && cms.preview !== "off" && !framed);
 
   useEffect(() => {
+    const selectionOpen = Boolean(visible && !canvasParent && cms?.editMode && cms.selectedKey);
     document.documentElement.dataset.adminBar = visible && !canvasParent ? "true" : "false";
+    document.documentElement.dataset.cmsFocus = cms?.focusMode ? "true" : "false";
+    document.documentElement.dataset.cmsSelection = selectionOpen ? "true" : "false";
+    document.documentElement.style.setProperty("--cms-admin-offset", selectionOpen ? "9.75rem" : "5.75rem");
     return () => {
       document.documentElement.dataset.adminBar = "false";
+      document.documentElement.dataset.cmsFocus = "false";
+      document.documentElement.dataset.cmsSelection = "false";
+      document.documentElement.style.removeProperty("--cms-admin-offset");
     };
-  }, [canvasParent, visible]);
+  }, [canvasParent, cms?.editMode, cms?.focusMode, cms?.selectedKey, visible]);
 
   useEffect(() => {
     const sync = () => setNavOpen(document.documentElement.dataset.mobileNav === "open");
@@ -40,48 +49,8 @@ export function AdminBar() {
     return () => observer.disconnect();
   }, []);
 
-  useEffect(() => {
-    if (!visible || !cms?.selectedKey) {
-      delete document.documentElement.dataset.adminBarCollapsed;
-      return;
-    }
-    const selectedKey = cms.selectedKey;
-    const update = () => {
-      const node = document.querySelector(`[data-cms-key="${CSS.escape(selectedKey)}"]`);
-      const rect = node?.getBoundingClientRect();
-      const bar = document.querySelector("div[data-admin-bar]");
-      const barTop = bar?.getBoundingClientRect().top ?? window.innerHeight - 88;
-      const fab = document.querySelector(".booking-fab");
-      const fabTop = fab?.getBoundingClientRect().top ?? window.innerHeight;
-      const nearBottom = Boolean(rect && (rect.bottom > window.innerHeight - 150 || rect.bottom > barTop - 8 || rect.bottom > fabTop - 8));
-      document.documentElement.dataset.adminBarCollapsed = nearBottom ? "true" : "false";
-    };
-    update();
-    let frame = 0;
-    const onMove = () => {
-      if (frame) return;
-      frame = window.requestAnimationFrame(() => {
-        frame = 0;
-        update();
-      });
-    };
-    window.addEventListener("scroll", onMove, { passive: true });
-    window.addEventListener("resize", onMove);
-    return () => {
-      if (frame) window.cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", onMove);
-      window.removeEventListener("resize", onMove);
-      delete document.documentElement.dataset.adminBarCollapsed;
-    };
-  }, [cms?.selectedKey, visible]);
-
   async function saveNow() {
     if (!cms) return;
-    const issues = runPreflight(cms.overrides, livePreflightFromDocument()).filter((item) => item.level === "error");
-    if (issues.length > 0 && !window.confirm(`${issues.map((item) => item.text).join("\n")}\nTrotzdem speichern?`)) {
-      setMessage(issues[0]?.text || "Prüfung offen.");
-      return;
-    }
     setBusy(true);
     const result = await cms.save();
     setMessage(result.ok ? "Gespeichert." : result.error || "Speichern fehlgeschlagen.");
@@ -116,7 +85,7 @@ export function AdminBar() {
     <>
       <ShortcutSheet open={shortcuts} onClose={() => setShortcuts(false)} />
       {navOpen ? null : (
-        <div className="fixed left-3 top-[calc(4.6rem+env(safe-area-inset-top))] z-[95] hidden flex-col items-start gap-2 min-[1200px]:left-auto min-[1200px]:right-3 min-[1200px]:flex min-[1200px]:items-end min-[1200px]:top-[calc(0.75rem+env(safe-area-inset-top))]">
+        <div data-comment-ui className="fixed left-3 top-[calc(4.75rem+env(safe-area-inset-top))] z-[94] hidden flex-col items-start gap-2 min-[1200px]:flex">
           <button
             type="button"
             onClick={() => {
@@ -137,12 +106,24 @@ export function AdminBar() {
         </div>
       )}
 
-      {navOpen ? null : <div className="h-[5.25rem] min-[1200px]:h-36" aria-hidden />}
+      {newPageOpen ? (
+        <div className="fixed inset-x-3 bottom-[calc(var(--cms-admin-offset,5.75rem)+env(safe-area-inset-bottom))] z-[115] mx-auto max-w-lg rounded-3xl border border-border bg-white p-4 shadow-lg">
+          <div className="mb-3 flex items-center justify-between gap-2">
+            <p className="text-sm font-medium">+ Neue Seite</p>
+            <button type="button" className="rounded-full border border-border px-3 py-1 text-sm" onClick={() => setNewPageOpen(false)}>
+              Schließen
+            </button>
+          </div>
+          <NewPageFlow compact onDone={() => setNewPageOpen(false)} />
+        </div>
+      ) : null}
       {navOpen ? null : (
       <div
         data-admin-bar
-        className="fixed bottom-3 left-3 right-3 z-[90] mx-auto max-w-5xl rounded-2xl border border-border bg-white p-1.5 shadow-sm transition-transform duration-200 min-[1200px]:left-1/2 min-[1200px]:right-auto min-[1200px]:-translate-x-1/2 min-[1200px]:p-2"
+        className="fixed bottom-0 left-0 right-0 z-[90] border-t border-border bg-white/95 px-2 pt-1.5 shadow-[0_-8px_24px_rgba(0,0,0,0.06)] backdrop-blur-sm min-[1200px]:px-3 min-[1200px]:pt-2"
+        style={{ paddingBottom: "max(0.4rem, env(safe-area-inset-bottom))" }}
       >
+        {cms.editMode && !cms.commentMode ? <SelectionToolbar /> : null}
         <div className="flex items-center gap-1.5 overflow-x-auto text-sm min-[1200px]:flex-wrap min-[1200px]:gap-2">
           <button
             type="button"
@@ -152,7 +133,10 @@ export function AdminBar() {
             className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-2 ${
               cms.editMode ? "border-primary bg-primary text-white" : "border-border"
             }`}
-            onClick={() => cms.setEditMode(!cms.editMode)}
+            onClick={() => {
+              if (cms.commentMode) cms.setCommentMode(false);
+              cms.setEditMode(!cms.editMode);
+            }}
           >
             <Pencil className="h-3.5 w-3.5" />
             <span>{cms.editMode ? "Stifte an" : "Stifte aus"}</span>
@@ -165,7 +149,25 @@ export function AdminBar() {
             onClick={() => void saveNow()}
           >
             <Save className="h-3.5 w-3.5" />
-            Speichern
+            {busy ? "Speichert …" : "Speichern"}
+          </button>
+          <button
+            type="button"
+            className="inline-flex min-h-11 shrink-0 items-center rounded-full border border-border px-2.5 py-2"
+            onClick={() => {
+              cms.setEditMode(false);
+              cms.setFocusMode(false);
+              setMessage("Vorschau: Bearbeitung ist aus.");
+            }}
+          >
+            Vorschau
+          </button>
+          <button
+            type="button"
+            className="inline-flex min-h-11 shrink-0 items-center rounded-full border border-border px-2.5 py-2"
+            onClick={() => setNewPageOpen((value) => !value)}
+          >
+            + Neue Seite
           </button>
           <button
             type="button"
@@ -264,7 +266,12 @@ export function AdminBar() {
             <span className="hidden min-[430px]:inline">Logout</span>
           </button>
           <span className="hidden px-2 text-muted-foreground min-[1200px]:inline" role="status">
-            {cms.lockHint || (cms.dirty ? "Ungespeicherte Änderungen" : message || (cms.autosaveAt ? "Autosave aktiv" : "Alles gespeichert"))}
+            {cms.lockHint ||
+              (cms.dirty
+                ? cms.autosaveAt
+                  ? "Automatisch gespeichert"
+                  : "Wird automatisch gespeichert …"
+                : message || "Alles gespeichert")}
           </span>
         </div>
       </div>

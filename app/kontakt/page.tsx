@@ -4,17 +4,15 @@ import { EditableText } from "@/components/cms/editable-text";
 import { KontaktDetails } from "@/components/kontakt-details";
 import { OfficeMap } from "@/components/office-map";
 import { PageFrame } from "@/components/page-frame";
+import { resolvePageMetadata } from "@/lib/page-meta";
 
-export const metadata: Metadata = {
-  title: "Kontakt",
-  description: "Beratungstermin bei bildungsdoc in Dresden oder online anfragen. ABAKUS BC, Blasewitzer Straße 41, 01307 Dresden.",
-  alternates: { canonical: "/kontakt" },
-  openGraph: {
-    title: "Kontakt",
-    description: "Beratungstermin bei bildungsdoc in Dresden oder online anfragen. ABAKUS BC, Blasewitzer Straße 41, 01307 Dresden.",
-    url: "/kontakt",
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return resolvePageMetadata(
+    "/kontakt",
+    "Kontakt",
+    "Beratungstermin bei bildungsdoc in Dresden oder online anfragen. ABAKUS BC, Blasewitzer Straße 41, 01307 Dresden.",
+  );
+}
 
 export default function KontaktPage() {
   return (

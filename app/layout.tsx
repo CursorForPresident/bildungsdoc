@@ -3,8 +3,12 @@ import { headers } from "next/headers";
 import { permanentRedirect, redirect } from "next/navigation";
 import { Inter, Newsreader } from "next/font/google";
 import "./globals.css";
+import { BackToTop } from "@/components/back-to-top";
 import { BookingFab } from "@/components/booking-fab";
+import { ScrollReset } from "@/components/scroll-reset";
 import { ContentProvider } from "@/components/cms/content-provider";
+import { SkipLink } from "@/components/cms/skip-link";
+import { SectionGaps } from "@/components/cms/section-gaps";
 import { SiteChrome } from "@/components/cms/site-chrome";
 import { MotionRoot } from "@/components/motion-root";
 import { ScrollBlur } from "@/components/scroll-blur";
@@ -12,8 +16,12 @@ import { findRedirect } from "@/lib/cms/studio";
 import { readOverrides } from "@/lib/cms/store";
 import { isAdminAuthenticated } from "@/lib/cms/auth";
 import { toPublicOverrides } from "@/lib/cms/public-overrides";
-import { brand } from "@/lib/site-content";
+import { brand, catalog } from "@/lib/site-content";
 import { absoluteUrl, siteUrl } from "@/lib/site-url";
+
+function jsonLd(data: unknown) {
+  return JSON.stringify(data).replace(/</g, "\\u003c");
+}
 
 const inter = Inter({
   subsets: ["latin"],
@@ -46,6 +54,7 @@ export async function generateMetadata(): Promise<Metadata> {
       siteName: brand.name,
       title: brand.title,
       description: brand.description,
+      images: [{ url: catalog.image.src, width: catalog.image.width, height: catalog.image.height, alt: catalog.image.alt }],
     },
     robots: { index: true, follow: true },
     icons: {
@@ -82,42 +91,67 @@ export default async function RootLayout({
     redirect(rule.to);
   }
   const url = await absoluteUrl("/");
+  const logoUrl = await absoluteUrl(brand.logo.src);
+  const imageUrl = await absoluteUrl(catalog.image.src);
 
   return (
-    <html lang="de" className={`${inter.variable} ${newsreader.variable}`}>
+    <html lang="de" data-scroll-behavior="smooth" data-fill-lines="true" className={`${inter.variable} ${newsreader.variable}`}>
       <body className="font-sans">
-        <a
-          href="#inhalt"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[80] focus:bg-background focus:px-4 focus:py-3"
-        >
-          Zum Inhalt
-        </a>
         <script
           nonce={nonce}
           type="application/ld+json"
           dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
+            __html: jsonLd({
               "@context": "https://schema.org",
               "@type": "ProfessionalService",
               name: brand.legalName,
               url,
               email: brand.email,
               telephone: "+493512543405",
+              image: imageUrl,
+              logo: logoUrl,
               address: {
                 "@type": "PostalAddress",
-                streetAddress: "Blasewitzer Straße 41",
+                streetAddress: "ABAKUS BC, Blasewitzer Straße 41",
                 addressLocality: "Dresden",
                 postalCode: "01307",
+                addressRegion: "Sachsen",
                 addressCountry: "DE",
               },
+              geo: {
+                "@type": "GeoCoordinates",
+                latitude: 51.0532249,
+                longitude: 13.7798566,
+              },
+              hasMap: brand.address.maps,
+              areaServed: ["Dresden", "Sachsen", "Mitteldeutschland"],
+              openingHoursSpecification: [
+                {
+                  "@type": "OpeningHoursSpecification",
+                  dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+                  opens: "10:00",
+                  closes: "20:00",
+                },
+                {
+                  "@type": "OpeningHoursSpecification",
+                  dayOfWeek: "Saturday",
+                  opens: "09:30",
+                  closes: "16:00",
+                },
+              ],
+              sameAs: ["https://www.facebook.com/bildungsdoc", "https://x.com/bildungsdoc"],
             }),
           }}
         />
         <MotionRoot>
           <ContentProvider initialOverrides={initialOverrides}>
+            <SkipLink />
             <ScrollBlur />
+            <ScrollReset />
             <SiteChrome>{children}</SiteChrome>
+            <SectionGaps />
             <BookingFab />
+            <BackToTop />
           </ContentProvider>
         </MotionRoot>
       </body>

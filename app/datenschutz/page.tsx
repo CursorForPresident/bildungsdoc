@@ -2,13 +2,11 @@ import type { Metadata } from "next";
 import { EditableText } from "@/components/cms/editable-text";
 import { PageFrame } from "@/components/page-frame";
 import { privacyPolicy, privacyPreface, privacyUpdated } from "@/lib/legal-text";
-import { publicPageMetadata } from "@/lib/page-meta";
+import { resolvePageMetadata } from "@/lib/page-meta";
 
-export const metadata: Metadata = publicPageMetadata(
-  "Datenschutz",
-  "Datenschutzhinweise der bildungsdoc academy.",
-  "/datenschutz",
-);
+export async function generateMetadata(): Promise<Metadata> {
+  return resolvePageMetadata("/datenschutz", "Datenschutz", "Datenschutzhinweise der bildungsdoc academy.");
+}
 
 export default function DatenschutzPage() {
   return (

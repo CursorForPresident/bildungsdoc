@@ -27,7 +27,8 @@ export const programDetails: Record<string, ProgramDetail> = {
       { label: "Schulzeit", text: "Die Reise liegt während der Schulzeit. Freistellung und Zeitraum absprechen." },
       { label: "Sprache", text: "Kein fester Notenschnitt. Der Kurs setzt auf Sprechen und Alltagskommunikation." },
       { label: "Persönlichkeit", text: "Bereitschaft, die Sprache auch außerhalb des Unterrichts zu benutzen." },
-      { label: "Eltern", text: "Sicherheit, Betreuung und Unterkunft stehen in der Beratung im Vordergrund." },
+      { label: "Kosten", text: "Die Kosten hängen von Ziel, Dauer und Unterkunft ab. Eine transparente Kalkulation gibt es im Erstgespräch." },
+      { label: "Sicherheit", text: "Betreuung, Unterkunft und Notfallwege werden vor der Abreise in der Beratung geklärt." },
     ],
     phases: [
       {
@@ -162,11 +163,11 @@ export const programDetails: Record<string, ProgramDetail> = {
   auslandsjahr: {
     lead: "Zwischen Abitur und Studium oder Ausbildung: 1, 3, 6 oder 12 Monate Orientierung und Praxis. Keine Pause vom Leben, sondern Abstand zum Schulalltag und Klarheit für den nächsten Schritt. Au Pair ist kein Angebot.",
     highlights: [
-      "Wege: Intelligentes Work & Travel, Freiwilligenarbeit, Auslandspraktikum, Sprachreisen.",
+      "<strong>Deine Möglichkeiten:</strong> Intelligentes Work & Travel, Freiwilligenarbeit, Auslandspraktikum oder Sprachreise – je nachdem, was du für dich herausfinden möchtest.",
       "Flexible Starttermine bei den meisten Programmen. Die Dauer bestimmst du.",
       "Zwei geprüfte Partnerorganisationen für Organisation und Betreuung im Gastland.",
       "Training von Selbstständigkeit, Problemlösung, Resilienz und interkultureller Kommunikation.",
-      "Nach der Rückkehr bleibt bildungsdoc ansprechbar.",
+      "<strong>Dein nächster Schritt:</strong> Auch nach deiner Rückkehr bleibt bildungsdoc® dein Ansprechpartner. Denn jetzt geht es darum, deine Auslandserfahrungen für deinen weiteren Lebensweg zu nutzen.",
     ],
     requirements: [
       { label: "Abschluss", text: "Für Abiturientinnen und Abiturienten." },
@@ -175,7 +176,7 @@ export const programDetails: Record<string, ProgramDetail> = {
         label: "Weg",
         text: "Work & Travel, Freiwilligenarbeit, Praktikum oder Sprachreise. Der Weg folgt Stärken und Zielen.",
       },
-      { label: "Start", text: "Flexible Starttermine bei den meisten Programmen." },
+      { label: "Start", text: "Du musst dich nicht nach einem Semester- oder Ausbildungsbeginn richten. Oft bieten Programme flexible Starttermine an." },
       { label: "Haltung", text: "Orientierung und Eigenständigkeit, keine vorgegebene Alltagsstruktur wie Au Pair." },
     ],
     phases: [

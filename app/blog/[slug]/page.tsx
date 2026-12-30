@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { BlogArticleView } from "@/components/blog-article-view";
 import { PageFrame } from "@/components/page-frame";
 import { isPublicBlogPost, readPost } from "@/lib/blog";
-import { publicPageMetadata } from "@/lib/page-meta";
+import { resolvePageMetadata } from "@/lib/page-meta";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -14,8 +14,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const post = await readPost(slug);
   if (!post?.published) return { title: "Seite nicht gefunden", robots: { index: false, follow: false } };
-  const meta = publicPageMetadata(post.title, post.summary, `/blog/${post.slug}`);
-  return post.noindex || !isPublicBlogPost(post) ? { ...meta, robots: { index: false, follow: false } } : meta;
+  const meta = await resolvePageMetadata(`/blog/${post.slug}`, post.title, post.summary, {
+    image: post.image || undefined,
+    type: "article",
+    noindex: post.noindex || !isPublicBlogPost(post),
+  });
+  return meta;
 }
 
 export default async function BlogArticlePage({ params }: Props) {

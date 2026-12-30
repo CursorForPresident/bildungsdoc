@@ -8,14 +8,15 @@ function isMutating(method: string) {
 }
 
 function contentSecurityPolicy(nonce: string) {
+  const isDev = process.env.NODE_ENV === "development";
   return [
     "default-src 'self'",
-    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'`,
+    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${isDev ? " 'unsafe-eval'" : ""}`,
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data: blob: https://images.pexels.com https://*.public.blob.vercel-storage.com https://*.blob.vercel-storage.com",
+    "img-src 'self' data: blob: https://images.pexels.com https://i.ytimg.com https://*.public.blob.vercel-storage.com https://*.blob.vercel-storage.com",
     "font-src 'self'",
     "connect-src 'self'",
-    "frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com https://www.openstreetmap.org",
+    "frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com https://player.vimeo.com https://www.openstreetmap.org",
     "media-src 'self'",
     "object-src 'none'",
     "base-uri 'self'",
@@ -79,8 +80,12 @@ export async function proxy(request: NextRequest) {
   const response = NextResponse.next({ request: { headers: requestHeaders } });
   response.headers.set("Content-Security-Policy", contentSecurityPolicy(nonce));
 
+  if (!pathname.startsWith("/_next")) {
+    response.headers.set("Cache-Control", "no-store, no-cache, must-revalidate");
+    response.headers.set("Pragma", "no-cache");
+  }
+
   if (pathname.startsWith("/admin") || pathname.startsWith(ADMIN_API)) {
-    response.headers.set("Cache-Control", "no-store");
     response.headers.set("X-Robots-Tag", "noindex, nofollow");
     response.headers.set("Referrer-Policy", "same-origin");
     response.headers.set("X-Content-Type-Options", "nosniff");

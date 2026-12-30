@@ -38,21 +38,21 @@ export async function ProgramQuestions({ slug }: { slug: string }) {
 
   return (
     <section className="mt-12" aria-label="Passende Fragen">
-      <EditableText cmsKey="program.questions.title" value="Passende Fragen" label="Programm Fragen Titel" as="h2" className="font-display text-3xl font-medium leading-tight tracking-[-0.03em]" />
+      <EditableText
+        cmsKey={`program.questions.${slug}.title`}
+        value={slug === "auslandsjahr" ? "FAQ: Häufige Fragen zum Auslandsjahr nach dem Abitur" : "Passende Fragen"}
+        label="Programm Fragen Titel"
+        as="h2"
+        className="font-display text-3xl font-medium leading-tight tracking-[-0.03em]"
+      />
       <div className="mt-4 divide-y divide-border border-y border-border">
         {items.map((item) => (
           <Fold
             key={item.id}
             title={<EditableText cmsKey={`faq.item.${item.id}.q`} value={item.question} label="FAQ Frage" as="span" className="whitespace-normal" />}
           >
-            <div className="max-w-3xl space-y-3 text-sm leading-relaxed">
-              <EditableText cmsKey={`faq.item.${item.id}.a`} value={item.answer} label="FAQ Antwort" as="p" multiline />
-              {item.praxis ? (
-                <p>
-                  <span className="font-medium">Praxis. </span>
-                  <EditableText cmsKey={`faq.item.${item.id}.praxis`} value={item.praxis} label="FAQ Praxis" as="span" />
-                </p>
-              ) : null}
+            <div className="w-full space-y-3 text-sm leading-relaxed">
+              <EditableText cmsKey={`faq.item.${item.id}.a`} value={item.answer} label="FAQ Antwort" as="p" multiline className="w-full" />
             </div>
           </Fold>
         ))}

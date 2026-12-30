@@ -30,6 +30,7 @@ export function SiteImage({ photo, className, sizes = "100vw", priority = false,
     return (
       // eslint-disable-next-line @next/next/no-img-element
       <img
+        key={photo.src}
         src={photo.src}
         alt={photo.alt}
         width={photo.width}
@@ -46,6 +47,7 @@ export function SiteImage({ photo, className, sizes = "100vw", priority = false,
   return (
     <span className={frame}>
       <Image
+        key={photo.src}
         src={photo.src}
         alt={photo.alt}
         fill

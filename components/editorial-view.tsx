@@ -1,11 +1,11 @@
-import Link from "next/link";
+import { EditableCta } from "@/components/cms/editable-cta";
 import { EditableText } from "@/components/cms/editable-text";
 import { PageFrame } from "@/components/page-frame";
-import { FlowButton } from "@/components/ui/flow-button";
 import type { EditorialPage } from "@/lib/editorial-pages";
 import { editorialMenu } from "@/lib/editorial-pages";
 import { brand } from "@/lib/site-content";
 import { EventsBoard } from "@/components/cms/events-board";
+import { InfoExtras } from "@/components/info-extras";
 import { readOverrides } from "@/lib/cms/store";
 
 function keyOf(href: string) {
@@ -21,17 +21,13 @@ export async function EditorialView({ page }: { page: EditorialPage }) {
     <PageFrame>
       <article className="section-wrap py-12 md:py-16">
         <nav aria-label="Brotkrumen" className="flex flex-wrap gap-x-2 text-sm text-muted-foreground">
-          <Link href="/" className="inline-flex min-h-11 items-center">
-            Start
-          </Link>
+          <EditableCta cmsKey="crumb.home" href="/" label="Start" className="inline-flex min-h-11 items-center" />
           {page.parent ? (
             <>
               <span aria-hidden className="inline-flex min-h-11 items-center">
                 /
               </span>
-              <Link href={page.parent.href} className="inline-flex min-h-11 items-center">
-                {page.parent.label}
-              </Link>
+              <EditableCta cmsKey={`${key}.parent`} href={page.parent.href} label={page.parent.label} className="inline-flex min-h-11 items-center" />
             </>
           ) : null}
         </nav>
@@ -48,7 +44,7 @@ export async function EditorialView({ page }: { page: EditorialPage }) {
           label={`${page.title} Titel`}
           as="h1"
           multiline
-          className="mt-3 max-w-[18ch] font-display text-[clamp(2.4rem,6vw,4.5rem)] leading-[1.02] tracking-[-0.03em]"
+          className="mt-3 w-full font-display text-[clamp(2.4rem,6vw,4.5rem)] leading-[1.02] tracking-[-0.03em]"
         />
         <EditableText
           cmsKey={`${key}.lead`}
@@ -87,30 +83,22 @@ export async function EditorialView({ page }: { page: EditorialPage }) {
           </ul>
         ) : null}
         {page.href === "/veranstaltungen" ? <EventsBoard events={events} /> : null}
+        <InfoExtras prefix={key} />
         {page.listenHref ? (
           <p className="mt-8">
-            <a href={page.listenHref} className="btn border border-border" target="_blank" rel="noopener noreferrer">
-              Folgen anhören
-            </a>
+            <EditableCta cmsKey={`${key}.listen`} href={page.listenHref} label="Folgen anhören" external className="btn border border-border" />
           </p>
         ) : null}
         <div className="mt-10 flex flex-col gap-3 sm:flex-row">
-          <FlowButton href="/beratung" text={brand.ctaShort} className="w-full sm:w-auto" />
-          {page.href === "/auslandsversicherungen" ? null : (
-            <Link href="/auslandsversicherungen" className="btn border border-border">
-              Auslandsversicherungen
-            </Link>
-          )}
+          <EditableCta cmsKey={`${key}.cta`} href="/kontakt" label={brand.ctaShort} className="btn btn-solid inline-flex w-full sm:w-auto" />
         </div>
         {siblings.length > 0 ? (
           <nav aria-label="Weitere Seiten" className="mt-12 border-t border-border pt-8">
-            <p className="text-xs tracking-[0.14em] text-muted-foreground">WEITER</p>
+            <EditableText cmsKey="editorial.weiter" value="WEITER" label="Weitere Seiten Titel" as="p" className="text-xs tracking-[0.14em] text-muted-foreground" />
             <ul className="mt-3 flex flex-col">
-              {siblings.map((item) => (
+              {siblings.map((item, index) => (
                 <li key={item.href}>
-                  <Link href={item.href} className="inline-flex min-h-11 items-center text-base">
-                    {item.label}
-                  </Link>
+                  <EditableCta cmsKey={`${key}.sibling.${index}`} href={item.href} label={item.label} className="inline-flex min-h-11 items-center text-base" />
                 </li>
               ))}
             </ul>

@@ -1,20 +1,19 @@
 import type { Metadata } from "next";
+import { EditableCta } from "@/components/cms/editable-cta";
 import { EditableImage } from "@/components/cms/editable-image";
 import { EditableText } from "@/components/cms/editable-text";
+import { InfoExtras } from "@/components/info-extras";
 import { PageFrame } from "@/components/page-frame";
-import { FlowButton } from "@/components/ui/flow-button";
 import { brand, guarantees, statement } from "@/lib/site-content";
 
-export const metadata: Metadata = {
-  title: "Über uns",
-  description: "bildungsdoc academy Dresden, gegründet 2007. Persönliche Auslandsberatung seit 2015.",
-  alternates: { canonical: "/ueber-uns" },
-  openGraph: {
-    title: "Über uns",
-    description: "bildungsdoc academy Dresden, gegründet 2007. Persönliche Auslandsberatung seit 2015.",
-    url: "/ueber-uns",
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { resolvePageMetadata } = await import("@/lib/page-meta");
+  return resolvePageMetadata(
+    "/ueber-uns",
+    "Über uns",
+    "bildungsdoc academy Dresden, gegründet 2007. Persönliche Auslandsberatung seit 2015.",
+  );
+}
 
 export default function AboutPage() {
   return (
@@ -33,7 +32,7 @@ export default function AboutPage() {
           label="Über uns Titel"
           as="h1"
           multiline
-          className="mt-4 max-w-[16ch] font-display text-[clamp(2.4rem,6vw,4.5rem)] leading-[1.02] tracking-[-0.03em]"
+          className="mt-4 w-full font-display text-[clamp(2.4rem,6vw,4.5rem)] leading-[1.02] tracking-[-0.03em]"
         />
         <EditableText
           cmsKey="about.lead"
@@ -75,11 +74,12 @@ export default function AboutPage() {
           className="rounded-3xl bg-secondary p-6 leading-relaxed md:col-span-2"
         />
       </div>
+      <div className="section-wrap">
+        <InfoExtras prefix="about" />
+      </div>
       <div className="section-wrap flex flex-col gap-3 pb-16 sm:flex-row">
-        <FlowButton href="/beratung" text={brand.ctaShort} className="w-full sm:w-auto" />
-        <a href={brand.filmUrl} className="btn border border-border">
-          Film auf YouTube
-        </a>
+        <EditableCta cmsKey="about.cta" href="/beratung" label={brand.ctaShort} className="btn btn-solid inline-flex w-full sm:w-auto" />
+        <EditableCta cmsKey="about.film" href={brand.filmUrl} label="Film auf YouTube" external className="btn border border-border" />
       </div>
     </PageFrame>
   );

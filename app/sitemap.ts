@@ -27,9 +27,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/kontakt",
     "/katalog",
     "/blog",
-    "/suche",
     "/impressum",
     "/datenschutz",
+    "/podcast",
+    "/veranstaltungen",
+    "/arbeitswelt-von-morgen",
   ];
   const programPaths = programs.map((program) => `/programme/${program.slug}`);
   const editorialPaths = editorialPages.map((page) => page.href);

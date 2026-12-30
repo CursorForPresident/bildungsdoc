@@ -15,12 +15,8 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const { slug } = await params;
   const page = editorialByHref(`/katalog/${slug}`);
   if (!page) return { title: "Seite nicht gefunden", robots: { index: false, follow: false } };
-  return {
-    title: page.title,
-    description: page.description,
-    alternates: { canonical: page.href },
-    openGraph: { title: page.title, description: page.description, url: page.href },
-  };
+  const { resolvePageMetadata } = await import("@/lib/page-meta");
+  return resolvePageMetadata(page.href, page.title, page.description);
 }
 
 export default async function CatalogChapterPage({ params }: { params: Promise<Params> }) {

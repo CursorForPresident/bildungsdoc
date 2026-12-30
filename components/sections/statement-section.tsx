@@ -8,7 +8,7 @@ import { statement } from "@/lib/site-content";
 
 export function StatementSection() {
   return (
-    <section>
+    <section data-cms-section="statement">
       <div className="section-wrap section-space">
         <RevealGroup>
           <RevealItem index={0}>
@@ -18,7 +18,7 @@ export function StatementSection() {
               label="Statement Haupttext"
               as="p"
               multiline
-              className="max-w-4xl font-display text-[clamp(1.35rem,3.4vw,2.7rem)] leading-[1.2] tracking-[-0.03em]"
+              className="w-full font-display text-[clamp(1.35rem,3.4vw,2.7rem)] leading-[1.2] tracking-[-0.03em]"
             />
             <EditableText
               cmsKey="home.statement.aside"
@@ -26,9 +26,9 @@ export function StatementSection() {
               label="Statement Aside"
               as="p"
               multiline
-              className="mt-3 hidden max-w-2xl text-base leading-relaxed text-muted-foreground md:mt-5 md:block md:text-lg"
+              className="mt-3 w-full text-base leading-relaxed text-muted-foreground md:mt-5 md:text-lg"
             />
-            <Fold title="Für die Familie">
+            <Fold title={<EditableText cmsKey="home.statement.familyTitle" value="Für die Familie" label="Statement Familie Titel" as="span" />}>
               <EditableText
                 cmsKey="home.statement.family"
                 value="Auch die Familie wächst daran. Der Zusammenhalt wird stärker. Gemeinsam finden wir das passende Programm, ganz ohne Entscheidungsdruck."

@@ -50,6 +50,7 @@ export async function PUT(request: Request) {
       if (!revision) return NextResponse.json({ ok: false, error: "Revision nicht gefunden." }, { status: 404 });
       await appendSnapshot(current, "Snapshot vor Wiederherstellung");
       const overrides = await writeOverrides(revision.snapshot);
+      if (!overrides) return NextResponse.json({ ok: false, error: "Wiederherstellen fehlgeschlagen." }, { status: 409 });
       await appendRevision(overrides, `Wiederhergestellt ${revision.id}`);
       revalidateCms(overrides, current);
       return NextResponse.json({ ok: true, overrides });
@@ -61,6 +62,7 @@ export async function PUT(request: Request) {
     }
     await appendSnapshot(current, "Snapshot vor Wiederherstellung");
     const overrides = await writeOverrides(previous);
+    if (!overrides) return NextResponse.json({ ok: false, error: "Wiederherstellen fehlgeschlagen." }, { status: 409 });
     await appendRevision(overrides, "Letzte Speicherung");
     revalidateCms(overrides, current);
     return NextResponse.json({ ok: true, overrides });

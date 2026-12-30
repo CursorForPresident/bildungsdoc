@@ -6,7 +6,7 @@ import { adminHeaders } from "@/lib/cms/client";
 import { missingAltEntries, replaceMediaUrl } from "@/lib/cms/media-replace";
 import { DEFAULT_TOKEN_COLORS, newStudioId } from "@/lib/cms/studio";
 import { redirectWouldLoop } from "@/lib/cms/redirect-loop";
-import { emptyPageBlock, newBlockId } from "@/lib/cms/page-blocks";
+import { applyPatternToBlocks, emptyPageBlock, newBlockId } from "@/lib/cms/page-blocks";
 import type { CmsOverrides } from "@/lib/cms/overrides";
 import { keysWithAlias } from "@/lib/cms/image-aliases";
 
@@ -250,8 +250,25 @@ export function StudioAdmin({
         </div>
         <ul className="mt-3 grid gap-1 text-sm">
           {overrides.studio.redirects.map((rule) => (
-            <li key={`${rule.from}-${rule.to}`}>
-              {rule.code} {rule.from} → {rule.to}
+            <li key={`${rule.from}-${rule.to}`} className="flex items-center justify-between gap-2">
+              <span>
+                {rule.code} {rule.from} → {rule.to}
+              </span>
+              <button
+                type="button"
+                className="rounded-full border border-border px-3 py-1 text-xs"
+                onClick={() =>
+                  commit({
+                    ...overrides,
+                    studio: {
+                      ...overrides.studio,
+                      redirects: overrides.studio.redirects.filter((item) => item.from !== rule.from || item.to !== rule.to),
+                    },
+                  })
+                }
+              >
+                Löschen
+              </button>
             </li>
           ))}
         </ul>
@@ -319,11 +336,7 @@ export function StudioAdmin({
                 onClick={() => {
                   const pages = { ...overrides.pages };
                   for (const [pageId, blocks] of Object.entries(pages)) {
-                    pages[pageId] = blocks.map((block) =>
-                      block.patternId === pattern.id && pattern.blocks[0]
-                        ? { ...block, ...pattern.blocks[0], id: block.id, patternId: pattern.id }
-                        : block,
-                    );
+                    pages[pageId] = applyPatternToBlocks(blocks, pattern.id, pattern.blocks);
                   }
                   commit({ ...overrides, pages });
                   setStatus("Synchronisierte Muster sind aktualisiert.");

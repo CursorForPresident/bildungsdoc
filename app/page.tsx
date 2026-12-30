@@ -7,21 +7,15 @@ import { DestinationsSection } from "@/components/sections/destinations-section"
 import { FilmSection } from "@/components/sections/film-section";
 import { ProgramsSection } from "@/components/sections/programs-section";
 import { FooterSection } from "@/components/sections/footer-section";
-import { GallerySection } from "@/components/sections/gallery-section";
 import { HeroSection } from "@/components/sections/hero-section";
 import { PhilosophySection } from "@/components/sections/philosophy-section";
 import { PillarsSection } from "@/components/sections/pillars-section";
-import { StatementSection } from "@/components/sections/statement-section";
+import { resolvePageMetadata } from "@/lib/page-meta";
 import { brand } from "@/lib/site-content";
 
-export const metadata: Metadata = {
-  alternates: { canonical: "/" },
-  openGraph: {
-    title: brand.title,
-    description: brand.description,
-    url: "/",
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return resolvePageMetadata("/", brand.title, brand.description);
+}
 
 export default function Home() {
   return (
@@ -31,12 +25,10 @@ export default function Home() {
         <HeroSection />
         <PhilosophySection />
         <ProgramsSection />
-        <DestinationsSection />
         <PillarsSection />
         <FilmSection />
-        <GallerySection />
+        <DestinationsSection />
         <EditorialSection />
-        <StatementSection />
         <ContactCtaSection />
         <PageBlocks pageId="home" />
       </main>

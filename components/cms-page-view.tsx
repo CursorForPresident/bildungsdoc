@@ -1,11 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import { EditableImage } from "@/components/cms/editable-image";
 import { EditableText } from "@/components/cms/editable-text";
 import { useCmsOptional } from "@/components/cms/content-provider";
 import { uploadImageFile } from "@/components/cms/upload-file";
 import { PageFrame } from "@/components/page-frame";
-import type { SitePage } from "@/lib/cms/site-pages";
+import { InfoExtras } from "@/components/info-extras";
+import { withPageStatus, type SitePage } from "@/lib/cms/site-pages";
 
 export function CmsPageView({ page }: { page: SitePage }) {
   const cms = useCmsOptional();
@@ -32,7 +34,7 @@ export function CmsPageView({ page }: { page: SitePage }) {
           value={title}
           label="Seitentitel"
           as="h1"
-          className="max-w-3xl font-display text-[clamp(2.4rem,6vw,4.2rem)] leading-[1.02] tracking-[-0.03em]"
+          className="w-full font-display text-[clamp(2.4rem,6vw,4.2rem)] leading-[1.02] tracking-[-0.03em]"
         />
         <EditableText
           cmsKey={`${prefix}.lead`}
@@ -43,10 +45,24 @@ export function CmsPageView({ page }: { page: SitePage }) {
           className="mt-6 max-w-2xl text-lg leading-relaxed text-muted-foreground"
         />
         {image ? (
-          <img src={image} alt={imageAlt} className="mt-8 max-h-[28rem] w-full max-w-3xl rounded-3xl object-cover object-top" />
+          <div className="relative mt-8 max-h-[28rem] w-full max-w-3xl overflow-hidden rounded-3xl">
+            <EditableImage
+              cmsKey={`${prefix}.image`}
+              photo={{
+                src: image,
+                alt: imageAlt || title,
+                width: 1200,
+                height: 800,
+                position: "center top",
+                source: image.startsWith("http") ? "pexels.com" : "local",
+              }}
+              label="Seitenbild"
+              className="max-h-[28rem] w-full object-cover object-top"
+            />
+          </div>
         ) : editing ? (
           <div className="mt-8 flex min-h-40 max-w-3xl items-center justify-center rounded-3xl bg-secondary text-sm text-muted-foreground">
-            Noch kein Bild
+            <EditableText cmsKey="site.imageEmpty" value="Noch kein Bild" label="Seite ohne Bild" as="span" />
           </div>
         ) : null}
         {editing ? (
@@ -89,8 +105,26 @@ export function CmsPageView({ page }: { page: SitePage }) {
             {error ? <p className="text-sm text-red-700">{error}</p> : null}
             {!live.published ? <p className="text-sm text-muted-foreground">Diese Seite ist noch nicht veröffentlicht ({live.status}).</p> : null}
             {live.noindex ? <p className="text-sm text-muted-foreground">Diese Seite ist auf noindex gesetzt.</p> : null}
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                className="inline-flex min-h-11 items-center rounded-full border border-border px-4 text-sm"
+                onClick={() => patch(withPageStatus(live, "draft"))}
+              >
+                Als Entwurf behalten
+              </button>
+              <button
+                type="button"
+                className="inline-flex min-h-11 items-center rounded-full border border-primary bg-primary px-4 text-sm text-white"
+                onClick={() => patch(withPageStatus(live, "published"))}
+              >
+                Veröffentlichen
+              </button>
+            </div>
+            <p className="text-sm text-muted-foreground">Nach dem Veröffentlichen oben in der Leiste speichern. Bis dahin bleibt die Seite ein Entwurf.</p>
           </div>
         ) : null}
+        <InfoExtras prefix={prefix} />
       </article>
     </PageFrame>
   );

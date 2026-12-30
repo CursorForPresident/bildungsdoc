@@ -32,6 +32,39 @@ export function BlogAdmin() {
   const [pages, setPages] = useState(1);
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [openedPost, setOpenedPost] = useState<BlogPost | null>(null);
+
+  useEffect(() => {
+    if (!openedPost?.slug) return;
+    const id = window.setInterval(() => {
+      void fetch(`/api/admin/blog?slug=${encodeURIComponent(openedPost.slug)}`, { credentials: "same-origin", cache: "no-store" })
+        .then((response) => response.json())
+        .then((data: { ok?: boolean; post?: BlogPost }) => {
+          if (!data.ok || !data.post) return;
+          if (JSON.stringify(data.post) === JSON.stringify(openedPost)) return;
+          setDraft((current) => {
+            const base = openedPost;
+            const remote = { ...data.post!, blocks: data.post!.blocks?.length ? data.post!.blocks : [{ kind: "text" as const, text: "" }] };
+            if (JSON.stringify(current) === JSON.stringify(base)) return remote;
+            return {
+              ...remote,
+              title: current.title !== base.title ? current.title : remote.title,
+              summary: current.summary !== base.summary ? current.summary : remote.summary,
+              category: current.category !== base.category ? current.category : remote.category,
+              date: current.date !== base.date ? current.date : remote.date,
+              image: current.image !== base.image ? current.image : remote.image,
+              published: current.published !== base.published ? current.published : remote.published,
+              noindex: current.noindex !== base.noindex ? current.noindex : remote.noindex,
+              blocks: JSON.stringify(current.blocks) !== JSON.stringify(base.blocks) ? current.blocks : remote.blocks,
+            };
+          });
+          setOpenedPost({ ...data.post!, blocks: data.post!.blocks?.length ? data.post!.blocks : [{ kind: "text" as const, text: "" }] });
+          setStatus("Gleichzeitige Blog-Änderungen wurden übernommen.");
+        })
+        .catch(() => undefined);
+    }, 8000);
+    return () => window.clearInterval(id);
+  }, [openedPost]);
 
   useEffect(() => {
     const params = new URLSearchParams({ page: String(page), pageSize: "8" });
@@ -79,7 +112,7 @@ export function BlogAdmin() {
         method: "PUT",
         credentials: "same-origin",
         headers: adminHeaders(),
-        body: JSON.stringify({ post }),
+        body: JSON.stringify({ post, basePost: openedPost }),
       });
       const data = (await response.json().catch(() => ({}))) as { ok?: boolean; post?: BlogPost; error?: string };
       if (!data.ok || !data.post) {
@@ -87,6 +120,7 @@ export function BlogAdmin() {
         return;
       }
       setDraft(empty());
+      setOpenedPost(null);
       setStatus("Beitrag ist gespeichert.");
       setQuery("");
       setPage(1);
@@ -138,6 +172,7 @@ export function BlogAdmin() {
     }
     const next = { ...data.post, blocks: data.post.blocks?.length ? data.post.blocks : [{ kind: "text" as const, text: "" }] };
     setDraft(next);
+    setOpenedPost(next);
     setStatus("");
     return next;
   }

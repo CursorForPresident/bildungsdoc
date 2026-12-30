@@ -1,6 +1,7 @@
-import Link from "next/link";
+import { EditableCta } from "@/components/cms/editable-cta";
+import { EditableText } from "@/components/cms/editable-text";
 
-const URL_RE = /(https?:\/\/[^\s<>"'”]+|\/[a-z0-9][a-z0-9\-/_]*)/gi;
+const URL_RE = /(https?:\/\/[^\s<>"'”]+|(?<![\wÄÖÜäöüß/])\/[a-z0-9][a-z0-9\-_]{1,}(?:\/[a-z0-9\-_]+)*)/gi;
 const VIDEO_RE = /\[vc_video[^\]]*link=["'”]?(https?:\/\/[^"'”\s\]]+)["'”]?[^\]]*\]/gi;
 const MARKDOWN_RE = /\[([^\]]+)\]\((https?:\/\/[^)\s]+|\/[^)\s]+)\)/g;
 
@@ -94,7 +95,7 @@ export function BlogRichText({ text }: { text: string }) {
   const cleaned = cleanBlogText(text);
   if (!cleaned) return null;
   const markdownParts = cleaned.split(new RegExp(MARKDOWN_RE.source, MARKDOWN_RE.flags));
-  const urlOnly = /^(https?:\/\/[^\s<>"'”]+|\/[a-z0-9][a-z0-9\-/_]*)$/i.test(cleaned);
+  const urlOnly = /^(https?:\/\/[^\s<>"'”]+|\/[a-z0-9][a-z0-9\-_]{1,}(?:\/[a-z0-9\-_]+)*)$/i.test(cleaned);
   const onlyUrl = markdownParts.length === 1 && urlOnly;
 
   if (onlyUrl) {
@@ -107,7 +108,7 @@ export function BlogRichText({ text }: { text: string }) {
           className="inline-flex min-h-11 items-center rounded-full border border-primary bg-primary px-4 text-sm text-white"
           {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
         >
-          Weiterlesen
+          <EditableText cmsKey="blog.readMore" value="Weiterlesen" label="Blog Weiterlesen" as="span" />
         </a>
       </p>
     );
@@ -147,9 +148,7 @@ export function BlogRichText({ text }: { text: string }) {
 export function BlogArticleCta() {
   return (
     <p className="pt-4">
-      <Link href="/kontakt" className="inline-flex min-h-11 items-center rounded-full border border-primary bg-primary px-5 text-sm text-white">
-        Beratungstermin buchen -&gt;
-      </Link>
+      <EditableCta cmsKey="blog.articleCta" href="/kontakt" label="Beratungstermin buchen" className="inline-flex min-h-11 items-center rounded-full border border-primary bg-primary px-5 text-sm text-white" />
     </p>
   );
 }

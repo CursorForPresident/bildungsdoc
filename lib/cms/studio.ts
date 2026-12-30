@@ -1,6 +1,7 @@
 import { isAllowedStoredImage } from "@/lib/cms/public-safe";
 import type { PageBlock } from "@/lib/cms/page-blocks";
 import { defaultEvents, sanitizeEvents, type CmsEvent } from "@/lib/cms/events";
+import { sanitizePageSeoMap, type PageSeo } from "@/lib/cms/page-seo";
 
 export const PAGE_STATUSES = ["draft", "scheduled", "published"] as const;
 export type PageStatus = (typeof PAGE_STATUSES)[number];
@@ -79,6 +80,7 @@ export type CmsStudio = {
   variables: CmsVariable[];
   comments: CommentPin[];
   pageMeta: Record<string, PageMeta>;
+  pageSeo: Record<string, PageSeo>;
   mediaAlts: Record<string, string>;
   mediaMap: Record<string, string>;
   tokens: DesignTokens;
@@ -90,11 +92,6 @@ export type CmsStudio = {
 
 export const TRASH_DAYS = 30;
 export const DEFAULT_TOKEN_COLORS = ["#0A0A0A", "#595959", "#FFFFFF", "#F5F5F5", "#111111"];
-function isBlockedAccent(value: string) {
-  const hex = value.trim().toLowerCase();
-  if (!/^#[0-9a-f]{6}$/.test(hex)) return false;
-  return Number.parseInt(hex.slice(1, 3), 16) === 39 && Number.parseInt(hex.slice(3, 5), 16) === 135 && Number.parseInt(hex.slice(5, 7), 16) === 203;
-}
 
 const PATH = /^\/[a-zA-Z0-9/_-]{0,120}$/;
 const VAR_KEY = /^[a-z][a-z0-9_]{1,31}$/;
@@ -122,6 +119,7 @@ export function emptyStudio(): CmsStudio {
     variables: defaultVariables(),
     comments: [],
     pageMeta: {},
+    pageSeo: {},
     mediaAlts: {},
     mediaMap: {},
     tokens: { colors: [...DEFAULT_TOKEN_COLORS], fonts: [] },
@@ -238,7 +236,7 @@ function sanitizeTokens(input: unknown): DesignTokens {
     ? raw.colors
         .filter((item): item is string => typeof item === "string")
         .map((item) => item.trim())
-        .filter((item) => /^#[0-9a-fA-F]{6}$/.test(item) && !isBlockedAccent(item))
+        .filter((item) => /^#[0-9a-fA-F]{6}$/.test(item))
         .slice(0, 12)
     : fallback.colors;
   return { colors: colors.length > 0 ? colors : fallback.colors, fonts: [] };
@@ -373,6 +371,7 @@ export function sanitizeStudio(input: unknown, sanitizeBlocks: (value: unknown) 
     variables,
     comments,
     pageMeta,
+    pageSeo: sanitizePageSeoMap(raw.pageSeo),
     mediaAlts,
     mediaMap,
     tokens: sanitizeTokens(raw.tokens),

@@ -6,7 +6,7 @@ import { facts, guarantees } from "@/lib/site-content";
 
 export function EditorialSection() {
   return (
-    <section>
+    <section data-cms-section="editorial">
       <RevealGroup className="grid grid-cols-2 border-y border-border md:grid-cols-2 lg:grid-cols-4">
         {facts.map((fact, index) => (
           <RevealItem
@@ -34,7 +34,7 @@ export function EditorialSection() {
       <div className="section-wrap section-space">
         <RevealGroup className="grid gap-2 md:grid-cols-2 md:gap-4">
           {guarantees.map((item, index) => (
-            <RevealItem key={item} index={index} className={`h-full ${index >= 2 ? "max-md:hidden" : ""}`}>
+            <RevealItem key={item} index={index} className="h-full">
               <EditableText
                 cmsKey={`guarantees.${index}`}
                 value={item}

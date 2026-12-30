@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Search } from "lucide-react";
 import { EditableText } from "@/components/cms/editable-text";
+import { useCmsOptional } from "@/components/cms/content-provider";
 import AnimatedList from "@/components/animated-list/AnimatedList";
 import { seriesThemes, seriesVideos, type SeriesThemeId, type SeriesVideo } from "@/lib/series-videos";
 
@@ -12,9 +13,11 @@ const chip = (active: boolean) =>
   }`;
 
 export function VideosBoard() {
+  const cms = useCmsOptional();
   const [query, setQuery] = useState("");
   const [theme, setTheme] = useState<SeriesThemeId | "alle">("alle");
   const [openId, setOpenId] = useState<string | null>(null);
+  const placeholder = cms?.text("videos.searchPlaceholder", "Video suchen, zum Beispiel High School, Gastfamilie, Work & Travel …") ?? "Video suchen, zum Beispiel High School, Gastfamilie, Work & Travel …";
 
   useEffect(() => {
     const id = window.location.hash.replace("#", "");
@@ -38,21 +41,29 @@ export function VideosBoard() {
   return (
     <div className="text-foreground">
       <label className="relative mx-auto block max-w-3xl">
-        <span className="sr-only">Videosuche</span>
+        <span className="sr-only">
+          <EditableText cmsKey="videos.searchLabel" value="Videosuche" label="Videos Suche Feldname" as="span" />
+        </span>
         <Search className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2" aria-hidden />
-        <input
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          type="search"
-          placeholder="Video suchen, zum Beispiel High School, Gastfamilie, Work & Travel …"
-          className="min-h-12 w-full min-w-0 rounded-2xl border border-border bg-secondary py-3 pl-12 pr-4 text-base text-foreground shadow-sm outline-none transition duration-200 ease-out focus:ring-2 focus:ring-foreground"
-        />
+        {cms?.editMode ? (
+          <EditableText cmsKey="videos.searchPlaceholder" value="Video suchen, zum Beispiel High School, Gastfamilie, Work & Travel …" label="Videos Suche Platzhalter" as="p" className="min-h-12 w-full rounded-2xl border border-border bg-secondary py-3 pl-12 pr-4 text-base" />
+        ) : (
+          <input
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            type="search"
+            placeholder={placeholder}
+            className="min-h-12 w-full min-w-0 rounded-2xl border border-border bg-secondary py-3 pl-12 pr-4 text-base text-foreground shadow-sm outline-none transition duration-200 ease-out focus:ring-2 focus:ring-foreground"
+          />
+        )}
       </label>
       <div className="mt-4 flex flex-wrap justify-center gap-2">
-        <button type="button" className={chip(theme === "alle")} onClick={() => setTheme("alle")}>Alle Themen</button>
+        <button type="button" className={chip(theme === "alle")} onClick={() => setTheme("alle")}>
+          <EditableText cmsKey="videos.theme.all" value="Alle Themen" label="Videos Alle Themen" as="span" />
+        </button>
         {seriesThemes.map((item) => (
           <button key={item.id} type="button" className={chip(theme === item.id)} onClick={() => setTheme(item.id)}>
-            {item.label}
+            <EditableText cmsKey={`videos.theme.${item.id}`} value={item.label} label={`Videos ${item.label}`} as="span" />
           </button>
         ))}
       </div>
@@ -68,12 +79,12 @@ export function VideosBoard() {
               allowFullScreen
             />
           </div>
-          <h2 className="p-4 text-lg font-medium leading-snug">{open.title}</h2>
+          <EditableText cmsKey={`video.${open.id}.title`} value={open.title} label="Videotitel" as="h2" className="p-4 text-lg font-medium leading-snug" />
         </article>
       ) : null}
 
       {videos.length === 0 ? (
-        <p className="mt-6 text-sm leading-snug">Zu diesem Thema liegt kein Video vom Kanal vor.</p>
+        <EditableText cmsKey="videos.empty" value="Zu diesem Thema liegt kein Video vom Kanal vor." label="Videos leer" as="p" className="mt-6 text-sm leading-snug" />
       ) : (
         <div className="mt-6 min-w-0">
           <AnimatedList
