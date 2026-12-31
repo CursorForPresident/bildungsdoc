@@ -125,6 +125,11 @@
     @apply border-border outline-ring/50;
   }
 
+  :focus-visible {
+    outline: 2px solid #0a0a0a;
+    outline-offset: 2px;
+  }
+
   html {
     -webkit-tap-highlight-color: transparent;
     -webkit-text-size-adjust: 100%;
@@ -965,6 +970,12 @@ html[data-mobile-nav="open"] [data-tutorial="focus"] {
   display: none;
 }
 
+html[data-cookie-banner-open="true"] .booking-fab,
+html[data-cookie-banner-open="true"] .booking-fab-safe,
+html[data-cookie-banner-open="true"] .back-to-top {
+  display: none;
+}
+
 main#inhalt {
   padding-bottom: calc(7.5rem + env(safe-area-inset-bottom));
 }
@@ -1186,16 +1197,10 @@ html[data-comments-open="true"] .booking-fab-safe {
   display: none;
 }
 
-@media (min-width: 768px) {
-  html[data-comments-open="true"] main#inhalt,
-  html[data-comments-open="true"] header,
-  html[data-comments-open="true"] footer {
-    padding-right: min(23.5rem, 38vw);
-  }
-}
-
 [data-comment-chrome] {
   isolation: isolate;
+  position: relative;
+  z-index: 130;
 }
 
 html[data-cms-editor="true"] [data-cms-section="page-blocks"] {
@@ -1222,6 +1227,11 @@ html[data-fill-lines="true"] main :is(p, li, dd):not(.text-center):not(.uppercas
   hyphens: auto;
   -webkit-hyphens: auto;
   hyphenate-limit-chars: 6 3 3;
+}
+
+html[data-fill-lines="true"] main :is(a.card-link, .card-link) :is(p, li, dd) {
+  text-align: start;
+  text-align-last: start;
 }
 
 @media (max-width: 767px) {
@@ -1266,6 +1276,11 @@ html[data-cms-focus="true"] [data-cms-section="page-blocks"] aside {
   .gallery-kenburns,
   .map-ready .map-arc {
     animation: none;
+  }
+
+  .film-stage,
+  .film-backdrop {
+    transition: none;
   }
 
   .map-arc {

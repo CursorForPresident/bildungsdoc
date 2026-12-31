@@ -50,7 +50,7 @@ export function ProgramCard({ program, wide = false }: { program: Program; wide?
             label={`${program.nav} Karte`}
             as="p"
             multiline
-            className="text-sm leading-relaxed text-foreground/75"
+            className="text-start text-sm leading-relaxed text-foreground/75"
           />
           {program.slug === "usa-classic" ? (
             <EditableText
@@ -58,7 +58,7 @@ export function ProgramCard({ program, wide = false }: { program: Program; wide?
               value="Empfohlener Weg im Schüleraustausch"
               label="USA Classic Badge"
               as="p"
-              className="text-sm font-medium"
+              className="text-start text-sm font-medium"
             />
           ) : null}
         </div>

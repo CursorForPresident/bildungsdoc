@@ -15,6 +15,10 @@ function pick3<T>(base: T, local: T, remote: T): T {
   return local;
 }
 
+function isSafeMergeKey(key: string) {
+  return Boolean(key) && key !== "__proto__" && key !== "prototype" && key !== "constructor";
+}
+
 function mergeStringMap(
   base: Record<string, string>,
   local: Record<string, string>,
@@ -23,6 +27,7 @@ function mergeStringMap(
   const keys = new Set([...Object.keys(base), ...Object.keys(local), ...Object.keys(remote)]);
   const out: Record<string, string> = {};
   for (const key of keys) {
+    if (!isSafeMergeKey(key)) continue;
     const b = base[key];
     const l = local[key];
     const r = remote[key];
@@ -49,6 +54,7 @@ function mergeStyleMap(
   const keys = new Set([...Object.keys(base), ...Object.keys(local), ...Object.keys(remote)]);
   const out: Record<string, CmsStyle> = {};
   for (const key of keys) {
+    if (!isSafeMergeKey(key)) continue;
     const b = base[key];
     const l = local[key];
     const r = remote[key];
@@ -113,6 +119,7 @@ function mergePages(base: PageBlocksMap, local: PageBlocksMap, remote: PageBlock
   const keys = new Set([...Object.keys(base), ...Object.keys(local), ...Object.keys(remote)]);
   const out: PageBlocksMap = {};
   for (const key of keys) {
+    if (!isSafeMergeKey(key)) continue;
     const b = base[key] ?? [];
     const l = local[key];
     const r = remote[key];

@@ -1,5 +1,7 @@
+"use client";
+
 import Image from "next/image";
-import type { CSSProperties } from "react";
+import { useState, type CSSProperties } from "react";
 import type { Photo } from "@/lib/photos";
 
 type Props = {
@@ -21,11 +23,33 @@ export function canOptimizeImage(src: string) {
   }
 }
 
+function ImageFallback({ photo, className }: { photo: Photo; className?: string }) {
+  return (
+    <span
+      role="img"
+      aria-label={photo.alt || "Bild nicht verfügbar"}
+      className={`flex h-full w-full items-center justify-center bg-secondary px-3 text-center text-sm text-muted-foreground ${className ?? ""}`}
+    >
+      {photo.alt || "Bild nicht verfügbar"}
+    </span>
+  );
+}
+
 export function SiteImage({ photo, className, sizes = "100vw", priority = false, preload = priority, imageStyle }: Props) {
+  const [failed, setFailed] = useState(false);
   const position = String(imageStyle?.objectPosition ?? photo.position);
   const contain = imageStyle?.objectFit === "contain";
   const top = /\btop\b/.test(position);
   const fitClass = contain ? "object-contain" : top ? "object-cover object-top" : "object-cover";
+
+  function markFailed() {
+    setFailed(true);
+  }
+
+  if (failed || !photo.src) {
+    return <ImageFallback photo={photo} className={className} />;
+  }
+
   if (!canOptimizeImage(photo.src)) {
     return (
       // eslint-disable-next-line @next/next/no-img-element
@@ -40,6 +64,10 @@ export function SiteImage({ photo, className, sizes = "100vw", priority = false,
         fetchPriority={priority ? "high" : "auto"}
         className={`h-full w-full ${fitClass} ${className ?? ""}`}
         style={{ objectPosition: position, ...imageStyle }}
+        onError={markFailed}
+        onLoad={(event) => {
+          if (event.currentTarget.naturalWidth === 0) markFailed();
+        }}
       />
     );
   }
@@ -57,6 +85,10 @@ export function SiteImage({ photo, className, sizes = "100vw", priority = false,
         sizes={sizes}
         className={fitClass}
         style={{ objectPosition: position, objectFit: imageStyle?.objectFit, ...imageStyle }}
+        onError={markFailed}
+        onLoad={(event) => {
+          if (event.currentTarget.naturalWidth === 0) markFailed();
+        }}
       />
     </span>
   );

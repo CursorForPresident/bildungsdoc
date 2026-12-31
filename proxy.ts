@@ -13,7 +13,7 @@ function contentSecurityPolicy(nonce: string) {
     "default-src 'self'",
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${isDev ? " 'unsafe-eval'" : ""}`,
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data: blob: https://images.pexels.com https://i.ytimg.com https://*.public.blob.vercel-storage.com https://*.blob.vercel-storage.com",
+    "img-src 'self' data: blob: https://images.pexels.com https://*.public.blob.vercel-storage.com https://*.blob.vercel-storage.com",
     "font-src 'self'",
     "connect-src 'self'",
     "frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com https://player.vimeo.com https://www.openstreetmap.org",

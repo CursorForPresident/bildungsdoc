@@ -8,6 +8,9 @@ import { InfoExtras } from "@/components/info-extras";
 import { RevealGroup, RevealItem } from "@/components/reveal";
 import { UsaClassicFaq } from "@/components/usa-classic-faq";
 import { UsaClassicFit } from "@/components/usa-classic-fit";
+import { pickProgramFaqs } from "@/lib/faq-program";
+import { readAdminFaqs } from "@/lib/faq-store";
+import { readOverrides } from "@/lib/cms/store";
 import { faqs } from "@/lib/faqs100";
 import { photos } from "@/lib/photos";
 
@@ -86,7 +89,17 @@ const individual = [
   "Evtl. Kosten für Schulbücher, Schulbus, außerunterrichtliche Aktivitäten, zum Beispiel Sport-Extras.",
 ];
 
-export default function UsaClassicPage() {
+export const dynamic = "force-dynamic";
+
+export default async function UsaClassicPage() {
+  const [faqPool, overrides] = await Promise.all([readAdminFaqs(), readOverrides()]);
+  const hidden = new Set(overrides.studio.hiddenFields ?? []);
+  const classicFaqs = pickProgramFaqs(
+    faqPool.filter((item) => !hidden.has(`faq.item.${item.id}.q`)),
+    overrides.texts,
+    "usa-classic",
+  );
+
   return (
     <PageFrame>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd).replace(/</g, "\\u003c") }} />
@@ -398,7 +411,7 @@ export default function UsaClassicPage() {
           </RevealItem>
         </RevealGroup>
         <InfoExtras prefix="detail.usa-classic" slots={1} />
-        <UsaClassicFaq />
+        <UsaClassicFaq items={classicFaqs} />
       </article>
     </PageFrame>
   );

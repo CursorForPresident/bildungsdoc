@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Focus, LogOut, Pencil, Redo2, RotateCcw, Save } from "lucide-react";
+import { Focus, LogOut, MessageSquare, Pencil, Redo2, RotateCcw, Save } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { NewPageFlow } from "@/components/cms/new-page-flow";
@@ -24,6 +24,7 @@ export function AdminBar() {
   );
   const [shortcuts, setShortcuts] = useState(false);
   const [newPageOpen, setNewPageOpen] = useState(false);
+  const [openComments, setOpenComments] = useState(0);
   const visible = Boolean(cms?.ready && cms.isAdmin && !pathname?.startsWith("/admin"));
   const canvasParent = Boolean(cms?.preview && cms.preview !== "off" && !framed);
 
@@ -40,6 +41,21 @@ export function AdminBar() {
       document.documentElement.style.removeProperty("--cms-admin-offset");
     };
   }, [canvasParent, cms?.editMode, cms?.focusMode, cms?.selectedKey, visible]);
+
+  useEffect(() => {
+    if (!visible) return;
+    let cancelled = false;
+    void fetch(`/api/admin/comments?t=${Date.now()}`, { credentials: "same-origin", cache: "no-store" })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data: { items?: Array<{ resolved?: boolean }> } | null) => {
+        if (cancelled || !data || !Array.isArray(data.items)) return;
+        setOpenComments(data.items.filter((item) => !item.resolved).length);
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [cms?.commentsOpen, visible]);
 
   useEffect(() => {
     const sync = () => setNavOpen(document.documentElement.dataset.mobileNav === "open");
@@ -153,10 +169,36 @@ export function AdminBar() {
           </button>
           <button
             type="button"
+            aria-pressed={cms.commentMode}
+            className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-2 ${
+              cms.commentMode ? "border-amber-500 bg-amber-500 text-white" : "border-border"
+            }`}
+            onClick={() => cms.setCommentMode(!cms.commentMode)}
+          >
+            <MessageSquare className="h-3.5 w-3.5" />
+            Kommentarmodus
+          </button>
+          <button
+            type="button"
+            aria-pressed={cms.commentsOpen}
+            className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-2 ${
+              cms.commentsOpen ? "border-primary bg-primary text-white" : "border-border"
+            }`}
+            onClick={() => cms.setCommentsOpen(!cms.commentsOpen)}
+          >
+            Kommentare
+            <span className={`inline-flex min-w-6 items-center justify-center rounded-full px-1.5 text-xs ${cms.commentsOpen ? "bg-white text-foreground" : "bg-foreground text-white"}`}>
+              {openComments}
+            </span>
+          </button>
+          <button
+            type="button"
             className="inline-flex min-h-11 shrink-0 items-center rounded-full border border-border px-2.5 py-2"
             onClick={() => {
               cms.setEditMode(false);
               cms.setFocusMode(false);
+              cms.setCommentMode(false);
+              cms.setCommentsOpen(false);
               setMessage("Vorschau: Bearbeitung ist aus.");
             }}
           >

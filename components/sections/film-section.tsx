@@ -4,13 +4,16 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { EditableCta } from "@/components/cms/editable-cta";
 import { EditableText } from "@/components/cms/editable-text";
+import { useMediaConsent } from "@/components/cookie-banner";
 import { RevealGroup, RevealItem } from "@/components/reveal";
+import { safeYoutubeId } from "@/lib/cms/embed";
 import { brand, film } from "@/lib/site-content";
 
 type Frame = { top: number; left: number; width: number; height: number };
 
 export function FilmSection() {
   const frameRef = useRef<HTMLDivElement>(null);
+  const mediaConsent = useMediaConsent();
   const [active, setActive] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [origin, setOrigin] = useState<Frame | null>(null);
@@ -35,6 +38,7 @@ export function FilmSection() {
   }, [active]);
 
   function startFilm() {
+    if (!safeYoutubeId(film.youtubeId)) return;
     const rect = frameRef.current?.getBoundingClientRect();
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     setOrigin(
@@ -66,16 +70,17 @@ export function FilmSection() {
     }, 480);
   }
 
-  const player = (
+  const videoId = safeYoutubeId(film.youtubeId);
+  const player = videoId ? (
     <iframe
       title={film.title}
-      src={`https://www.youtube-nocookie.com/embed/${film.youtubeId}?autoplay=1&rel=0`}
+      src={`https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&rel=0`}
       className="absolute inset-0 h-full w-full border-0"
       allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
       allowFullScreen
       referrerPolicy="strict-origin-when-cross-origin"
     />
-  );
+  ) : null;
 
   return (
     <section className="border-y border-border bg-secondary/30" data-cms-section="film">
@@ -90,11 +95,18 @@ export function FilmSection() {
               className="text-xs uppercase tracking-[0.18em] text-muted-foreground"
             />
             <EditableText
-              cmsKey="home.film.title"
-              value={film.title}
+              cmsKey="gallery.title"
+              value="Gut beraten. Sicher ins Ausland."
               label="Film Titel"
               as="h2"
               className="mt-3 w-full font-display text-[clamp(1.9rem,4vw,3rem)] leading-[1.08] tracking-[-0.03em] md:mt-4"
+            />
+            <EditableText
+              cmsKey="home.film.title"
+              value={film.title}
+              label="Film Untertitel"
+              as="p"
+              className="mt-2 w-full text-sm text-muted-foreground md:text-base"
             />
           </RevealItem>
           <RevealItem index={1}>
@@ -106,15 +118,15 @@ export function FilmSection() {
                   className="absolute inset-0 flex min-h-11 flex-col items-center justify-center gap-3 bg-gradient-to-t from-black/70 via-black/35 to-black/20 text-white"
                   aria-label="Film abspielen"
                 >
-                  <span
-                    aria-hidden="true"
-                    className="absolute inset-0 bg-cover bg-center"
-                    style={{ backgroundImage: `url(https://i.ytimg.com/vi/${film.youtubeId}/hqdefault.jpg)` }}
-                  />
                   <span className="film-play relative z-10 inline-flex h-[4.5rem] w-[4.5rem] items-center justify-center rounded-full border border-white/70 bg-white/20 text-3xl">
                     ▶
                   </span>
                   <EditableText cmsKey="home.film.play" value="Film abspielen" label="Film abspielen" as="span" className="relative z-10 text-base font-medium tracking-wide" />
+                  {mediaConsent ? null : (
+                    <span className="relative z-10 max-w-md px-4 text-center text-sm leading-relaxed text-white/90">
+                      YouTube lädt erst nach diesem Klick. Dabei wird Ihre IP-Adresse an YouTube übermittelt.
+                    </span>
+                  )}
                 </button>
               )}
             </div>

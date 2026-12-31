@@ -7,6 +7,8 @@ import { EditableCta } from "@/components/cms/editable-cta";
 import { EditableImage } from "@/components/cms/editable-image";
 import { EditableText } from "@/components/cms/editable-text";
 import { useCmsOptional } from "@/components/cms/content-provider";
+import { YoutubeEmbed } from "@/components/youtube-embed";
+import { safeYoutubeId } from "@/lib/cms/embed";
 
 const FieldShell = dynamic(() => import("@/components/cms/field-shell").then((mod) => mod.FieldShell), { ssr: false });
 import type { BlogPost } from "@/lib/blog";
@@ -16,8 +18,8 @@ import { readingTimeMinutes, tocFromHeadings } from "@/lib/cms/reading";
 function youtubeId(href: string) {
   try {
     const url = new URL(href);
-    if (url.hostname === "youtu.be") return url.pathname.replace("/", "");
-    if (url.hostname.includes("youtube.com")) return url.searchParams.get("v") || "";
+    if (url.hostname === "youtu.be") return safeYoutubeId(url.pathname.replace("/", ""));
+    if (url.hostname.includes("youtube.com")) return safeYoutubeId(url.searchParams.get("v") || "");
   } catch {
     return "";
   }
@@ -115,14 +117,7 @@ export function BlogArticleView({ post }: { post: BlogPost }) {
             if (!id) return null;
             return (
               <div key={`${id}-${index}`} className="aspect-video overflow-hidden rounded-3xl">
-                <iframe
-                  src={`https://www.youtube-nocookie.com/embed/${id}`}
-                  title={title}
-                  loading="lazy"
-                  className="h-full w-full"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                  allowFullScreen
-                />
+                <YoutubeEmbed id={id} title={title} className="h-full w-full" />
               </div>
             );
           }
@@ -148,14 +143,7 @@ export function BlogArticleView({ post }: { post: BlogPost }) {
               }
               return (
                 <div key={`${id}-${index}-${partIndex}`} className="aspect-video overflow-hidden rounded-3xl">
-                  <iframe
-                    src={`https://www.youtube-nocookie.com/embed/${id}`}
-                    title={title}
-                    loading="lazy"
-                    className="h-full w-full"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                    allowFullScreen
-                  />
+                  <YoutubeEmbed id={id} title={title} className="h-full w-full" />
                 </div>
               );
             }

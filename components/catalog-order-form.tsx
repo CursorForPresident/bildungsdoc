@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useRef, useState } from "react";
 import { FormGuardFields, useFormGuard } from "@/components/form-guard";
 import { EditableCta } from "@/components/cms/editable-cta";
 import { EditableText } from "@/components/cms/editable-text";
@@ -12,13 +12,17 @@ export function CatalogOrderForm() {
   const [mailed, setMailed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const busyRef = useRef(false);
   const guard = useFormGuard();
   const cms = useCmsOptional();
+  const canSubmit = Boolean(guard.challenge) && !busy;
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (busyRef.current || !guard.challenge) return;
     const form = event.currentTarget;
     const data = new FormData(form);
+    busyRef.current = true;
     setBusy(true);
     setError("");
     try {
@@ -49,6 +53,7 @@ export function CatalogOrderForm() {
     } catch {
       setError(cms?.text("form.catalog.errorNetwork", "Die Bestellung konnte nicht gesendet werden. Bitte per E-Mail schreiben.") ?? "Die Bestellung konnte nicht gesendet werden. Bitte per E-Mail schreiben.");
     } finally {
+      busyRef.current = false;
       setBusy(false);
     }
   }
@@ -57,19 +62,19 @@ export function CatalogOrderForm() {
     <form onSubmit={onSubmit} className="grid gap-4">
       <label className="grid gap-2 text-sm">
         <EditableText cmsKey="form.catalog.name" value="Vorname Name*" label="Katalog Name" as="span" />
-        <input name="name" required autoComplete="name" className="form-field" />
+        <input name="name" required autoComplete="name" maxLength={80} className="form-field" />
       </label>
       <label className="grid gap-2 text-sm">
         <EditableText cmsKey="form.catalog.street" value="Straße Hausnummer*" label="Katalog Straße" as="span" />
-        <input name="street" required autoComplete="street-address" className="form-field" />
+        <input name="street" required autoComplete="street-address" maxLength={80} className="form-field" />
       </label>
       <label className="grid gap-2 text-sm">
         <EditableText cmsKey="form.catalog.city" value="PLZ Stadt*" label="Katalog Stadt" as="span" />
-        <input name="city" required autoComplete="postal-code" className="form-field" />
+        <input name="city" required autoComplete="postal-code" maxLength={80} className="form-field" />
       </label>
       <label className="grid gap-2 text-sm">
         <EditableText cmsKey="form.catalog.email" value="E-Mail-Adresse*" label="Katalog E-Mail" as="span" />
-        <input name="email" type="email" required autoComplete="email" inputMode="email" className="form-field" />
+        <input name="email" type="email" required autoComplete="email" inputMode="email" maxLength={120} className="form-field" />
       </label>
       <label className="flex items-start gap-3 text-sm leading-relaxed">
         <input name="privacy" type="checkbox" required className="form-check mt-1" />
@@ -93,7 +98,7 @@ export function CatalogOrderForm() {
       {cms?.editMode ? (
         <EditableText cmsKey="form.catalog.submit" value="Katalog anfordern" label="Katalog Senden" as="span" className="btn btn-solid w-full" />
       ) : (
-        <button type="submit" disabled={busy} className="btn btn-solid w-full disabled:opacity-50">
+        <button type="submit" disabled={!canSubmit} aria-busy={busy} className="btn btn-solid w-full disabled:opacity-50">
           {busy ? (cms?.text("form.catalog.busy", "Wird gesendet …") ?? "Wird gesendet …") : (cms?.text("form.catalog.submit", "Katalog anfordern") ?? "Katalog anfordern")}
         </button>
       )}

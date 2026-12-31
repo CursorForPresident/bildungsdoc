@@ -20,14 +20,41 @@ export function emptyOverrides(): CmsOverrides {
   return { texts: {}, images: {}, styles: {}, pages: {}, sitePages: [], studio: emptyStudio() };
 }
 
+function isSafeOverrideKey(key: string) {
+  if (!key || key.length > 120) return false;
+  if (key === "__proto__" || key === "prototype" || key === "constructor") return false;
+  if (key.includes("__proto__") || key.includes("prototype") || key.includes("constructor")) return false;
+  return /^[a-zA-Z0-9._-]+$/.test(key);
+}
+
+function cleanStringMap(input: unknown): Record<string, string> {
+  if (!input || typeof input !== "object" || Array.isArray(input)) return {};
+  const out: Record<string, string> = {};
+  for (const [key, value] of Object.entries(input as Record<string, unknown>)) {
+    if (!isSafeOverrideKey(key) || typeof value !== "string") continue;
+    out[key] = value;
+  }
+  return out;
+}
+
+function cleanObjectMap<T>(input: unknown): Record<string, T> {
+  if (!input || typeof input !== "object" || Array.isArray(input)) return {};
+  const out: Record<string, T> = {};
+  for (const [key, value] of Object.entries(input as Record<string, unknown>)) {
+    if (!isSafeOverrideKey(key) || value == null) continue;
+    out[key] = value as T;
+  }
+  return out;
+}
+
 export function normalizeOverrides(input?: Partial<CmsOverrides> | null): CmsOverrides {
   if (!input || typeof input !== "object" || Array.isArray(input)) return emptyOverrides();
   return mirrorImageAliases({
     updatedAt: typeof input.updatedAt === "string" ? input.updatedAt : undefined,
-    texts: withPinnedTexts(input.texts && typeof input.texts === "object" && !Array.isArray(input.texts) ? input.texts : {}),
-    images: input.images && typeof input.images === "object" && !Array.isArray(input.images) ? input.images : {},
-    styles: input.styles && typeof input.styles === "object" && !Array.isArray(input.styles) ? input.styles : {},
-    pages: input.pages && typeof input.pages === "object" && !Array.isArray(input.pages) ? input.pages : {},
+    texts: withPinnedTexts(cleanStringMap(input.texts)),
+    images: cleanStringMap(input.images),
+    styles: cleanObjectMap<CmsStyle>(input.styles),
+    pages: cleanObjectMap(input.pages),
     sitePages: sanitizeSitePages(input.sitePages),
     studio: sanitizeStudio(input.studio, sanitizeBlockList),
   });

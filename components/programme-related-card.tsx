@@ -35,7 +35,7 @@ export function ProgrammeRelatedCard({
       <div className="flex min-w-0 flex-1 flex-col justify-center gap-1 p-3 pb-4 md:p-5">
         <EditableText cmsKey={`${key}.kicker`} value={kicker} label={`${title} Dachzeile`} as="p" className="text-xs uppercase tracking-[0.16em] text-muted-foreground" />
         <EditableText cmsKey={`${key}.title`} value={title} label={`${title} Titel`} as="h3" className="text-base font-medium leading-snug md:text-xl" />
-        <EditableText cmsKey={`${key}.lead`} value={lead} label={`${title} Einleitung`} as="p" multiline className="text-sm leading-relaxed text-foreground/75" />
+        <EditableText cmsKey={`${key}.lead`} value={lead} label={`${title} Einleitung`} as="p" multiline className="text-start text-sm leading-relaxed text-foreground/75" />
       </div>
     </Link>
   );

@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Search } from "lucide-react";
 import { EditableText } from "@/components/cms/editable-text";
 import { useCmsOptional } from "@/components/cms/content-provider";
+import { YoutubeEmbed } from "@/components/youtube-embed";
 import AnimatedList from "@/components/animated-list/AnimatedList";
 import { seriesThemes, seriesVideos, type SeriesThemeId, type SeriesVideo } from "@/lib/series-videos";
 
@@ -71,13 +72,7 @@ export function VideosBoard() {
       {open ? (
         <article id={open.id} className="mx-auto mt-6 max-w-3xl scroll-mt-28 overflow-hidden rounded-3xl border border-border bg-white shadow-sm">
           <div className="aspect-video w-full bg-secondary">
-            <iframe
-              className="h-full w-full"
-              src={`https://www.youtube-nocookie.com/embed/${open.id}`}
-              title={open.title}
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-              allowFullScreen
-            />
+            <YoutubeEmbed id={open.id} title={open.title} className="h-full w-full" />
           </div>
           <EditableText cmsKey={`video.${open.id}.title`} value={open.title} label="Videotitel" as="h2" className="p-4 text-lg font-medium leading-snug" />
         </article>

@@ -28,6 +28,8 @@ export type CommentsFile = {
   updatedAt: string;
 };
 
+export const COMMENT_JUMP_KEY = "bd_comment_jump";
+
 const MAX_COMMENTS = 500;
 const MAX_TEXT = 4000;
 const MAX_PATH = 800;

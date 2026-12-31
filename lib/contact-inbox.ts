@@ -26,7 +26,7 @@ export function parseContactInquiry(input: Record<string, unknown> | null): Omit
   const name = clean(input.name, 80);
   const place = clean(input.place, 80);
   const email = clean(input.email, 120).toLowerCase();
-  const phone = clean(input.phone, 40);
+  const phone = clean(input.phone, 40).replace(/[^\d+()/.-\s\u2010-\u2015]/g, "").trim();
   const mode = clean(input.mode, 20);
   const topic = clean(input.topic, 40);
   const message = clean(input.message, 4000);

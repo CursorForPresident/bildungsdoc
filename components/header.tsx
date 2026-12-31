@@ -351,7 +351,7 @@ export function Header({ overlay = false }: { overlay?: boolean }) {
               />
             </span>
           ) : (
-            <Link href="/" className={`relative inline-flex shrink-0 overflow-hidden bg-white ${logoBoxClass}`} onClick={() => { setOpen(false); scrollPageToTop(); }} aria-label={brandName}>
+            <Link href="/" className={`relative inline-flex min-h-11 min-w-11 shrink-0 items-center overflow-hidden bg-white ${logoBoxClass}`} onClick={() => { setOpen(false); scrollPageToTop(); }} aria-label={brandName}>
               <EditableImage
                 cmsKey="brand.logo"
                 photo={brand.logo}
@@ -367,7 +367,7 @@ export function Header({ overlay = false }: { overlay?: boolean }) {
           {logoWide && !cms?.editMode ? null : cms?.editMode ? (
             <EditableText cmsKey="brand.name" value={brand.name} label="Markenname" as="span" className="pr-[4.75rem] text-[1.15rem] font-medium tracking-tight min-[1200px]:text-[1.02rem]" />
           ) : (
-            <Link href="/" className="text-[1.15rem] font-medium tracking-tight min-[1200px]:text-[1.02rem]" onClick={() => { setOpen(false); scrollPageToTop(); }}>
+            <Link href="/" className="inline-flex min-h-11 items-center text-[1.15rem] font-medium tracking-tight min-[1200px]:text-[1.02rem]" onClick={() => { setOpen(false); scrollPageToTop(); }}>
               {brandName}
             </Link>
           )}

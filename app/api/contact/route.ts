@@ -37,7 +37,21 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false, error: "Bitte kurz warten und erneut senden." }, { status: 429 });
   }
 
-  const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
+  const lengthHeader = Number(request.headers.get("content-length") ?? "0");
+  if (Number.isFinite(lengthHeader) && lengthHeader > 16_000) {
+    return NextResponse.json({ ok: false, error: "Anfrage zu groß." }, { status: 413 });
+  }
+  const raw = await request.text();
+  if (raw.length > 16_000) {
+    return NextResponse.json({ ok: false, error: "Anfrage zu groß." }, { status: 413 });
+  }
+  let body: Record<string, unknown> | null = null;
+  try {
+    const parsed = JSON.parse(raw) as unknown;
+    body = parsed && typeof parsed === "object" && !Array.isArray(parsed) ? (parsed as Record<string, unknown>) : null;
+  } catch {
+    body = null;
+  }
   const error = await verifyChallenge(body ?? {});
   if (error) return NextResponse.json({ ok: false, error }, { status: 400 });
 

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { EditableText } from "@/components/cms/editable-text";
 import { useCmsOptional } from "@/components/cms/content-provider";
+import { useMediaConsent } from "@/components/cookie-banner";
 import { parseEmbed } from "@/lib/cms/embed";
 import { textHasUnapprovedEmbed } from "@/lib/cms/gdpr";
 
@@ -21,8 +22,10 @@ export function EmbedConsent({
 }) {
   const cms = useCmsOptional();
   const parsed = parseEmbed(href);
+  const mediaConsent = useMediaConsent();
   const [consented, setConsented] = useState(false);
   const [allowed, setAllowed] = useState(false);
+  const showFrame = allowed || (mediaConsent && parsed?.provider === "youtube");
   const unapproved = href ? textHasUnapprovedEmbed(href, approved) : false;
   const gdpr =
     cms?.text(
@@ -72,7 +75,7 @@ export function EmbedConsent({
           )}
         </p>
       ) : null}
-      {allowed ? (
+      {showFrame ? (
         <iframe
           title={title || parsed.title}
           src={parsed.src}

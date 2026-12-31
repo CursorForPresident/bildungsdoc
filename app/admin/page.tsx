@@ -14,6 +14,7 @@ import { InboxAdmin } from "@/components/cms/inbox-admin";
 import { MediaAdmin } from "@/components/cms/media-admin";
 import { StatusAdmin } from "@/components/cms/status-admin";
 import { CalendarAdmin } from "@/components/cms/calendar-admin";
+import { CommentsAdmin } from "@/components/cms/comments-admin";
 import { CountriesMapAdmin } from "@/components/cms/countries-map-admin";
 import { StudioAdmin } from "@/components/cms/studio-admin";
 import { useCmsOptional } from "@/components/cms/content-provider";
@@ -38,7 +39,7 @@ export default function AdminPage() {
   const [tutorialOpen, setTutorialOpen] = useState(false);
   const [featureDismissed, setFeatureDismissed] = useState(false);
   const [autosaveItems, setAutosaveItems] = useState<Array<{ id: string; savedAt: string; label: string }>>([]);
-  const [area, setArea] = useState<"seite" | "eigene" | "bloecke" | "blog" | "faq" | "seo" | "termine" | "anfragen" | "medien" | "karte" | "studio" | "sicherung" | "status">("seite");
+  const [area, setArea] = useState<"seite" | "eigene" | "bloecke" | "blog" | "faq" | "seo" | "termine" | "anfragen" | "medien" | "karte" | "kommentare" | "studio" | "sicherung" | "status">("seite");
   const [adminQuery, setAdminQuery] = useState("");
   const [findText, setFindText] = useState("");
   const [replaceText, setReplaceText] = useState("");
@@ -233,6 +234,7 @@ export default function AdminPage() {
             type="password"
             autoComplete="off"
             spellCheck={false}
+            maxLength={24}
             value={key}
             onChange={(event) => setKey(event.target.value)}
             onKeyDown={(event) => {
@@ -400,6 +402,7 @@ export default function AdminPage() {
             ["anfragen", "Anfragen"],
             ["medien", "Medien"],
             ["karte", "Länderkarte"],
+            ["kommentare", "Kommentare"],
             ["studio", "Studio"],
             ["sicherung", "Sicherung"],
             ["status", "Status"],
@@ -476,6 +479,7 @@ export default function AdminPage() {
 
       {area === "medien" ? <MediaAdmin /> : null}
       {area === "karte" ? <CountriesMapAdmin /> : null}
+      {area === "kommentare" ? <CommentsAdmin /> : null}
       {area === "studio" ? <StudioAdmin overrides={overrides} onChange={setOverrides} /> : null}
       {area === "status" ? <StatusAdmin /> : null}
 

@@ -4,9 +4,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useCmsOptional } from "@/components/cms/content-provider";
 import { adminHeaders } from "@/lib/cms/client";
-import { commentsToMarkdown, type CommentBox, type VisualComment } from "@/lib/cms/comments";
-
-const JUMP_KEY = "bd_comment_jump";
+import { COMMENT_JUMP_KEY, commentsToMarkdown, type CommentBox, type VisualComment } from "@/lib/cms/comments";
 
 type Filter = "open" | "done" | "all";
 
@@ -166,7 +164,6 @@ export function CommentChrome() {
     };
   }, [commentMode, panelOpen]);
 
-  const openCount = items.filter((item) => !item.resolved).length;
   const visibleItems = useMemo(() => {
     if (filter === "open") return items.filter((item) => !item.resolved);
     if (filter === "done") return items.filter((item) => item.resolved);
@@ -178,7 +175,7 @@ export function CommentChrome() {
       const jump: Jump = { id: item.id, route: item.route, elementPath: item.elementPath, box: item.box };
       if (item.route !== pathname) {
         try {
-          sessionStorage.setItem(JUMP_KEY, JSON.stringify(jump));
+          sessionStorage.setItem(COMMENT_JUMP_KEY, JSON.stringify(jump));
         } catch {
           // ignore
         }
@@ -201,7 +198,7 @@ export function CommentChrome() {
   useEffect(() => {
     let raw = "";
     try {
-      raw = sessionStorage.getItem(JUMP_KEY) || "";
+      raw = sessionStorage.getItem(COMMENT_JUMP_KEY) || "";
     } catch {
       raw = "";
     }
@@ -214,7 +211,7 @@ export function CommentChrome() {
     }
     if (!jump || jump.route !== pathname) return;
     try {
-      sessionStorage.removeItem(JUMP_KEY);
+      sessionStorage.removeItem(COMMENT_JUMP_KEY);
     } catch {
       // ignore
     }
@@ -453,42 +450,8 @@ export function CommentChrome() {
 
   return (
     <div data-comment-chrome className="pointer-events-none">
-      <div
-        data-comment-ui
-        className="pointer-events-auto fixed right-3 top-[calc(4.75rem+env(safe-area-inset-top))] z-[110] flex flex-col items-end gap-2"
-      >
-        <button
-          type="button"
-          aria-pressed={commentMode}
-          className={`inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3 py-2 text-sm shadow-lg ${
-            commentMode ? "border-amber-500 bg-amber-500 text-white" : "border-border bg-white text-foreground"
-          }`}
-          onClick={() => {
-            const next = !commentMode;
-            cms.setCommentMode(next);
-            if (!next) {
-              setHoverBox(null);
-              setDragBox(null);
-              setDraft(null);
-            }
-          }}
-        >
-          Kommentarmodus
-        </button>
-        <button
-          type="button"
-          className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-border bg-white px-3 py-2 text-sm text-foreground shadow-lg"
-          onClick={() => cms.setCommentsOpen(!panelOpen)}
-        >
-          Kommentare
-          <span className="inline-flex min-w-6 items-center justify-center rounded-full bg-foreground px-1.5 text-xs text-white">
-            {openCount}
-          </span>
-        </button>
-      </div>
-
       {commentMode ? (
-        <div className="pointer-events-none fixed inset-0 z-[92]" aria-hidden="true">
+        <div className="pointer-events-none fixed inset-0 z-[128]" aria-hidden="true">
           {overlayBox ? (
             <div
               className="absolute border-2 border-amber-500 bg-amber-400/15"
@@ -505,7 +468,7 @@ export function CommentChrome() {
 
       {highlight ? (
         <div
-          className="pointer-events-none fixed z-[93] border-2 border-amber-500 bg-amber-300/25"
+          className="pointer-events-none fixed z-[129] border-2 border-amber-500 bg-amber-300/25"
           style={{
             left: highlight.x - window.scrollX,
             top: highlight.y - window.scrollY,
@@ -518,7 +481,7 @@ export function CommentChrome() {
       {commentMode && draft ? (
         <div
           data-comment-ui
-          className="pointer-events-auto fixed z-[112] w-[min(18rem,calc(100vw-1.5rem))] rounded-2xl border border-border bg-white p-3 shadow-lg"
+          className="pointer-events-auto fixed z-[132] w-[min(18rem,calc(100vw-1.5rem))] rounded-2xl border border-border bg-white p-3 shadow-lg"
           style={{ left: inputLeft, top: inputTop }}
         >
           <p className="mb-2 text-xs text-muted-foreground">Kommentar zur Markierung</p>
@@ -549,7 +512,7 @@ export function CommentChrome() {
       {panelOpen ? (
         <aside
           data-comment-ui
-          className="pointer-events-auto fixed inset-x-3 bottom-[calc(var(--cms-admin-offset,5.75rem)+0.5rem)] z-[111] flex max-h-[min(52vh,26rem)] w-auto flex-col rounded-3xl border border-border bg-white shadow-lg min-[768px]:inset-x-auto min-[768px]:bottom-[calc(var(--cms-admin-offset,5.75rem)+0.75rem)] min-[768px]:right-3 min-[768px]:top-[calc(11.5rem+env(safe-area-inset-top))] min-[768px]:max-h-none min-[768px]:w-[min(22rem,calc(100vw-1.5rem))]"
+          className="pointer-events-auto fixed inset-x-3 bottom-[calc(var(--cms-admin-offset,5.75rem)+0.75rem+env(safe-area-inset-bottom))] z-[131] flex max-h-[min(52vh,26rem)] w-auto flex-col rounded-3xl border border-border bg-white shadow-lg min-[768px]:inset-x-auto min-[768px]:left-1/2 min-[768px]:w-[min(22rem,calc(100vw-1.5rem))] min-[768px]:-translate-x-1/2"
         >
           <div className="flex items-center justify-between gap-2 border-b border-border px-3 py-2">
             <p className="text-sm font-medium">Kommentare</p>

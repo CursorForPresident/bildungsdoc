@@ -5,6 +5,7 @@ import { Inter, Newsreader } from "next/font/google";
 import "./globals.css";
 import { BackToTop } from "@/components/back-to-top";
 import { BookingFab } from "@/components/booking-fab";
+import { CookieBanner, CookieConsentProvider } from "@/components/cookie-banner";
 import { ScrollReset } from "@/components/scroll-reset";
 import { ContentProvider } from "@/components/cms/content-provider";
 import { SkipLink } from "@/components/cms/skip-link";
@@ -145,13 +146,16 @@ export default async function RootLayout({
         />
         <MotionRoot>
           <ContentProvider initialOverrides={initialOverrides}>
-            <SkipLink />
-            <ScrollBlur />
-            <ScrollReset />
-            <SiteChrome>{children}</SiteChrome>
-            <SectionGaps />
-            <BookingFab />
-            <BackToTop />
+            <CookieConsentProvider>
+              <SkipLink />
+              <ScrollBlur />
+              <ScrollReset />
+              <SiteChrome>{children}</SiteChrome>
+              <SectionGaps />
+              <BookingFab />
+              <BackToTop />
+              <CookieBanner />
+            </CookieConsentProvider>
           </ContentProvider>
         </MotionRoot>
       </body>

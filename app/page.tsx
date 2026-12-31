@@ -25,11 +25,11 @@ export default function Home() {
         <HeroSection />
         <PhilosophySection />
         <ProgramsSection />
-        <PillarsSection />
         <FilmSection />
-        <DestinationsSection />
-        <EditorialSection />
         <ContactCtaSection />
+        <EditorialSection />
+        <PillarsSection />
+        <DestinationsSection />
         <PageBlocks pageId="home" />
       </main>
       <FooterSection />

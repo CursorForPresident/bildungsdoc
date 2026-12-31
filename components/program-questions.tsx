@@ -1,39 +1,14 @@
 import { EditableText } from "@/components/cms/editable-text";
 import { Fold } from "@/components/fold";
-import { readPublicFaqs } from "@/lib/faq-store";
 import { readOverrides } from "@/lib/cms/store";
-import type { FaqCategoryId } from "@/lib/faq-categories";
-
-const categoryBySlug: Record<string, FaqCategoryId> = {
-  schuelersprachreisen: "schuelersprachreisen",
-  schueleraustausch: "schueleraustausch",
-  kurzprogramme: "kurzprogramme",
-  auslandsjahr: "auslandsjahr",
-  "work-and-travel": "work-and-travel",
-  freiwilligenarbeit: "freiwilligenarbeit",
-  "sprachreisen-erwachsene": "sprachreisen-erwachsene",
-  auslandspraktikum: "auslandspraktikum",
-  "studium-oder-ausbildung": "allgemein",
-  arbeitswelt: "allgemein",
-  auslandsfoerderung: "auslandsfoerderung",
-};
+import { pickProgramFaqs, programFaqCmsKey } from "@/lib/faq-program";
+import { readAdminFaqs } from "@/lib/faq-store";
 
 export async function ProgramQuestions({ slug }: { slug: string }) {
-  const category = categoryBySlug[slug] ?? "allgemein";
-  const [faqs, overrides] = await Promise.all([readPublicFaqs(), readOverrides()]);
+  const [faqs, overrides] = await Promise.all([readAdminFaqs(), readOverrides()]);
   const hidden = new Set(overrides.studio.hiddenFields ?? []);
   const visibleFaqs = faqs.filter((item) => !hidden.has(`faq.item.${item.id}.q`));
-  const preferred = visibleFaqs.filter((item) => item.category === category);
-  const fallback = visibleFaqs.filter((item) => item.category === "allgemein" || item.category === "schueleraustausch");
-  const seen = new Set<string>();
-  const items = [...preferred, ...fallback]
-    .filter((item) => {
-      const key = item.question.trim().toLowerCase();
-      if (seen.has(key)) return false;
-      seen.add(key);
-      return true;
-    })
-    .slice(0, 6);
+  const items = pickProgramFaqs(visibleFaqs, overrides.texts, slug);
   if (items.length === 0) return null;
 
   return (
@@ -49,10 +24,25 @@ export async function ProgramQuestions({ slug }: { slug: string }) {
         {items.map((item) => (
           <Fold
             key={item.id}
-            title={<EditableText cmsKey={`faq.item.${item.id}.q`} value={item.question} label="FAQ Frage" as="span" className="whitespace-normal" />}
+            title={
+              <EditableText
+                cmsKey={programFaqCmsKey(slug, item.id, "q")}
+                value={item.question}
+                label="FAQ Frage"
+                as="span"
+                className="whitespace-normal"
+              />
+            }
           >
             <div className="w-full space-y-3 text-sm leading-relaxed">
-              <EditableText cmsKey={`faq.item.${item.id}.a`} value={item.answer} label="FAQ Antwort" as="p" multiline className="w-full" />
+              <EditableText
+                cmsKey={programFaqCmsKey(slug, item.id, "a")}
+                value={item.answer}
+                label="FAQ Antwort"
+                as="p"
+                multiline
+                className="w-full"
+              />
             </div>
           </Fold>
         ))}

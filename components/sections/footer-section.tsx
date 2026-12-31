@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { EditableText } from "@/components/cms/editable-text";
 import { useCmsOptional } from "@/components/cms/content-provider";
+import { openCookieSettings } from "@/components/cookie-banner";
 import { SharePage } from "@/components/share-page";
 import { FacebookIcon, WhatsAppIcon, XIcon } from "@/components/social-icons";
 import { cleanPublicHref } from "@/lib/cms/page-blocks";
@@ -178,6 +179,14 @@ export function FooterSection() {
         <nav aria-label="Rechtliches" className="mt-1 flex flex-wrap items-center justify-center gap-x-3 md:mt-3 md:justify-center md:gap-4">
           <FooterLink cmsKey="footer.impressum" label="Impressum" href="/impressum" />
           <FooterLink cmsKey="footer.datenschutz" label="Datenschutz" href="/datenschutz" />
+          <button
+            type="button"
+            className="inline-flex min-h-11 min-w-11 items-center text-[13px] text-foreground/80 md:text-sm"
+            aria-label="Cookie-Einstellungen öffnen"
+            onClick={() => openCookieSettings()}
+          >
+            Cookie-Einstellungen
+          </button>
           <EditableText cmsKey="footer.copyright" value="Copyright © 2007-2027 bildungsdoc®" label="Copyright" as="span" className={`inline-flex min-h-11 items-center text-[13px] text-foreground/80 md:min-h-9 md:text-sm ${cms?.editMode ? "pr-16" : ""}`} />
         </nav>
       </div>

@@ -9,6 +9,11 @@ export type ParsedEmbed = {
   host: string;
 };
 
+export function safeYoutubeId(value: string) {
+  const id = value.trim();
+  return /^[A-Za-z0-9_-]{6,20}$/.test(id) ? id : "";
+}
+
 export function parseEmbed(value: string): ParsedEmbed | null {
   const raw = value.trim();
   if (!raw) return null;

@@ -12,9 +12,15 @@ import { groupLabels } from "@/lib/site-content";
 const featured = sortAuslandPrograms();
 const GAP_KEY = "home.programs.gapBefore";
 
+function programsCtaLabel(count: number) {
+  return `Alle ${count} Programme`;
+}
+
 export function ProgramsSection() {
   const cms = useCmsOptional();
-  const wide = isWideProgramGrid(featured.length);
+  const programs = featured;
+  const wide = isWideProgramGrid(programs.length);
+  const allLabel = programsCtaLabel(programs.length);
   const storedGap = Number.parseInt(cms?.style(GAP_KEY)?.gap || "", 10);
   const gap = Number.isFinite(storedGap) ? storedGap : 12;
 
@@ -61,8 +67,8 @@ export function ProgramsSection() {
               className="mt-3 w-full text-base leading-relaxed text-muted-foreground md:mt-4 md:text-lg"
             />
           </RevealItem>
-          <div className="mt-3 grid grid-cols-1 gap-4 md:mt-5">
-            {featured.flatMap((program, index) => {
+          <div className="mt-3 grid grid-cols-1 gap-4 md:mt-5 md:grid-cols-2 lg:grid-cols-3">
+            {programs.flatMap((program, index) => {
               const items = [];
               if (program.slug === "auslandsjahr") {
                 items.push(
@@ -94,7 +100,7 @@ export function ProgramsSection() {
               multiline
               className="w-full max-w-none text-sm leading-relaxed text-muted-foreground"
             />
-            <EditableCta cmsKey="home.programs.all" href="/programme" label={`Alle ${featured.length} Programme`} className="btn btn-solid w-full sm:w-auto" />
+            <EditableCta cmsKey="home.programs.all" href="/programme" label={allLabel} lockLabel className="btn btn-solid w-full sm:w-auto" />
           </RevealItem>
         </RevealGroup>
       </div>

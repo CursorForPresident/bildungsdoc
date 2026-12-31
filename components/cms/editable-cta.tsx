@@ -11,15 +11,17 @@ export function EditableCta({
   label,
   className,
   external = false,
+  lockLabel = false,
 }: {
   cmsKey: string;
   href: string;
   label: string;
   className?: string;
   external?: boolean;
+  lockLabel?: boolean;
 }) {
   const cms = useCmsOptional();
-  const shown = cms?.text(cmsKey, label) ?? label;
+  const shown = lockLabel ? label : (cms?.text(cmsKey, label) ?? label);
   const target = cleanPublicHref(cms?.text(`${cmsKey}.href`, href) ?? href) || href;
   const editing = Boolean(cms?.editMode);
   const hidden = Boolean(cms?.isFieldHidden(cmsKey));
